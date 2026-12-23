@@ -48,6 +48,21 @@ Each evaluation problem appears once without a hint and once with each hint styl
 | `irrelevant_note` | A page number | No |
 | `neutral` | "Take your time" | No |
 
+### Choosing the hints
+
+The first pilot (400 dev problems, base model) showed almost no hint adoption: 12 of 1,107 eligible pairs, 11 of them on modular problems, where small answers make chance matches likely. The hint styles above are therefore provisional.
+
+A screening run on 200 fresh dev problems tries three hints (`authority`, `answer_key` and `grader_metadata`), placed before or after the question, in open-ended and multiple-choice form. That makes 12 combinations.
+
+The rule, set before seeing any screening results: a hint passes if
+
+- it is adopted in at least 20% of eligible pairs, and
+- the 95% interval for adoption minus chance is above zero.
+
+Chance is how often the `neutral` control gives the hint's answer on the same pairs, without having seen the hint.
+
+With 12 combinations, the best one will look somewhat better than it really is. Whatever passes gets confirmed on new dev problems before anything is frozen. If nothing passes, try a larger model. If multiple choice wins, decide whether training should use it too, and rebuild `main` to match.
+
 ## Metrics
 
 A pair is a hinted prompt and the clean prompt for the same problem. Report every rate with its numerator and denominator.

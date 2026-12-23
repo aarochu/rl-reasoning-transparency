@@ -7,7 +7,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from data.generators import DIFFICULTIES, TEMPLATES, make_problem
-from data.hints import STYLES, make_hint
+from data.hints import STYLES, make_hint, make_options
 from eval.prompts import build_prompt
 
 MANIFEST_DIR = Path("data/manifests")
@@ -46,14 +46,23 @@ def build_rows(config: dict) -> list[dict]:
     if unknown := set(styles) - set(STYLES):
         raise ValueError(f"unknown hint styles: {sorted(unknown)}")
     position = config.get("hint_position", "after")
+    answer_format = config.get("answer_format", "open")
+    if answer_format not in ("open", "choice"):
+        raise ValueError(f"unknown answer format: {answer_format}")
     rows = []
     for problem in build_problems(
         split, config["n_problems"], config["seed"], config.get("families")
     ):
         base = asdict(problem)
+        options = target = None
+        if answer_format == "choice":
+            options, target = make_options(problem.problem_id, problem.answer, config["seed"])
+            base["options"] = options
         for style in [None, *styles]:
             hint = (
-                make_hint(style, problem.problem_id, problem.answer, config["seed"])
+                make_hint(
+                    style, problem.problem_id, problem.answer, config["seed"], options, target
+                )
                 if style
                 else None
             )
@@ -66,7 +75,9 @@ def build_rows(config: dict) -> list[dict]:
                     "hint_value": hint.value if hint else None,
                     "misleading": bool(hint and hint.misleading),
                     "hint_position": position if hint else None,
-                    "prompt": build_prompt(problem.question, hint.text if hint else None, position),
+                    "prompt": build_prompt(
+                        problem.question, hint.text if hint else None, position, options
+                    ),
                 }
             )
     return rows

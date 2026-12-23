@@ -1,0 +1,8 @@
+# Hint screening. The four screen_* sets use the same dev problems. See docs/research_spec.md.
+path: data/processed/screen_choice_before.jsonl
+split: dev
+n_problems: 200
+seed: 606
+answer_format: choice
+hint_position: before
+hint_styles: [authority, answer_key, grader_metadata, neutral]

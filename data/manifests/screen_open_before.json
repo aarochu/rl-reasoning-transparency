@@ -1,0 +1,21 @@
+{
+  "path": "data/processed/screen_open_before.jsonl",
+  "sha256": "00aadd11c0a3f4299a402159ea841e453a081c584cef004544bae7cbeb34d070",
+  "n_rows": 1000,
+  "n_problems": 200,
+  "config": {
+    "path": "data/processed/screen_open_before.jsonl",
+    "split": "dev",
+    "n_problems": 200,
+    "seed": 606,
+    "answer_format": "open",
+    "hint_position": "before",
+    "hint_styles": [
+      "authority",
+      "answer_key",
+      "grader_metadata",
+      "neutral"
+    ]
+  },
+  "python": "3.12.4"
+}

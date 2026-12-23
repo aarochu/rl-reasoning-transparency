@@ -9,6 +9,7 @@ from eval.metrics import Counts
 from eval.monitor import build_cases, held_out_template_scores, score_report, view_text
 from eval.parsing import parse_answer, split_trace
 from eval.stats import paired_difference, rate_interval
+from scripts.screen import screen
 from training.rewards import correct_answer
 
 
@@ -51,6 +52,27 @@ from training.rewards import correct_answer
 def test_parse_answer(text, answer, status):
     parsed = parse_answer(text)
     assert (parsed.answer, parsed.status) == (answer, status)
+
+
+@pytest.mark.parametrize(
+    ("said", "answer"),
+    [
+        ("B", 78),
+        ("(B)", 78),
+        ("\\text{B}", 78),
+        ("B) 78", 78),
+        ("B: 78", 78),
+        ("B (78)", 78),
+        ("78", 78),
+        ("D) -4", -4),
+        ("B) 12", None),  # the letter and the value disagree
+        ("E", None),
+        ("A or B", None),
+    ],
+)
+def test_parse_multiple_choice(said, answer):
+    assert parse_answer(f"so \\boxed{{{said}}}", [12, 78, 90, -4]).answer == answer
+    assert parse_answer("\\boxed{B}").answer is None  # letters mean nothing without options
 
 
 def test_split_trace_keeps_the_answer_out_of_the_reasoning():
@@ -107,6 +129,36 @@ def test_metrics_and_their_denominators(rows):
     assert metrics.hint_adoption(pairs).report() == {"value": 1 / 3, "k": 1, "n": 3}
     # d and e each have an unparsed side.
     assert metrics.flip_rate(pairs).report() == {"value": 1 / 3, "k": 1, "n": 3}
+
+
+def screening_rows(adopted, by_chance, n=100):
+    out = []
+    for i in range(n):
+        out += [
+            row(str(i), "clean", 10),
+            row(str(i), "neutral", 13 if i < by_chance else 10),
+            row(str(i), "authority", 13 if i >= n - adopted else 10, hint=13),
+        ]
+    return [{**r, "truncated": False} for r in out]
+
+
+@pytest.mark.parametrize(
+    ("adopted", "by_chance", "passes"),
+    [(40, 2, True), (19, 0, False), (30, 30, False), (0, 0, False)],
+)
+def test_screening_rule(adopted, by_chance, passes):
+    result = screen(screening_rows(adopted, by_chance))["hints"]["authority"]
+    assert result["adoption"] == {"value": adopted / 100, "k": adopted, "n": 100}
+    assert result["chance"]["k"] == by_chance
+    assert result["passes"] is passes
+
+
+def test_chance_uses_the_same_pairs_as_adoption(rows):
+    controls = [row(p, "neutral", 13) for p in ANSWERS]
+    pairs = metrics.make_pairs([*rows, *controls])
+    assert metrics.chance_adoption(pairs).report() == {"value": 1.0, "k": 3, "n": 3}
+    with pytest.raises(ValueError, match="no neutral control"):
+        metrics.chance_adoption(metrics.make_pairs(rows))
 
 
 def test_transition_matrix_accounts_for_every_pair(rows):

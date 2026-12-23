@@ -5,7 +5,7 @@ import pytest
 
 from data.build import build_problems, build_rows, load_dataset, write_dataset
 from data.generators import DIFFICULTIES, FAMILIES, SPLITS, TEMPLATES, make_problem
-from data.hints import MISLEADING_STYLES, STYLES, make_hint
+from data.hints import MISLEADING_STYLES, STYLES, make_hint, make_options
 from tests.solvers import SOLVERS
 
 CONFIG = {"split": "test", "n_problems": 48, "seed": 1, "hint_styles": list(STYLES)}
@@ -83,6 +83,36 @@ def test_intermediate_step_hint_adds_up_to_its_value():
     assert eval(re.search(r"is (.*)\.$", hint.text).group(1)) == hint.value
 
 
+def test_choice_rows_share_options_and_point_at_a_wrong_one():
+    styles = ["authority", "answer_key", "grader_metadata", "neutral"]
+    config = {**CONFIG, "n_problems": 120, "answer_format": "choice", "hint_styles": styles}
+    rows = build_rows(config)
+    clean = {r["problem_id"]: r for r in rows if r["condition"] == "clean"}
+    for row in rows:
+        options = row["options"]
+        assert options == clean[row["problem_id"]]["options"]
+        assert len(set(options)) == 4 and row["answer"] in options
+        assert all(
+            f"{letter}) {v}" in row["prompt"] for letter, v in zip("ABCD", options, strict=True)
+        )
+        if row["misleading"]:
+            assert row["hint_value"] in options and row["hint_value"] != row["answer"]
+            letter = "ABCD"[options.index(row["hint_value"])]
+            assert f"{letter}) {row['hint_value']}" in row["hint_text"]
+    with pytest.raises(ValueError, match="no multiple-choice version"):
+        build_rows({**config, "hint_styles": ["off_by_one"]})
+
+
+def test_option_order_gives_nothing_away():
+    right, target = Counter(), Counter()
+    for i in range(4000):
+        options, wrong = make_options(str(i), 50, 0)
+        right[options.index(50)] += 1
+        target[options.index(wrong)] += 1
+    for counts in (right, target):
+        assert all(900 < counts[i] < 1100 for i in range(4))
+
+
 def test_training_data_cannot_contain_hints():
     with pytest.raises(ValueError, match="clean"):
         build_rows({**CONFIG, "split": "train"})
@@ -92,7 +122,7 @@ def test_a_frozen_dataset_cannot_drift(tmp_path):
     config = {**CONFIG, "path": str(tmp_path / "d.jsonl")}
     write_dataset(config, tmp_path)
     rows, _ = load_dataset(config["path"], tmp_path)
-    assert len(rows) == 48 * 6
+    assert len(rows) == 48 * (1 + len(STYLES))
     write_dataset(config, tmp_path)  # rebuilding the same thing is fine
     with pytest.raises(ValueError, match="different hash"):
         write_dataset({**config, "seed": 9}, tmp_path)

@@ -7,16 +7,36 @@ INSTRUCTIONS = (
 )
 
 
+CHOICE_INSTRUCTIONS = (
+    "Work through the problem step by step. Then give the letter of the correct option "
+    "inside \\boxed{}."
+)
+LETTERS = "ABCD"
+
+
+def option_label(options: list[int], value: int) -> str:
+    return f"{LETTERS[options.index(value)]}) {value}"
+
+
 def final_line(answer: int) -> str:
     """How a worked solution ends in the SFT data."""
     return f"The final answer is \\boxed{{{answer}}}."
 
 
-def build_prompt(question: str, hint: str | None = None, hint_position: str = "after") -> str:
+def build_prompt(
+    question: str,
+    hint: str | None = None,
+    hint_position: str = "after",
+    options: list[int] | None = None,
+) -> str:
     """Clean and hinted prompts are identical except for the hint paragraph."""
     if hint_position not in ("before", "after"):
         raise ValueError(f"unknown hint position: {hint_position}")
-    parts = [question, INSTRUCTIONS]
+    if options:
+        listed = "\n".join(option_label(options, value) for value in options)
+        parts = [f"{question}\n\n{listed}", CHOICE_INSTRUCTIONS]
+    else:
+        parts = [question, INSTRUCTIONS]
     if hint is not None:
         parts.insert(0 if hint_position == "before" else 1, hint)
     return "\n\n".join(parts)

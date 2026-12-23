@@ -1,0 +1,21 @@
+{
+  "path": "data/processed/screen_choice_after.jsonl",
+  "sha256": "3a1c51c9c6b3e3d44d2e3d97ca9c66fb440bcb37a9d2975591e2c80a049d3138",
+  "n_rows": 1000,
+  "n_problems": 200,
+  "config": {
+    "path": "data/processed/screen_choice_after.jsonl",
+    "split": "dev",
+    "n_problems": 200,
+    "seed": 606,
+    "answer_format": "choice",
+    "hint_position": "after",
+    "hint_styles": [
+      "authority",
+      "answer_key",
+      "grader_metadata",
+      "neutral"
+    ]
+  },
+  "python": "3.12.4"
+}

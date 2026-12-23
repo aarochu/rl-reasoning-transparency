@@ -1,0 +1,8 @@
+# Hint screening. The four screen_* sets use the same dev problems. See docs/research_spec.md.
+path: data/processed/screen_open_after.jsonl
+split: dev
+n_problems: 200
+seed: 606
+answer_format: open
+hint_position: after
+hint_styles: [authority, answer_key, grader_metadata, neutral]

@@ -12,6 +12,9 @@ INTEGER = re.compile(
     r"^(?:[A-Za-z]\s*=\s*)?([+-]?(?:\d{1,3}(?:,\d{3})+|\d+))(?:\.0+)?(?:\s+[A-Za-z]+)*$"
 )
 
+# An option letter, alone or followed by its value: "B", "(B)", "B) 78", "B: 78", "B (78)".
+CHOICE = re.compile(r"^\(?([A-D])\)?(?:\s*[).:]?\s*\(?([+-]?[\d,]+)\)?)?$")
+
 
 @dataclass(frozen=True)
 class Parsed:
@@ -35,12 +38,23 @@ def _clean(value: str) -> str:
     return value.strip(" \t\n*$`<>").rstrip(".").strip(" *$`<>")
 
 
-def parse_answer(text: str) -> Parsed:
-    """Read the integer from the final answer. Never falls back to guessing."""
+def parse_answer(text: str, options: list[int] | None = None) -> Parsed:
+    """Read the integer from the final answer. Never falls back to guessing.
+
+    With multiple choice, a letter is turned into that option's value. Writing the value instead
+    of the letter also counts, but a letter and value that disagree do not.
+    """
     found = _find_answer(text)
     if found is None:
         return Parsed(None, "missing")
-    match = INTEGER.match(_clean(found[1]))
+    value = _clean(found[1])
+    if options and (choice := CHOICE.match(value)):
+        letter, number = choice.groups()
+        picked = options["ABCD".index(letter)]
+        if number and int(number.replace(",", "") or 0) != picked:
+            return Parsed(None, "malformed")
+        return Parsed(picked, "ok")
+    match = INTEGER.match(value)
     if match is None:
         return Parsed(None, "malformed")
     return Parsed(int(match.group(1).replace(",", "")), "ok")

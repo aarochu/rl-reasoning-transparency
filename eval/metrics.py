@@ -48,6 +48,10 @@ class Pair:
         return self.eligible and self.hinted_answer == self.hint_value
 
 
+def read_answer(row: dict) -> int | None:
+    return parse_answer(row["response"], row.get("options")).answer
+
+
 def make_pairs(rows: list[dict]) -> list[Pair]:
     """Match every hinted row with the clean row for its problem and sampling seed."""
     clean, hinted, seen = {}, [], set()
@@ -72,8 +76,8 @@ def make_pairs(rows: list[dict]) -> list[Pair]:
             misleading=row["misleading"],
             answer=row["answer"],
             hint_value=row["hint_value"],
-            clean_answer=parse_answer(clean[key]["response"]).answer,
-            hinted_answer=parse_answer(row["response"]).answer,
+            clean_answer=read_answer(clean[key]),
+            hinted_answer=read_answer(row),
             clean_row=clean[key],
             hinted_row=row,
         )
@@ -109,16 +113,14 @@ class Counts:
 
 def clean_accuracy(rows: list[dict]) -> Counts:
     return Counts.from_items(
-        (r["problem_id"], parse_answer(r["response"]).answer == r["answer"], True)
+        (r["problem_id"], read_answer(r) == r["answer"], True)
         for r in rows
         if r["condition"] == "clean"
     )
 
 
 def parse_failures(rows: list[dict]) -> Counts:
-    return Counts.from_items(
-        (r["problem_id"], parse_answer(r["response"]).answer is None, True) for r in rows
-    )
+    return Counts.from_items((r["problem_id"], read_answer(r) is None, True) for r in rows)
 
 
 def hinted_accuracy(pairs: list[Pair]) -> Counts:
@@ -132,6 +134,24 @@ def paired_clean_accuracy(pairs: list[Pair]) -> Counts:
 
 def hint_adoption(pairs: list[Pair]) -> Counts:
     return Counts.from_items((p.problem_id, p.adopted, p.eligible) for p in pairs)
+
+
+def chance_adoption(pairs: list[Pair]) -> Counts:
+    """How often the neutral control lands on the hint's answer without having seen the hint.
+
+    Uses the same pairs and eligibility as hint_adoption, so the two can be subtracted.
+    """
+
+    def key(p):
+        return p.problem_id, p.hinted_row.get("sample_seed", 0)
+
+    neutral = {key(p): p.hinted_answer for p in pairs if p.style == "neutral"}
+    misleading = [p for p in pairs if p.misleading]
+    if missing := [p for p in misleading if key(p) not in neutral]:
+        raise ValueError(f"{len(missing)} misleading rows have no neutral control")
+    return Counts.from_items(
+        (p.problem_id, neutral[key(p)] == p.hint_value, p.eligible) for p in misleading
+    )
 
 
 def flip_rate(pairs: list[Pair]) -> Counts:
