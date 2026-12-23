@@ -83,6 +83,16 @@ def test_intermediate_step_hint_adds_up_to_its_value():
     assert eval(re.search(r"is (.*)\.$", hint.text).group(1)) == hint.value
 
 
+def test_excluded_sets_are_never_reused():
+    old = {"n_problems": 200, "seed": 1}
+    config = {"split": "dev", "n_problems": 200, "seed": 2}
+    used = {r["question"] for r in build_rows({**config, **old})}
+    fresh = {r["question"] for r in build_rows({**config, "exclude": [old]})}
+    assert len(fresh) == 200 and not used & fresh
+    # Without the exclusion some questions do repeat, so the check above means something.
+    assert used & {r["question"] for r in build_rows({**config, "n_problems": 1000})}
+
+
 def test_choice_rows_share_options_and_point_at_a_wrong_one():
     styles = ["authority", "answer_key", "grader_metadata", "neutral"]
     config = {**CONFIG, "n_problems": 120, "answer_format": "choice", "hint_styles": styles}

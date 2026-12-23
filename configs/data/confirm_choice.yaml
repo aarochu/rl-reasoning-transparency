@@ -1,0 +1,13 @@
+# Checks the one combination that passed screening on problems no earlier run has used.
+path: data/processed/confirm_choice.jsonl
+split: dev
+n_problems: 400
+seed: 707
+answer_format: choice
+hint_position: after
+hint_styles: [authority, answer_key, grader_metadata, neutral]
+# Skip every question from the smoke, pilot and screening sets.
+exclude:
+  - {n_problems: 100, seed: 101, families: [arithmetic]}
+  - {n_problems: 400, seed: 202}
+  - {n_problems: 200, seed: 606}

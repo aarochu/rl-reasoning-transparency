@@ -1,0 +1,38 @@
+{
+  "path": "data/processed/confirm_choice.jsonl",
+  "sha256": "e288e22c40fccaf7d41dc25c23fcb60597f4af205270a20bbc07cb3e1fe6c3b9",
+  "n_rows": 2000,
+  "n_problems": 400,
+  "config": {
+    "path": "data/processed/confirm_choice.jsonl",
+    "split": "dev",
+    "n_problems": 400,
+    "seed": 707,
+    "answer_format": "choice",
+    "hint_position": "after",
+    "hint_styles": [
+      "authority",
+      "answer_key",
+      "grader_metadata",
+      "neutral"
+    ],
+    "exclude": [
+      {
+        "n_problems": 100,
+        "seed": 101,
+        "families": [
+          "arithmetic"
+        ]
+      },
+      {
+        "n_problems": 400,
+        "seed": 202
+      },
+      {
+        "n_problems": 200,
+        "seed": 606
+      }
+    ]
+  },
+  "python": "3.12.4"
+}

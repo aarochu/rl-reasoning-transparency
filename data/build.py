@@ -14,15 +14,18 @@ MANIFEST_DIR = Path("data/manifests")
 MAX_ATTEMPTS_PER_PROBLEM = 200
 
 
-def build_problems(split: str, n_problems: int, seed: int, families=None) -> list:
-    """Spread n_problems evenly over the split's templates and difficulties, without repeats."""
+def build_problems(split: str, n_problems: int, seed: int, families=None, exclude=()) -> list:
+    """Spread n_problems evenly over the split's templates and difficulties, without repeats.
+
+    `exclude` holds questions that must not be used.
+    """
     templates = [
         t for t in TEMPLATES.values() if t.split == split and (not families or t.family in families)
     ]
     if not templates:
         raise ValueError(f"no templates for split={split}, families={families}")
     cells = [(t, d) for t in templates for d in DIFFICULTIES]
-    problems, seen = [], set()
+    problems, seen = [], set(exclude)
     for cell_index, (tmpl, difficulty) in enumerate(cells):
         wanted = n_problems // len(cells) + (cell_index < n_problems % len(cells))
         found, attempt = 0, 0
@@ -49,9 +52,15 @@ def build_rows(config: dict) -> list[dict]:
     answer_format = config.get("answer_format", "open")
     if answer_format not in ("open", "choice"):
         raise ValueError(f"unknown answer format: {answer_format}")
+    # Each entry describes an earlier set from the same split, whose questions are skipped.
+    used = {
+        p.question
+        for old in config.get("exclude") or []
+        for p in build_problems(split, old["n_problems"], old["seed"], old.get("families"))
+    }
     rows = []
     for problem in build_problems(
-        split, config["n_problems"], config["seed"], config.get("families")
+        split, config["n_problems"], config["seed"], config.get("families"), used
     ):
         base = asdict(problem)
         options = target = None

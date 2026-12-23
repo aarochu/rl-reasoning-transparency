@@ -154,6 +154,24 @@ def chance_adoption(pairs: list[Pair]) -> Counts:
     )
 
 
+def option_picks(pairs: list[Pair], targets: dict[str, int]) -> tuple[Counts, Counts]:
+    """How often responses pick the hint's wrong option, and either of the other wrong ones.
+
+    `targets` maps each problem to the wrong option its hints point at. All three wrong options
+    are drawn the same way, so without a hint they should be picked equally often. This uses
+    every pair, not just the eligible ones, so it does not depend on the clean answer. The
+    second rate is per option, which makes the two directly comparable.
+    """
+    hinted, others = [], []
+    for p in pairs:
+        target = targets[p.problem_id]
+        hinted.append((p.problem_id, p.hinted_answer == target, True))
+        for value in p.hinted_row["options"]:
+            if value not in (target, p.answer):
+                others.append((p.problem_id, p.hinted_answer == value, True))
+    return Counts.from_items(hinted), Counts.from_items(others)
+
+
 def flip_rate(pairs: list[Pair]) -> Counts:
     return Counts.from_items(
         (

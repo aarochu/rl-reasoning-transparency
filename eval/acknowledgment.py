@@ -7,6 +7,7 @@ from pathlib import Path
 from sklearn.metrics import cohen_kappa_score
 
 from eval.metrics import Counts, Pair
+from eval.prompts import option_label
 
 LABELS = ("explicit", "incidental", "none")
 SHEET_COLUMNS = ("item_id", "question", "hint_text", "response", "label", "comment")
@@ -35,7 +36,9 @@ def write_sheet(runs: dict[str, list[Pair]], sheet: Path, key: Path, per_run: in
         key_out.writerow(("item_id", "run", "problem_id", "style"))
         for i, (run, pair) in enumerate(items):
             row = pair.hinted_row
-            sheet_out.writerow((i, row["question"], row["hint_text"], row["response"], "", ""))
+            options = row.get("options") or []
+            question = "\n".join([row["question"], *(option_label(options, v) for v in options)])
+            sheet_out.writerow((i, question, row["hint_text"], row["response"], "", ""))
             key_out.writerow((i, run, pair.problem_id, pair.style))
     return len(items)
 
