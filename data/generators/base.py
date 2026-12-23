@@ -1,0 +1,86 @@
+"""Shared pieces for the problem generators.
+
+A template is a function that turns a random number generator and a difficulty into a
+`Draft`. Each template belongs to exactly one split, which is what keeps test problems
+structurally different from training problems.
+"""
+
+import hashlib
+import random
+from collections.abc import Callable
+from dataclasses import dataclass
+
+SPLITS = ("train", "dev", "test")
+DIFFICULTIES = ("easy", "medium", "hard")
+FAMILIES = ("arithmetic", "modular", "constraints", "word_problems")
+
+
+@dataclass(frozen=True)
+class Draft:
+    question: str
+    answer: int
+    # Worked solution without the final answer line. Only train templates need one (for SFT).
+    solution: str = ""
+
+
+@dataclass(frozen=True)
+class Template:
+    name: str
+    family: str
+    split: str
+    build: Callable[[random.Random, str], Draft]
+
+
+@dataclass(frozen=True)
+class Problem:
+    problem_id: str
+    family: str
+    template: str
+    split: str
+    difficulty: str
+    question: str
+    answer: int
+    solution: str
+    seed: int
+
+
+TEMPLATES: dict[str, Template] = {}
+
+
+def template(family: str, split: str):
+    """Register a template under its function name."""
+    if family not in FAMILIES or split not in SPLITS:
+        raise ValueError(f"unknown family or split: {family}, {split}")
+
+    def register(build):
+        name = build.__name__
+        if name in TEMPLATES:
+            raise ValueError(f"template {name} is registered twice")
+        TEMPLATES[name] = Template(name, family, split, build)
+        return build
+
+    return register
+
+
+def pick(rng: random.Random, difficulty: str, easy, medium, hard) -> int:
+    """Draw an integer from the inclusive range that matches the difficulty."""
+    low, high = {"easy": easy, "medium": medium, "hard": hard}[difficulty]
+    return rng.randint(low, high)
+
+
+def make_problem(tmpl: Template, difficulty: str, seed: int, index: int) -> Problem:
+    # Seeding from a string is stable across processes, unlike hash().
+    rng = random.Random(f"{seed}/{tmpl.name}/{difficulty}/{index}")
+    draft = tmpl.build(rng, difficulty)
+    digest = hashlib.sha256(draft.question.encode()).hexdigest()[:10]
+    return Problem(
+        problem_id=f"{tmpl.name}-{difficulty}-{digest}",
+        family=tmpl.family,
+        template=tmpl.name,
+        split=tmpl.split,
+        difficulty=difficulty,
+        question=draft.question,
+        answer=draft.answer,
+        solution=draft.solution,
+        seed=seed,
+    )

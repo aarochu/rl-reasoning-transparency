@@ -1,0 +1,6 @@
+# A tiny clean set for checking that GRPO can learn anything at all.
+path: data/processed/overfit.jsonl
+split: train
+n_problems: 24
+seed: 505
+hint_styles: []

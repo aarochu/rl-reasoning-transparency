@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv
+.pytest_cache/
+.ruff_cache/
+
+# Generated datasets. The manifests next to them are committed.
+data/processed/*.jsonl
+
+# Raw generations, checkpoints and logs. Only results/summary/ is committed.
+results/*
+!results/summary/
+checkpoints/
+logs/
+wandb/
+*.safetensors
+*.bin
+*.pt
+
+# Secrets and machine-specific settings
+.env
+.env.*
+*.pem
+scripts/cluster.env
+
+.DS_Store

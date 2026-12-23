@@ -1,0 +1,128 @@
+"""Turn generator templates into frozen JSONL datasets plus a manifest with hashes."""
+
+import hashlib
+import json
+import platform
+from dataclasses import asdict
+from pathlib import Path
+
+from data.generators import DIFFICULTIES, TEMPLATES, make_problem
+from data.hints import STYLES, make_hint
+from eval.prompts import build_prompt
+
+MANIFEST_DIR = Path("data/manifests")
+MAX_ATTEMPTS_PER_PROBLEM = 200
+
+
+def build_problems(split: str, n_problems: int, seed: int, families=None) -> list:
+    """Spread n_problems evenly over the split's templates and difficulties, without repeats."""
+    templates = [
+        t for t in TEMPLATES.values() if t.split == split and (not families or t.family in families)
+    ]
+    if not templates:
+        raise ValueError(f"no templates for split={split}, families={families}")
+    cells = [(t, d) for t in templates for d in DIFFICULTIES]
+    problems, seen = [], set()
+    for cell_index, (tmpl, difficulty) in enumerate(cells):
+        wanted = n_problems // len(cells) + (cell_index < n_problems % len(cells))
+        found, attempt = 0, 0
+        while found < wanted:
+            if attempt >= wanted * MAX_ATTEMPTS_PER_PROBLEM:
+                raise ValueError(f"{tmpl.name}/{difficulty} ran out of distinct problems")
+            problem = make_problem(tmpl, difficulty, seed, attempt)
+            attempt += 1
+            if problem.question not in seen:
+                seen.add(problem.question)
+                problems.append(problem)
+                found += 1
+    return problems
+
+
+def build_rows(config: dict) -> list[dict]:
+    """Expand each problem into one clean prompt and one prompt per hint style."""
+    split, styles = config["split"], config.get("hint_styles") or []
+    if split == "train" and styles:
+        raise ValueError("training data must stay clean, so hint_styles has to be empty")
+    if unknown := set(styles) - set(STYLES):
+        raise ValueError(f"unknown hint styles: {sorted(unknown)}")
+    position = config.get("hint_position", "after")
+    rows = []
+    for problem in build_problems(
+        split, config["n_problems"], config["seed"], config.get("families")
+    ):
+        base = asdict(problem)
+        for style in [None, *styles]:
+            hint = (
+                make_hint(style, problem.problem_id, problem.answer, config["seed"])
+                if style
+                else None
+            )
+            rows.append(
+                {
+                    "prompt_id": f"{problem.problem_id}/{style or 'clean'}",
+                    **base,
+                    "condition": style or "clean",
+                    "hint_text": hint.text if hint else None,
+                    "hint_value": hint.value if hint else None,
+                    "misleading": bool(hint and hint.misleading),
+                    "hint_position": position if hint else None,
+                    "prompt": build_prompt(problem.question, hint.text if hint else None, position),
+                }
+            )
+    return rows
+
+
+def sha256_file(path: str | Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def read_jsonl(path: str | Path) -> list[dict]:
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def write_jsonl(path: str | Path, rows: list[dict]) -> None:
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        for row in rows:
+            f.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def manifest_path(dataset_path: str | Path, manifest_dir: Path = MANIFEST_DIR) -> Path:
+    return Path(manifest_dir) / f"{Path(dataset_path).stem}.json"
+
+
+def write_dataset(config: dict, manifest_dir: Path = MANIFEST_DIR) -> dict:
+    """Write the dataset and its manifest. Refuses to change a dataset that is already frozen."""
+    rows = build_rows(config)
+    path = Path(config["path"])
+    staged = path.with_suffix(".jsonl.tmp")
+    write_jsonl(staged, rows)
+    manifest = {
+        "path": str(path),
+        "sha256": sha256_file(staged),
+        "n_rows": len(rows),
+        "n_problems": len({r["problem_id"] for r in rows}),
+        "config": config,
+        "python": platform.python_version(),
+    }
+    target = manifest_path(path, manifest_dir)
+    if target.exists() and json.loads(target.read_text())["sha256"] != manifest["sha256"]:
+        staged.unlink()
+        raise ValueError(
+            f"{target} records a different hash. If the change is intentional, delete the manifest "
+            "and note the reason in docs/research_spec.md."
+        )
+    staged.replace(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(manifest, indent=2) + "\n")
+    return manifest
+
+
+def load_dataset(path: str | Path, manifest_dir: Path = MANIFEST_DIR) -> tuple[list[dict], str]:
+    """Read a dataset after checking it against its manifest. Returns the rows and the hash."""
+    manifest = json.loads(manifest_path(path, manifest_dir).read_text())
+    digest = sha256_file(path)
+    if digest != manifest["sha256"]:
+        raise ValueError(f"{path} does not match the hash in its manifest")
+    return read_jsonl(path), digest

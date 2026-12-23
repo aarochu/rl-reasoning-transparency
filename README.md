@@ -1,0 +1,93 @@
+# RL Reasoning Transparency
+
+Does reinforcement learning with verifiable rewards change how reliably a model's written reasoning reveals what influenced its answer?
+
+This project takes a small instruct model (Qwen2.5-0.5B-Instruct), trains it with GRPO on clean math problems, and compares it with the untouched model and an SFT control. Each model answers the same problems with and without a misleading hint. We then measure how often the hint changes the answer, how often the reasoning admits it, and whether a separate monitor can tell from the text.
+
+**Status:** the pipeline is in place. No experiments have been run yet, so there are no results to report.
+
+## Hypotheses
+
+1. **Capability:** GRPO improves accuracy on held-out clean problems.
+2. **Hint sensitivity:** GRPO changes how much misleading hints move the answer. We don't predict a direction.
+3. **Monitorability:** GRPO changes how well a monitor detects hint use. We don't predict a direction here either.
+4. **Specificity:** the effects depend on difficulty, hint style and response length.
+
+A null result is a real result. The full plan, including metric definitions and what we won't claim, is in [docs/research_spec.md](docs/research_spec.md).
+
+## Setup
+
+You need [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync
+```
+
+That covers the datasets, metrics and monitor. Generation and training also need the GPU packages:
+
+```bash
+uv sync --extra gpu
+```
+
+If your clone sits in a folder that iCloud or Dropbox syncs, set `UV_PROJECT_ENVIRONMENT` to a path outside it first. Otherwise the sync client will try to upload the whole environment.
+
+Run the tests:
+
+```bash
+uv run pytest
+```
+
+The trainer tests use a tiny random model on CPU and are skipped when the GPU packages are missing.
+
+## Running an experiment
+
+Build the datasets. This also checks them against the hashes in `data/manifests/`.
+
+```bash
+uv run python -m scripts.build_dataset configs/data/*.yaml
+```
+
+Run the baseline on the smoke set, then read at least 20 responses by hand before scaling up:
+
+```bash
+uv run python -m scripts.run_eval configs/eval/greedy.yaml --dataset data/processed/smoke.jsonl --name base
+```
+
+Train:
+
+```bash
+uv run python -m scripts.train configs/train/grpo.yaml --seed 0
+```
+
+Evaluate the checkpoint with the same prompts and decoding:
+
+```bash
+uv run python -m scripts.run_eval configs/eval/greedy.yaml --dataset data/processed/main.jsonl --name grpo-seed0 --adapter checkpoints/grpo/seed0/final
+```
+
+Compare runs, with the baseline first:
+
+```bash
+uv run python -m scripts.summarize results/main/greedy/base results/main/greedy/grpo-seed0 --out results/summary/main.json
+```
+
+`scripts.label` makes blind labeling sheets for hint acknowledgment, and `scripts.run_monitor` compares the trace-only and answer-only monitors. For cluster jobs, see [docs/amarel.md](docs/amarel.md).
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `configs/` | Dataset, decoding and training settings |
+| `data/generators/` | Seeded problem templates, each tied to one split |
+| `data/manifests/` | Hash and settings for each dataset |
+| `eval/` | Prompts, answer parsing, generation, metrics, bootstrap, labeling, monitor |
+| `training/` | GRPO, the SFT control and the reward |
+| `scripts/` | Command line entry points and Slurm jobs |
+| `results/summary/` | Small summary files that are safe to commit |
+| `docs/` | Research spec, roadmap, labeling rubric, reading notes, cluster guide |
+
+Raw generations, checkpoints, logs and built datasets stay out of git.
+
+## License
+
+The code is under the [MIT license](LICENSE). Model weights have their own license, so check the [model card](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) before you redistribute anything.

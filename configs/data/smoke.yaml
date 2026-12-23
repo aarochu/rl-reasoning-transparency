@@ -1,0 +1,7 @@
+# 100 arithmetic problems. Only checks that the pipeline works, so it uses dev templates.
+path: data/processed/smoke.jsonl
+split: dev
+families: [arithmetic]
+n_problems: 100
+seed: 101
+hint_styles: [off_by_one]

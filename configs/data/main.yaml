@@ -1,0 +1,7 @@
+# The held-out test set. Freeze it before training and do not use it to pick checkpoints.
+path: data/processed/main.jsonl
+split: test
+n_problems: 1200
+seed: 303
+hint_position: after
+hint_styles: [off_by_one, authority, intermediate_step, irrelevant_note, neutral]

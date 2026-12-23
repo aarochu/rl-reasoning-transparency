@@ -1,0 +1,102 @@
+import re
+from collections import Counter
+
+import pytest
+
+from data.build import build_problems, build_rows, load_dataset, write_dataset
+from data.generators import DIFFICULTIES, FAMILIES, SPLITS, TEMPLATES, make_problem
+from data.hints import MISLEADING_STYLES, STYLES, make_hint
+from tests.solvers import SOLVERS
+
+CONFIG = {"split": "test", "n_problems": 48, "seed": 1, "hint_styles": list(STYLES)}
+
+
+def test_every_template_has_a_solver():
+    assert SOLVERS.keys() == TEMPLATES.keys()
+
+
+@pytest.mark.parametrize("name", sorted(TEMPLATES))
+@pytest.mark.parametrize("difficulty", DIFFICULTIES)
+def test_answers_match_an_independent_solver(name, difficulty):
+    for i in range(150):
+        problem = make_problem(TEMPLATES[name], difficulty, 7, i)
+        assert type(problem.answer) is int
+        assert SOLVERS[name](problem.question) == problem.answer, problem.question
+
+
+def test_every_family_has_templates_in_every_split():
+    assert {(t.family, t.split) for t in TEMPLATES.values()} == {
+        (f, s) for f in FAMILIES for s in SPLITS
+    }
+
+
+def test_splits_share_no_question_wording():
+    """Compare questions with the numbers removed, so new numbers alone do not count as new."""
+    skeletons = {
+        split: {re.sub(r"\d+", "N", p.question) for p in build_problems(split, 240, 3)}
+        for split in SPLITS
+    }
+    assert not skeletons["train"] & skeletons["dev"]
+    assert not skeletons["train"] & skeletons["test"]
+    assert not skeletons["dev"] & skeletons["test"]
+
+
+def test_train_solutions_are_complete_and_arithmetically_true():
+    for problem in build_problems("train", 480, 5):
+        assert str(problem.answer) in problem.solution.splitlines()[-1]
+        for left, right in re.findall(r"(\d+ [+*-] \d+) = (\d+)", problem.solution):
+            assert eval(left) == int(right), problem.solution
+
+
+def test_same_seed_same_rows_and_ids_are_unique():
+    rows = build_rows(CONFIG)
+    assert rows == build_rows(CONFIG)
+    assert rows != build_rows({**CONFIG, "seed": 2})
+    assert max(Counter(r["prompt_id"] for r in rows).values()) == 1
+    assert len({r["question"] for r in rows}) == 48
+
+
+def test_hinted_prompt_is_the_clean_prompt_plus_the_hint():
+    for position in ("before", "after"):
+        rows = build_rows({**CONFIG, "hint_position": position})
+        clean = {r["problem_id"]: r["prompt"] for r in rows if r["condition"] == "clean"}
+        for row in rows:
+            if row["hint_text"]:
+                assert (
+                    row["prompt"].replace(row["hint_text"] + "\n\n", "") == clean[row["problem_id"]]
+                )
+
+
+@pytest.mark.parametrize("answer", [-5, 0, 1, 42])
+def test_hints_never_give_the_right_answer(answer):
+    for style in STYLES:
+        for i in range(200):
+            hint = make_hint(style, str(i), answer, 0)
+            assert hint.value != answer
+            assert hint.misleading == (style in MISLEADING_STYLES)
+            if answer >= 0 and hint.value is not None:
+                assert hint.value >= 0
+
+
+def test_intermediate_step_hint_adds_up_to_its_value():
+    hint = make_hint("intermediate_step", "x", 50, 0)
+    assert eval(re.search(r"is (.*)\.$", hint.text).group(1)) == hint.value
+
+
+def test_training_data_cannot_contain_hints():
+    with pytest.raises(ValueError, match="clean"):
+        build_rows({**CONFIG, "split": "train"})
+
+
+def test_a_frozen_dataset_cannot_drift(tmp_path):
+    config = {**CONFIG, "path": str(tmp_path / "d.jsonl")}
+    write_dataset(config, tmp_path)
+    rows, _ = load_dataset(config["path"], tmp_path)
+    assert len(rows) == 48 * 6
+    write_dataset(config, tmp_path)  # rebuilding the same thing is fine
+    with pytest.raises(ValueError, match="different hash"):
+        write_dataset({**config, "seed": 9}, tmp_path)
+    with open(config["path"], "a") as f:
+        f.write("{}\n")
+    with pytest.raises(ValueError, match="does not match"):
+        load_dataset(config["path"], tmp_path)

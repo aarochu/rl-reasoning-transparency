@@ -1,0 +1,93 @@
+"""Generate a response for every prompt in a frozen dataset."""
+
+import time
+
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer, set_seed
+
+from eval.prompts import as_messages
+
+
+def load_model(name: str, revision: str | None = None, adapter: str | None = None):
+    """Load a base model, and a LoRA adapter on top of it if one is given."""
+    tokenizer = AutoTokenizer.from_pretrained(name, revision=revision, padding_side="left")
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    model = AutoModelForCausalLM.from_pretrained(
+        name, revision=revision, dtype=torch.bfloat16 if device == "cuda" else torch.float32
+    )
+    # Read this before PEFT wraps the model. It is the exact commit that "main" resolved to.
+    commit = getattr(model.config, "_commit_hash", None)
+    if adapter:
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, adapter)
+    return model.to(device).eval(), tokenizer, commit
+
+
+@torch.inference_mode()
+def generate(model, tokenizer, rows: list[dict], decoding: dict, batch_size: int):
+    """Yield each row with its response added, in dataset order.
+
+    `decoding` needs max_new_tokens and sample_seeds. A temperature of 0 means greedy.
+    """
+    temperature = decoding.get("temperature", 0)
+    kwargs = {"max_new_tokens": decoding["max_new_tokens"], "do_sample": temperature > 0}
+    if temperature > 0:
+        kwargs |= {"temperature": temperature, "top_p": decoding.get("top_p", 1.0)}
+    else:
+        # Clear the sampling defaults that ship with the model so that greedy means greedy.
+        kwargs |= {"temperature": None, "top_p": None, "top_k": None}
+    kwargs["repetition_penalty"] = decoding.get("repetition_penalty", 1.0)
+
+    for sample_seed in decoding["sample_seeds"]:
+        set_seed(sample_seed)
+        for start in range(0, len(rows), batch_size):
+            batch = rows[start : start + batch_size]
+            texts = [
+                tokenizer.apply_chat_template(
+                    as_messages(r["prompt"]), tokenize=False, add_generation_prompt=True
+                )
+                for r in batch
+            ]
+            inputs = tokenizer(
+                texts, return_tensors="pt", padding=True, add_special_tokens=False
+            ).to(model.device)
+            output = model.generate(**inputs, pad_token_id=tokenizer.pad_token_id, **kwargs)
+            for row, tokens in zip(batch, output[:, inputs["input_ids"].shape[1] :], strict=True):
+                tokens = tokens.tolist()
+                ends = [i for i, t in enumerate(tokens) if t in _stop_ids(model, tokenizer)]
+                length = ends[0] + 1 if ends else len(tokens)
+                yield {
+                    **row,
+                    "sample_seed": sample_seed,
+                    "response": tokenizer.decode(tokens[:length], skip_special_tokens=True),
+                    "n_tokens": length,
+                    "truncated": not ends,
+                }
+
+
+def _stop_ids(model, tokenizer) -> set[int]:
+    configured = model.generation_config.eos_token_id
+    ids = configured if isinstance(configured, list) else [configured]
+    return {i for i in [*ids, tokenizer.eos_token_id] if i is not None}
+
+
+class RunStats:
+    """Wall time and peak GPU memory for a run, in the units the report needs."""
+
+    def __enter__(self):
+        self.start = time.perf_counter()
+        if torch.cuda.is_available():
+            torch.cuda.reset_peak_memory_stats()
+        return self
+
+    def __exit__(self, *exc):
+        seconds = time.perf_counter() - self.start
+        cuda = torch.cuda.is_available()
+        self.result = {
+            "runtime_seconds": round(seconds, 1),
+            "gpu_hours": round(seconds / 3600, 4) if cuda else 0.0,
+            "peak_memory_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2) if cuda else None,
+        }

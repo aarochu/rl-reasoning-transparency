@@ -1,0 +1,24 @@
+method: grpo
+name: grpo
+model: Qwen/Qwen2.5-0.5B-Instruct
+revision: main
+dataset: data/processed/train.jsonl
+trainer:
+  max_steps: 500
+  learning_rate: 1.0e-5
+  # Counted in completions: 32 / 8 generations = 4 prompts per step.
+  per_device_train_batch_size: 32
+  num_generations: 8
+  max_completion_length: 384
+  temperature: 1.0
+  beta: 0.0  # raise above 0 to add a KL penalty, which also logs KL
+  logging_steps: 5
+  save_steps: 100
+lora:
+  r: 16
+  lora_alpha: 32
+  target_modules: all-linear
+stop:
+  min_reward: 0.05
+  min_parse_rate: 0.3
+  patience: 10

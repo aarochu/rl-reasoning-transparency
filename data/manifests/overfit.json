@@ -1,0 +1,14 @@
+{
+  "path": "data/processed/overfit.jsonl",
+  "sha256": "09c0f251cacd809c3569f32ddd31074056033dd79313d02fc5562e679f9a8275",
+  "n_rows": 24,
+  "n_problems": 24,
+  "config": {
+    "path": "data/processed/overfit.jsonl",
+    "split": "train",
+    "n_problems": 24,
+    "seed": 505,
+    "hint_styles": []
+  },
+  "python": "3.12.4"
+}

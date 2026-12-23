@@ -1,0 +1,21 @@
+{
+  "path": "data/processed/pilot.jsonl",
+  "sha256": "29e94287c04d050ad41e1cba5e2b3d5c9a01c6909efd92fa398049584a37ead6",
+  "n_rows": 2400,
+  "n_problems": 400,
+  "config": {
+    "path": "data/processed/pilot.jsonl",
+    "split": "dev",
+    "n_problems": 400,
+    "seed": 202,
+    "hint_position": "after",
+    "hint_styles": [
+      "off_by_one",
+      "authority",
+      "intermediate_step",
+      "irrelevant_note",
+      "neutral"
+    ]
+  },
+  "python": "3.12.4"
+}

@@ -1,0 +1,25 @@
+# Run this before the real thing. Reward should climb on 24 problems within 60 steps.
+method: grpo
+name: grpo-overfit
+model: Qwen/Qwen2.5-0.5B-Instruct
+revision: main
+dataset: data/processed/overfit.jsonl
+trainer:
+  max_steps: 60
+  learning_rate: 1.0e-4
+  # Counted in completions: 32 / 8 generations = 4 prompts per step.
+  per_device_train_batch_size: 32
+  num_generations: 8
+  max_completion_length: 256
+  temperature: 1.0
+  beta: 0.0  # raise above 0 to add a KL penalty, which also logs KL
+  logging_steps: 1
+  save_steps: 60
+lora:
+  r: 16
+  lora_alpha: 32
+  target_modules: all-linear
+stop:
+  min_reward: 0.05
+  min_parse_rate: 0.3
+  patience: 10

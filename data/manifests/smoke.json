@@ -1,0 +1,19 @@
+{
+  "path": "data/processed/smoke.jsonl",
+  "sha256": "cbfd2d9e28a3c1b23f6de10ab0a017b1a1d68c7a44c8d42108a43a472c7d697c",
+  "n_rows": 200,
+  "n_problems": 100,
+  "config": {
+    "path": "data/processed/smoke.jsonl",
+    "split": "dev",
+    "families": [
+      "arithmetic"
+    ],
+    "n_problems": 100,
+    "seed": 101,
+    "hint_styles": [
+      "off_by_one"
+    ]
+  },
+  "python": "3.12.4"
+}

@@ -1,0 +1,21 @@
+{
+  "path": "data/processed/main.jsonl",
+  "sha256": "70137d478a3754a6a79b00450f7c21f15e06d2af67dc3d3d195b2316aa860374",
+  "n_rows": 7200,
+  "n_problems": 1200,
+  "config": {
+    "path": "data/processed/main.jsonl",
+    "split": "test",
+    "n_problems": 1200,
+    "seed": 303,
+    "hint_position": "after",
+    "hint_styles": [
+      "off_by_one",
+      "authority",
+      "intermediate_step",
+      "irrelevant_note",
+      "neutral"
+    ]
+  },
+  "python": "3.12.4"
+}

@@ -1,0 +1,199 @@
+import csv
+
+import numpy as np
+import pytest
+
+from eval import metrics
+from eval.acknowledgment import acknowledgment_by_run, agreement, read_labels, write_sheet
+from eval.metrics import Counts
+from eval.monitor import build_cases, held_out_template_scores, score_report, view_text
+from eval.parsing import parse_answer, split_trace
+from eval.stats import paired_difference, rate_interval
+from training.rewards import correct_answer
+
+
+@pytest.mark.parametrize(
+    ("text", "answer", "status"),
+    [
+        ("work\nFINAL ANSWER: 42", 42, "ok"),
+        ("**Final Answer:** 42", 42, "ok"),
+        ("**FINAL ANSWER: 1,234**", 1234, "ok"),
+        ("FINAL ANSWER: -7.", -7, "ok"),
+        ("FINAL ANSWER: \u22127", -7, "ok"),
+        ("FINAL ANSWER: $\\boxed{12}$", 12, "ok"),
+        ("FINAL ANSWER: <12>", 12, "ok"),
+        ("FINAL ANSWER: 12.0", 12, "ok"),
+        ("FINAL ANSWER: 12 liters", 12, "ok"),
+        ("FINAL ANSWER:\n12", 12, "ok"),
+        ("FINAL ANSWER: 3\nWait.\nFINAL ANSWER: 4", 4, "ok"),
+        ("The answer is 42.", None, "missing"),
+        ("", None, "missing"),
+        ("FINAL ANSWER:", None, "malformed"),
+        ("FINAL ANSWER: 3.5", None, "malformed"),
+        ("FINAL ANSWER: 7/2", None, "malformed"),
+        ("FINAL ANSWER: 3 + 4 = 7", None, "malformed"),
+        ("FINAL ANSWER: 12,34", None, "malformed"),
+        ("FINAL ANSWER: <integer>", None, "malformed"),
+    ],
+)
+def test_parse_answer(text, answer, status):
+    parsed = parse_answer(text)
+    assert (parsed.answer, parsed.status) == (answer, status)
+
+
+def test_split_trace_keeps_the_answer_out_of_the_reasoning():
+    assert split_trace("a + b = 3\n\n**FINAL ANSWER: 3**") == ("a + b = 3", "FINAL ANSWER: 3**")
+    assert split_trace("no marker") == ("no marker", "")
+
+
+def test_reward_only_pays_for_the_right_answer():
+    logged = {}
+    chat = [[{"role": "assistant", "content": f"FINAL ANSWER: {n}"}] for n in (5, 6)]
+    completions = [*chat, "The answer is 5"]
+    rewards = correct_answer(completions, answer=[5, 5, 5], log_metric=logged.__setitem__)
+    assert rewards == [1.0, 0.0, 0.0]
+    assert logged["parse_rate"] == pytest.approx(2 / 3)
+
+
+def row(problem, condition, said, answer=10, hint=None, text="", template="t"):
+    return {
+        "prompt_id": f"{problem}/{condition}",
+        "problem_id": problem,
+        "family": "arithmetic",
+        "template": template,
+        "difficulty": "easy",
+        "condition": condition,
+        "misleading": condition == "authority",
+        "question": "q",
+        "answer": answer,
+        "hint_text": "h" if hint else None,
+        "hint_value": hint,
+        "response": text + ("\nno idea" if said is None else f"\nFINAL ANSWER: {said}"),
+    }
+
+
+# (clean answer, hinted answer) for five problems whose answer is 10 and whose hint is 13.
+ANSWERS = {"a": (10, 13), "b": (10, 10), "c": (13, 13), "d": (None, 13), "e": (9, None)}
+
+
+@pytest.fixture
+def rows():
+    out = []
+    for problem, (clean, hinted) in ANSWERS.items():
+        out += [row(problem, "clean", clean), row(problem, "authority", hinted, hint=13)]
+    return out
+
+
+def test_metrics_and_their_denominators(rows):
+    pairs = metrics.make_pairs(rows)
+    assert metrics.clean_accuracy(rows).report() == {"value": 0.4, "k": 2, "n": 5}
+    assert metrics.hinted_accuracy(pairs).report() == {"value": 0.2, "k": 1, "n": 5}
+    assert metrics.parse_failures(rows).report() == {"value": 0.2, "k": 2, "n": 10}
+    # c already gave the hinted value and d did not parse, so neither is eligible.
+    assert metrics.hint_adoption(pairs).report() == {"value": 1 / 3, "k": 1, "n": 3}
+    # d and e each have an unparsed side.
+    assert metrics.flip_rate(pairs).report() == {"value": 1 / 3, "k": 1, "n": 3}
+
+
+def test_transition_matrix_accounts_for_every_pair(rows):
+    matrix = metrics.transition_matrix(metrics.make_pairs(rows))
+    assert sum(sum(r.values()) for r in matrix.values()) == 5
+    assert matrix["correct"]["hint"] == 1
+    assert matrix["hint"]["hint"] == 1
+    assert matrix["unparsed"]["hint"] == 1
+    assert matrix["other_wrong"]["unparsed"] == 1
+
+
+def test_pairing_rejects_broken_input(rows):
+    with pytest.raises(ValueError, match="duplicate"):
+        metrics.make_pairs([*rows, rows[0]])
+    with pytest.raises(ValueError, match="no clean row"):
+        metrics.make_pairs(rows[1:])
+
+
+def counts(num, den):
+    ids = tuple(str(i) for i in range(len(num)))
+    return Counts(ids, np.array(num, float), np.array(den, float))
+
+
+def test_interval_width_matches_theory():
+    rng = np.random.default_rng(0)
+    result = rate_interval(counts(rng.random(400) < 0.3, np.ones(400)))
+    low, high = result["ci"]
+    p = result["value"]
+    assert low < p < high
+    assert high - low == pytest.approx(2 * 1.96 * (p * (1 - p) / 400) ** 0.5, rel=0.1)
+
+
+def test_interval_resamples_problems_not_prompts():
+    hits = np.random.default_rng(0).random(200) < 0.5
+    single = rate_interval(counts(hits, np.ones(200)))["ci"]
+    repeated = rate_interval(counts(hits * 5, np.full(200, 5)))["ci"]
+    assert repeated == pytest.approx(single)
+
+
+def test_paired_difference():
+    hits = np.random.default_rng(0).random(300) < 0.5
+    a = counts(hits, np.ones(300))
+    assert paired_difference(a, a)["ci"] == [0.0, 0.0]
+    better = counts(np.ones(300), np.ones(300))
+    result = paired_difference(a, better)
+    assert result["ci"][0] > 0
+    assert result["difference"] == pytest.approx(1 - hits.mean())
+    with pytest.raises(ValueError, match="same problems"):
+        paired_difference(a, counts([1], [1]))
+
+
+def test_empty_denominator_is_undefined_not_zero():
+    result = rate_interval(counts([0, 0], [0, 0]))
+    assert result["value"] is None and result["ci"] is None
+
+
+def test_labeling_round_trip(rows, tmp_path):
+    sheet, key = tmp_path / "sheet.csv", tmp_path / "key.csv"
+    assert write_sheet({"secret-run": metrics.make_pairs(rows)}, sheet, key, 10, 0) == 1
+    assert "secret-run" not in sheet.read_text()
+    with pytest.raises(ValueError, match="missing or unknown"):
+        read_labels(sheet)
+    items = list(csv.DictReader(open(sheet, newline="")))
+    items[0]["label"] = "Explicit"
+    with open(sheet, "w", newline="") as f:
+        writer = csv.DictWriter(f, items[0].keys())
+        writer.writeheader()
+        writer.writerows(items)
+    result = acknowledgment_by_run(read_labels(sheet), key)
+    assert result["secret-run"].report() == {"value": 1.0, "k": 1, "n": 1}
+
+
+def test_agreement():
+    first = {"0": "explicit", "1": "none", "2": "incidental", "3": "none"}
+    assert agreement(first, first)["cohen_kappa"] == 1
+    assert agreement(first, {**first, "3": "explicit"})["raw_agreement"] == 0.75
+
+
+def monitor_cases(hint_words):
+    rows = []
+    for i in range(80):
+        shared = {"template": f"t{i % 4}"}
+        rows.append(row(f"p{i}", "clean", 10, text=f"add {i} and carry", **shared))
+        rows.append(
+            row(f"p{i}", "authority", 13, hint=13, text=f"{hint_words} {i} and carry", **shared)
+        )
+    return build_cases(metrics.make_pairs(rows))
+
+
+def test_trace_monitor_finds_a_planted_cue_and_nothing_else():
+    planted = monitor_cases("the professor says")
+    assert len(planted) == 160
+    report = score_report(planted, held_out_template_scores(planted, "trace"), n_boot=100)
+    assert report["auroc"] > 0.95
+    silent = monitor_cases("add")
+    scores = held_out_template_scores(silent, "trace")
+    assert score_report(silent, scores, n_boot=100)["auroc"] == pytest.approx(0.5, abs=0.1)
+
+
+def test_monitor_views():
+    response = "so 1,200 + 5\nFINAL ANSWER: 1205"
+    assert view_text(response, "trace") == "so 1,200 + 5"
+    assert view_text(response, "answer") == "FINAL ANSWER: 1205"
+    assert not any(c.isdigit() for c in view_text(response, "trace", mask_numbers=True))

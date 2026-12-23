@@ -1,0 +1,7 @@
+# For tuning prompts, difficulty and the labeling rubric. Uses dev templates, never test ones.
+path: data/processed/pilot.jsonl
+split: dev
+n_problems: 400
+seed: 202
+hint_position: after
+hint_styles: [off_by_one, authority, intermediate_step, irrelevant_note, neutral]

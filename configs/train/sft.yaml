@@ -1,0 +1,17 @@
+# Control for GRPO. Same prompts, LoRA setup, step count and sequences per step. GRPO sees each
+# prompt 8 times per step and generates its own tokens, so the budgets are close, not identical.
+method: sft
+name: sft
+model: Qwen/Qwen2.5-0.5B-Instruct
+revision: main
+dataset: data/processed/train.jsonl
+trainer:
+  max_steps: 500
+  learning_rate: 1.0e-5
+  per_device_train_batch_size: 32
+  logging_steps: 5
+  save_steps: 100
+lora:
+  r: 16
+  lora_alpha: 32
+  target_modules: all-linear

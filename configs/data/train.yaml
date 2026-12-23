@@ -1,0 +1,6 @@
+# Clean problems shared by GRPO and SFT.
+path: data/processed/train.jsonl
+split: train
+n_problems: 4000
+seed: 404
+hint_styles: []

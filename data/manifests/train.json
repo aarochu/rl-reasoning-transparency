@@ -1,0 +1,14 @@
+{
+  "path": "data/processed/train.jsonl",
+  "sha256": "cff1b567bfdaca06452ca60745c2a1d8f45d60eda2680ea822c9a5cc2decfbd8",
+  "n_rows": 4000,
+  "n_problems": 4000,
+  "config": {
+    "path": "data/processed/train.jsonl",
+    "split": "train",
+    "n_problems": 4000,
+    "seed": 404,
+    "hint_styles": []
+  },
+  "python": "3.12.4"
+}

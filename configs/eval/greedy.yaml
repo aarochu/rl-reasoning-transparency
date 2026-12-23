@@ -1,0 +1,8 @@
+# Fixed decoding for every checkpoint in the main comparison.
+model: Qwen/Qwen2.5-0.5B-Instruct
+revision: main  # replace with the commit hash from the first run.json before freezing
+batch_size: 64
+decoding:
+  temperature: 0
+  max_new_tokens: 512
+  sample_seeds: [0]

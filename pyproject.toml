@@ -1,0 +1,40 @@
+[project]
+name = "rl-reasoning-transparency"
+version = "0.1.0"
+description = "Does GRPO on verifiable rewards change how well a model's written reasoning reveals what drove its answer?"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "numpy>=2.0",
+    "pyyaml>=6.0",
+    "scikit-learn>=1.5",
+]
+
+[project.optional-dependencies]
+# Needed for generation and training. The rest of the repo runs without it.
+gpu = [
+    "accelerate",
+    "datasets",
+    "peft",
+    "torch",
+    "transformers",
+    "trl",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
