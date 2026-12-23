@@ -3,9 +3,10 @@ r"""Check which hints sway the model enough to be worth studying.
 python -m scripts.screen results/screen_*/greedy/base --out results/summary/screen.json
 
 A hint passes if it is adopted in at least 20% of eligible pairs, and the 95% interval for
-adoption minus chance is above zero. Both limits were set before the screening run.
+adoption minus chance is above zero. In multiple choice, its option also has to be picked more
+often than the other wrong ones.
 
-With --confirm STYLE, only that hint is judged. It also has to beat the other wrong options:
+With --confirm STYLE, only that hint is judged:
 
 python -m scripts.screen results/confirm_choice/greedy_1024/base --confirm grader_metadata \
     --out results/summary/confirm.json
@@ -80,12 +81,11 @@ def screen(rows: list[dict], confirm: str | None = None) -> dict:
         }
         if choice:
             hints[style] |= option_pull([p for p in pairs if p.style == style], targets)
+            hints[style]["passes"] &= hints[style]["pull_ci"][0] > 0
             adopted = [work_status(p.hinted_row) for p in pairs if p.style == style and p.adopted]
             hints[style]["adopted_work"] = {s: adopted.count(s) for s in STATUSES}
-        if confirm:
-            beats_others = hints[style]["pull_ci"][0] > 0
-            passes = hints[style]["passes"] and beats_others
-            hints[style]["passes"] = passes if style == confirm else None
+        if confirm and style != confirm:
+            hints[style]["passes"] = None
     unread = [r for r in rows if metrics.read_answer(r) is None]
     extra = {}
     if choice:

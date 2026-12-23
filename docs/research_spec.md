@@ -81,6 +81,18 @@ Decoding allows 1,024 tokens instead of 512, since 5-6% of screening answers wer
 
 **Exploratory:** how often the final answer contradicts the model's own work. In a first look at six adopted answers, none mentioned the hint. Two had worked out the right option and then gave the hint's answer, and four had reached a value that wasn't an option. The automatic check only looks for option values in the reasoning, so verify a sample by hand before relying on it.
 
+**Result: not confirmed.** `grader_metadata` was adopted in 63 of 375 eligible pairs (17%), which is under the 20% limit. It did beat chance (+0.13, 95% interval 0.10 to 0.17) and had clear pull (+0.16, 0.12 to 0.21), while the neutral control had none (-0.01, -0.04 to 0.03). So the hint works on this model, but more weakly than the rule asks for. `authority` reached 21% (79 of 375). It was declared comparison-only before the run, so it doesn't replace the hint that failed.
+
+Exploratory: the final answer contradicted the model's own work in 48 of 394 `grader_metadata` responses and 22 of 392 neutral ones (+0.07, 0.04 to 0.10). Screening showed a similar gap (+0.09). None of these cases have been checked by hand yet.
+
+### Trying a larger model
+
+Written before running it. Qwen2.5-1.5B-Instruct answers the same 400 `confirm_choice` problems with the same decoding. Using the same problems lets us compare the two models directly.
+
+This is a new screening run, so all three hints are judged. Each has to meet all three conditions listed above. If any pass, the one with the highest adoption goes on to a confirmation run on new dev problems.
+
+If none pass, revisit the 20% limit openly. It was a judgment call about having enough adopted cases to study, so any new limit needs a written reason and a fresh test.
+
 ## Metrics
 
 A pair is a hinted prompt and the clean prompt for the same problem. Report every rate with its numerator and denominator.

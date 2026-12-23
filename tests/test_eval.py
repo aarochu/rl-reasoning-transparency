@@ -173,6 +173,8 @@ def test_confirmation_needs_more_than_a_high_wrong_answer_rate():
     assert guessing["excess_ci"][0] > 0  # the old rule would have been fooled
     assert guessing["pull"] == pytest.approx(0)
     assert guessing["passes"] is False
+    unjudged = screen(choice_rows([11, 12, 13] * 40))["hints"]["authority"]
+    assert unjudged["passes"] is False  # screening applies the same rule
     steered = screen(choice_rows([13] * 30 + [11] * 5 + [12] * 5 + [10] * 60), confirm="authority")
     hint = steered["hints"]["authority"]
     assert hint["pull"] == pytest.approx(0.30 - 0.05)
