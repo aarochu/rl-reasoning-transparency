@@ -1,5 +1,6 @@
 import re
 from collections import Counter
+from pathlib import Path
 
 import pytest
 import yaml
@@ -106,6 +107,31 @@ def test_hint_check_sets_reuse_nothing():
         assert not known & questions(old)
     for old in ("train", "overfit"):
         assert not new & questions(old)
+
+
+def test_repeat_hint_check_uses_new_problems_at_the_tuned_levels():
+    for name in ("recheck_known_types", "recheck_new_types"):
+        config = yaml.safe_load(open(f"configs/data/{name}.yaml"))
+        rows = build_rows(config)
+        clean = [r for r in rows if r["condition"] == "clean"]
+        assert len({r["question"] for r in clean}) == len(clean) == 400
+        assert {r["template"]: r["difficulty"] for r in clean} == config["levels"]
+        counts = Counter(r["template"] for r in clean).values()
+        assert max(counts) - min(counts) <= 1
+        # Compare with every other set from this split, not only the ones the config lists.
+        for path in Path("configs/data").glob("*.yaml"):
+            other = yaml.safe_load(path.read_text())
+            if other["split"] == config["split"] and other["path"] != config["path"]:
+                old = {r["question"] for r in build_rows(other)}
+                assert not old & {r["question"] for r in clean}, path
+
+
+def test_levels_have_to_fit_the_split():
+    config = {"split": "dev", "n_problems": 10, "seed": 1}
+    with pytest.raises(ValueError, match="not dev templates"):
+        build_rows({**config, "levels": {"tank_level": "medium"}})
+    with pytest.raises(ValueError, match="not both"):
+        build_rows({**config, "levels": {"two_workers": "hard"}, "families": ["modular"]})
 
 
 def test_tuning_sets_have_no_hints_and_can_be_excluded_later():

@@ -50,7 +50,19 @@ Start with the GPU check. It should print the GPU name and memory:
 sbatch scripts/slurm/gpu_check.sbatch
 ```
 
-If PyTorch can't see the GPU, compare the CUDA version it prints with the driver version from `nvidia-smi`. Older GPUs may also be unsupported by recent PyTorch builds. In that case, request a newer one with `--constraint` or `--gres`, or pin an older `torch`.
+The `gpu` partition also has a few older Volta machines that our PyTorch version can't use. Every job file asks for `ampere` or `adalovelace` instead, and runs `scripts.check_gpu` first, so a job on the wrong machine stops with a clear message. To see what each machine has:
+
+```bash
+sinfo -p gpu -N -o "%N %f"
+```
+
+Don't change the PyTorch version to fit an older GPU. That could make new runs differ slightly from earlier ones.
+
+A crashed job disappears from `squeue` just like a finished one. To see how it ended:
+
+```bash
+sacct -u $USER -S today -X --format=JobID,JobName%12,State%20,ExitCode,Elapsed,NodeList
+```
 
 Build the datasets, then run the baseline smoke test:
 

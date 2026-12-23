@@ -160,6 +160,28 @@ In the clock answers we read, the model treated a 24-hour clock as repeating eve
 
 The second tuning run covers only these four types, with the same target and range. Everything else keeps its level.
 
+**Result of the second run: three of the four are usable.**
+
+| Type | Level | Accuracy |
+| --- | --- | --- |
+| `boxes_left_over` | medium+50 | 39/60 = 65% |
+| `shop_change` | hard+25 | 38/60 = 63% |
+| `ticket_mix` | hard | 32/60 = 53% |
+| `loop_spaces` | none | 20% to 33% at every level, where guessing gives 25% |
+
+We drop `loop_spaces` instead of writing a third version. In the answers we read, the model often added the moves to the starting space and never wrapped around, so it named spaces that aren't on the board. `clock_hours` failed on the same kind of step. That leaves seven dev types, with `boxes_left_over` as the only remainder type. The decision rests on accuracy without hints, and no hinted version of `loop_spaces` was ever run. The train and test types aren't affected.
+
+### Repeat hint check
+
+Written before running it. The three conditions are the same as in the first hint check, and both parts have to pass.
+
+1. `recheck_known_types`: 400 new problems from the seven dev types.
+2. `recheck_new_types`: 400 new problems from the eight training types, again only for the untrained model.
+
+Each type uses its tuned level. Neither set repeats a problem from an earlier set, and the final training set has to exclude part 2.
+
+This is a second attempt after a failure, on mostly the same types, so a pass is weaker evidence than a first-time pass would have been. Report both attempts. `ticket_mix` is the only type here that has never been run with hints. If either part fails, rethink the hints instead of tuning again.
+
 A trained model may adopt fewer hints just because it gets stuck less often. So when comparing checkpoints, also report adoption separately for problems each one gets right and wrong without a hint.
 
 ## Metrics

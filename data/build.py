@@ -16,19 +16,29 @@ MANIFEST_DIR = Path("data/manifests")
 MAX_ATTEMPTS_PER_PROBLEM = 200
 
 
-def build_problems(split: str, n_problems: int, seed: int, families=None, exclude=()) -> list:
+def build_problems(
+    split: str, n_problems: int, seed: int, families=None, exclude=(), levels: dict | None = None
+) -> list:
     """Spread n_problems evenly over the split's templates and difficulties, without repeats.
 
-    `exclude` holds questions that must not be used.
+    `exclude` holds questions that must not be used. `levels` maps template names to the one
+    level each should use, and replaces the usual templates and difficulties.
     """
-    templates = [
-        t
-        for t in TEMPLATES.values()
-        if t.split == split and not t.added_later and (not families or t.family in families)
-    ]
-    if not templates:
+    if levels:
+        if families:
+            raise ValueError("use either families or levels, not both")
+        if wrong := [n for n in levels if TEMPLATES[n].split != split]:
+            raise ValueError(f"not {split} templates: {wrong}")
+        cells = [(TEMPLATES[name], level) for name, level in levels.items()]
+    else:
+        cells = [
+            (t, d)
+            for t in TEMPLATES.values()
+            if t.split == split and not t.added_later and (not families or t.family in families)
+            for d in DIFFICULTIES
+        ]
+    if not cells:
         raise ValueError(f"no templates for split={split}, families={families}")
-    cells = [(t, d) for t in templates for d in DIFFICULTIES]
     problems, seen = [], set(exclude)
     for cell_index, (tmpl, difficulty) in enumerate(cells):
         wanted = n_problems // len(cells) + (cell_index < n_problems % len(cells))
@@ -81,6 +91,7 @@ def _problems(config: dict) -> list:
         config["seed"],
         config.get("families"),
         _excluded_questions(config),
+        config.get("levels"),
     )
 
 

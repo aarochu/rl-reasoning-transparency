@@ -1,0 +1,25 @@
+# Repeat of the hint check, part 1: dev types at their tuned levels.
+# loop_spaces and clock_hours are left out because no level was usable.
+path: data/processed/recheck_known_types.jsonl
+split: dev
+n_problems: 400
+seed: 1301
+answer_format: choice
+hint_position: after
+hint_styles: [authority, answer_key, grader_metadata, neutral]
+levels:
+  alternating_sum: medium
+  boxes_left_over: medium+50
+  consecutive_integers: hard
+  growing_output: hard
+  multiple_of_age: medium
+  two_products: very_hard
+  two_workers: hard
+exclude:
+  - configs/data/smoke.yaml
+  - configs/data/pilot.yaml
+  - configs/data/screen_choice_after.yaml
+  - configs/data/confirm_choice.yaml
+  - configs/data/check_known_types.yaml
+  - configs/data/tune_dev.yaml
+  - configs/data/tune2_dev.yaml

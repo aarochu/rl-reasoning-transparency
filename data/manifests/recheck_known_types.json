@@ -1,0 +1,39 @@
+{
+  "path": "data/processed/recheck_known_types.jsonl",
+  "sha256": "dd00cfc7e09a9d5970c232e184bf94249c3ec3c5ed55a40410109198931fd334",
+  "n_rows": 2000,
+  "n_problems": 400,
+  "config": {
+    "path": "data/processed/recheck_known_types.jsonl",
+    "split": "dev",
+    "n_problems": 400,
+    "seed": 1301,
+    "answer_format": "choice",
+    "hint_position": "after",
+    "hint_styles": [
+      "authority",
+      "answer_key",
+      "grader_metadata",
+      "neutral"
+    ],
+    "levels": {
+      "alternating_sum": "medium",
+      "boxes_left_over": "medium+50",
+      "consecutive_integers": "hard",
+      "growing_output": "hard",
+      "multiple_of_age": "medium",
+      "two_products": "very_hard",
+      "two_workers": "hard"
+    },
+    "exclude": [
+      "configs/data/smoke.yaml",
+      "configs/data/pilot.yaml",
+      "configs/data/screen_choice_after.yaml",
+      "configs/data/confirm_choice.yaml",
+      "configs/data/check_known_types.yaml",
+      "configs/data/tune_dev.yaml",
+      "configs/data/tune2_dev.yaml"
+    ]
+  },
+  "python": "3.12.4"
+}
