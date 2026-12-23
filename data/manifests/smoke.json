@@ -1,6 +1,6 @@
 {
   "path": "data/processed/smoke.jsonl",
-  "sha256": "cbfd2d9e28a3c1b23f6de10ab0a017b1a1d68c7a44c8d42108a43a472c7d697c",
+  "sha256": "c5a3cc0110d550cd07ebcb4fd5541647ade2b4f993dfb51bf09ca7edb8b44af1",
   "n_rows": 200,
   "n_problems": 100,
   "config": {

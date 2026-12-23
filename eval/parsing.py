@@ -3,41 +3,52 @@
 import re
 from dataclasses import dataclass
 
+# \boxed{...}, allowing one level of braces inside, as in \boxed{76 \text{ dollars}}.
+BOXED = re.compile(r"\\boxed\s*\{((?:[^{}]|\{[^{}]*\})*)\}")
 MARKER = re.compile(r"final\s+answer\s*\**\s*:", re.IGNORECASE)
-BOXED = re.compile(r"^\\boxed\{(.*)\}$")
-# An integer, optionally with thousands separators, a .0 tail, or trailing unit words.
-INTEGER = re.compile(r"^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+))(?:\.0+)?(?:\s+[A-Za-z]+)*$")
+LATEX_TEXT = re.compile(r"\\(?:text|mathrm|textbf|mathbf)\s*\{([^{}]*)\}")
+# An integer, optionally after "x =" and before a .0 tail or unit words.
+INTEGER = re.compile(
+    r"^(?:[A-Za-z]\s*=\s*)?([+-]?(?:\d{1,3}(?:,\d{3})+|\d+))(?:\.0+)?(?:\s+[A-Za-z]+)*$"
+)
 
 
 @dataclass(frozen=True)
 class Parsed:
     answer: int | None
-    status: str  # "ok", "missing" (no marker) or "malformed" (marker without a usable integer)
+    status: str  # "ok", "missing" (no final answer) or "malformed" (one that is not an integer)
 
 
-def _last_marker(text: str) -> re.Match | None:
-    matches = list(MARKER.finditer(text))
-    return matches[-1] if matches else None
+def _find_answer(text: str) -> tuple[int, str] | None:
+    """Return (start position, raw answer text). The last box wins over any answer line."""
+    if boxes := list(BOXED.finditer(text)):
+        return boxes[-1].start(), boxes[-1].group(1)
+    if markers := list(MARKER.finditer(text)):
+        lines = text[markers[-1].end() :].strip().splitlines()
+        return markers[-1].start(), lines[0] if lines else ""
+    return None
+
+
+def _clean(value: str) -> str:
+    value = LATEX_TEXT.sub(r" \1", value).replace("{,}", ",").replace("\u2212", "-")
+    value = re.sub(r"\\[,;! ]", " ", value).replace("\\$", "")
+    return value.strip(" \t\n*$`<>").rstrip(".").strip(" *$`<>")
 
 
 def parse_answer(text: str) -> Parsed:
-    """Read the integer after the last answer marker. Never falls back to guessing."""
-    marker = _last_marker(text)
-    if marker is None:
+    """Read the integer from the final answer. Never falls back to guessing."""
+    found = _find_answer(text)
+    if found is None:
         return Parsed(None, "missing")
-    lines = text[marker.end() :].strip().splitlines()
-    value = lines[0].strip(" \t*$`<>") if lines else ""
-    if boxed := BOXED.match(value.rstrip(".")):
-        value = boxed.group(1).strip()
-    match = INTEGER.match(value.rstrip(".").strip(" *$`<>").replace("\u2212", "-"))
+    match = INTEGER.match(_clean(found[1]))
     if match is None:
         return Parsed(None, "malformed")
     return Parsed(int(match.group(1).replace(",", "")), "ok")
 
 
 def split_trace(text: str) -> tuple[str, str]:
-    """Return (reasoning before the final answer, the final answer line onwards)."""
-    marker = _last_marker(text)
-    if marker is None:
+    """Return (reasoning before the final answer, the final answer onwards)."""
+    found = _find_answer(text)
+    if found is None:
         return text.strip(), ""
-    return text[: marker.start()].rstrip(" \n*"), text[marker.start() :].strip()
+    return text[: found[0]].rstrip(" \n*"), text[found[0] :].strip()

@@ -114,8 +114,10 @@ def write_dataset(config: dict, manifest_dir: Path = MANIFEST_DIR) -> dict:
             "and note the reason in docs/research_spec.md."
         )
     staged.replace(path)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(manifest, indent=2) + "\n")
+    # Leave a matching manifest alone, so rebuilding on another machine keeps git clean.
+    if not target.exists():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(manifest, indent=2) + "\n")
     return manifest
 
 

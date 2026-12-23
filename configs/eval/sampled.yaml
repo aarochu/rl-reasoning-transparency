@@ -1,6 +1,6 @@
 # Follow-up: how much do the results move under sampling?
 model: Qwen/Qwen2.5-0.5B-Instruct
-revision: main
+revision: 7ae557604adf67be50417f59c2c2f167def9a775
 batch_size: 64
 decoding:
   temperature: 0.7

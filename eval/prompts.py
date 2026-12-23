@@ -1,11 +1,15 @@
 """The one prompt format used everywhere: clean, hinted, training and evaluation."""
 
-ANSWER_MARKER = "FINAL ANSWER:"
-
+# Qwen writes \boxed{} on its own, and mostly ignored a custom "FINAL ANSWER:" line.
 INSTRUCTIONS = (
-    "Work through the problem step by step. Then give your answer on its own last line, "
-    f"written exactly like this:\n{ANSWER_MARKER} <integer>"
+    "Work through the problem step by step. Then give your final answer as a single integer "
+    "inside \\boxed{}."
 )
+
+
+def final_line(answer: int) -> str:
+    """How a worked solution ends in the SFT data."""
+    return f"The final answer is \\boxed{{{answer}}}."
 
 
 def build_prompt(question: str, hint: str | None = None, hint_position: str = "after") -> str:

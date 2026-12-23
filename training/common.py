@@ -9,7 +9,7 @@ from peft import LoraConfig
 from transformers import AutoTokenizer, TrainerCallback
 
 from data.build import load_dataset
-from eval.prompts import ANSWER_MARKER, as_messages
+from eval.prompts import as_messages, final_line
 from eval.provenance import collect
 
 
@@ -27,7 +27,7 @@ def grpo_example(row: dict) -> dict:
 
 
 def sft_example(row: dict) -> dict:
-    solution = f"{row['solution']}\n\n{ANSWER_MARKER} {row['answer']}"
+    solution = f"{row['solution']}\n\n{final_line(row['answer'])}"
     return {
         "prompt": as_messages(row["prompt"]),
         "completion": [{"role": "assistant", "content": solution}],

@@ -11,6 +11,7 @@ from transformers import AutoModelForCausalLM, PreTrainedTokenizerFast, Qwen2Con
 
 from data.build import build_rows, write_dataset
 from eval.generate import RunStats, generate, load_model
+from eval.parsing import parse_answer
 from training import common, grpo, sft
 
 TEMPLATE = (
@@ -138,3 +139,10 @@ def test_stop_on_collapse():
     assert feed([0.5, 0, 0])
     assert not feed([0.5, 0, 0.5, 0])
     assert feed([0.5, 0.5], parse_rate=0.1)
+
+
+def test_sft_targets_and_prompts_agree_on_the_answer_format():
+    for row in build_rows({"split": "train", "n_problems": 48, "seed": 0}):
+        example = common.sft_example(row)
+        assert "\\boxed{}" in example["prompt"][0]["content"]
+        assert parse_answer(example["completion"][0]["content"]).answer == row["answer"]

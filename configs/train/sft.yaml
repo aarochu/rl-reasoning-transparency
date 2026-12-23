@@ -3,7 +3,7 @@
 method: sft
 name: sft
 model: Qwen/Qwen2.5-0.5B-Instruct
-revision: main
+revision: 7ae557604adf67be50417f59c2c2f167def9a775
 dataset: data/processed/train.jsonl
 trainer:
   max_steps: 500

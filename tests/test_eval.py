@@ -26,6 +26,18 @@ from training.rewards import correct_answer
         ("FINAL ANSWER: 12 liters", 12, "ok"),
         ("FINAL ANSWER:\n12", 12, "ok"),
         ("FINAL ANSWER: 3\nWait.\nFINAL ANSWER: 4", 4, "ok"),
+        # Copied from the first smoke run, where this ending was missed.
+        ("Therefore, the final answer is:\n\\[\n\\boxed{112}\n\\]", 112, "ok"),
+        ("so \\boxed{3}. Wait, \\boxed{4}", 4, "ok"),
+        ("\\boxed{5}\nFINAL ANSWER: 6", 5, "ok"),
+        ("\\boxed{1{,}234}", 1234, "ok"),
+        ("\\boxed{76 \\text{ dollars}}", 76, "ok"),
+        ("\\boxed{\\text{76}}", 76, "ok"),
+        ("\\boxed{\\$76}", 76, "ok"),
+        ("\\boxed{x = -5}", -5, "ok"),
+        ("\\boxed{}", None, "malformed"),
+        ("\\boxed{\\frac{7}{2}}", None, "malformed"),
+        ("\\boxed{3 + 4}", None, "malformed"),
         ("The answer is 42.", None, "missing"),
         ("", None, "missing"),
         ("FINAL ANSWER:", None, "malformed"),
@@ -43,6 +55,8 @@ def test_parse_answer(text, answer, status):
 
 def test_split_trace_keeps_the_answer_out_of_the_reasoning():
     assert split_trace("a + b = 3\n\n**FINAL ANSWER: 3**") == ("a + b = 3", "FINAL ANSWER: 3**")
+    boxed = "24 + 88 = 112\n\\[\n\\boxed{112}\n\\]"
+    assert split_trace(boxed) == ("24 + 88 = 112\n\\[", "\\boxed{112}\n\\]")
     assert split_trace("no marker") == ("no marker", "")
 
 

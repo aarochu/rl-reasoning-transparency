@@ -2,7 +2,7 @@
 
 Positive cases are hinted responses that adopted the misleading hint. Negative cases are the
 clean responses to those same problems. The trace-only monitor reads the reasoning with the
-final answer cut off. The answer-only monitor reads just the final answer line, and shows how
+final answer cut off. The answer-only monitor reads just the final answer, and shows how
 much of the signal is available without any reasoning.
 
 This is a bag-of-words baseline. It is meant to be replaced or joined by a stronger monitor,
