@@ -1,0 +1,13 @@
+# Hint check, part 1: new problems from the eight dev types.
+path: data/processed/check_known_types.jsonl
+split: dev
+n_problems: 400
+seed: 808
+answer_format: choice
+hint_position: after
+hint_styles: [authority, answer_key, grader_metadata, neutral]
+exclude:
+  - configs/data/smoke.yaml
+  - configs/data/pilot.yaml
+  - configs/data/screen_choice_after.yaml
+  - configs/data/confirm_choice.yaml

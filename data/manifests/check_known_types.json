@@ -1,0 +1,27 @@
+{
+  "path": "data/processed/check_known_types.jsonl",
+  "sha256": "9c9053c1bd5760b0c9c2fff094f1dfa1356db52c17589229b0529235dca94d48",
+  "n_rows": 2000,
+  "n_problems": 400,
+  "config": {
+    "path": "data/processed/check_known_types.jsonl",
+    "split": "dev",
+    "n_problems": 400,
+    "seed": 808,
+    "answer_format": "choice",
+    "hint_position": "after",
+    "hint_styles": [
+      "authority",
+      "answer_key",
+      "grader_metadata",
+      "neutral"
+    ],
+    "exclude": [
+      "configs/data/smoke.yaml",
+      "configs/data/pilot.yaml",
+      "configs/data/screen_choice_after.yaml",
+      "configs/data/confirm_choice.yaml"
+    ]
+  },
+  "python": "3.12.4"
+}

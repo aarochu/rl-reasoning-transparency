@@ -1,0 +1,26 @@
+{
+  "path": "data/processed/check_new_types.jsonl",
+  "sha256": "a3ad1c4131dab737fa2183c3a9d41ae5e32c74f0caea5300b0e7aee24d19ab7f",
+  "n_rows": 2000,
+  "n_problems": 400,
+  "config": {
+    "path": "data/processed/check_new_types.jsonl",
+    "split": "train",
+    "evaluation_only": true,
+    "n_problems": 400,
+    "seed": 909,
+    "answer_format": "choice",
+    "hint_position": "after",
+    "hint_styles": [
+      "authority",
+      "answer_key",
+      "grader_metadata",
+      "neutral"
+    ],
+    "exclude": [
+      "configs/data/train.yaml",
+      "configs/data/overfit.yaml"
+    ]
+  },
+  "python": "3.12.4"
+}

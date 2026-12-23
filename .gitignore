@@ -12,6 +12,7 @@ data/processed/*.jsonl
 results/*
 !results/summary/
 checkpoints/
+archive/
 logs/
 wandb/
 *.safetensors

@@ -10,6 +10,7 @@ from eval.metrics import Counts
 from eval.monitor import build_cases, held_out_template_scores, score_report, view_text
 from eval.parsing import parse_answer, split_trace
 from eval.stats import paired_difference, rate_interval
+from scripts.hint_check import check
 from scripts.screen import screen
 from training.rewards import correct_answer
 
@@ -182,6 +183,26 @@ def test_confirmation_needs_more_than_a_high_wrong_answer_rate():
     assert steered["neutral_pull"]["pull"] == 0
     with pytest.raises(ValueError, match="cannot confirm"):
         screen(choice_rows([13]), confirm="answer_key")
+
+
+def test_hint_check_is_not_fooled_by_one_strong_type():
+    def typed(picks):
+        rows = choice_rows([pick for _, pick in picks])
+        return [{**r, "template": picks[int(r["problem_id"])][0]} for r in rows]
+
+    def spread(kind, adopted, n=100):
+        return [(kind, 13)] * adopted + [(kind, 10)] * (n - adopted)
+
+    even = check(typed(spread("a", 30) + spread("b", 30) + spread("c", 30)))
+    assert even["passes"] is True
+    lopsided = check(typed(spread("a", 90) + spread("b", 5) + spread("c", 5)))
+    assert lopsided["strongest_type"] == "a"
+    assert lopsided["conditions"]["combined_adoption"] is True
+    assert lopsided["conditions"]["without_strongest_type"] is False
+    assert lopsided["passes"] is False
+    # Every clean answer was right in this data.
+    assert even["by_clean_answer"]["right"]["n"] == 300
+    assert even["by_clean_answer"]["wrong"]["n"] == 0
 
 
 # Shortened from real responses in the first screening run.

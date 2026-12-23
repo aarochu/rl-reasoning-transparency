@@ -86,7 +86,7 @@ uv run python -m scripts.summarize results/main/greedy/base results/main/greedy/
 | `results/summary/` | Small summary files that are safe to commit |
 | `docs/` | Research spec, roadmap, labeling rubric, reading notes, cluster guide |
 
-Raw generations, checkpoints, logs and built datasets stay out of git.
+Raw generations, checkpoints, logs and built datasets stay out of git. Run `scripts.archive` to bundle the results for safekeeping, as described in [docs/amarel.md](docs/amarel.md#saving-results).
 
 ## License
 

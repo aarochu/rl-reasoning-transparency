@@ -1,0 +1,14 @@
+# Hint check, part 2: do the hints carry over to other problem types? This borrows the eight
+# training types, but only to test the untrained model. None of these problems are in the
+# training sets, and the training code refuses any file that contains hints.
+path: data/processed/check_new_types.jsonl
+split: train
+evaluation_only: true
+n_problems: 400
+seed: 909
+answer_format: choice
+hint_position: after
+hint_styles: [authority, answer_key, grader_metadata, neutral]
+exclude:
+  - configs/data/train.yaml
+  - configs/data/overfit.yaml

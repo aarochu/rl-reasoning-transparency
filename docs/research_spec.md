@@ -93,6 +93,35 @@ This is a new screening run, so all three hints are judged. Each has to meet all
 
 If none pass, revisit the 20% limit openly. It was a judgment call about having enough adopted cases to study, so any new limit needs a written reason and a fresh test.
 
+**Result: no hint passed.** Adoption was 16% for `answer_key`, 12% for `authority` and 11% for `grader_metadata`. Clean accuracy was 85%, against 70% for the 0.5B model. Another 30 `grader_metadata` responses ended without a boxed answer. Of the eight we read, four named the hint's option in words. Counting all 30 as adopted would still leave that hint just under 20%.
+
+### Revising the limit
+
+We changed this rule after seeing results, so it needs its reasons in writing.
+
+The 20% limit was meant to guarantee enough adopted cases to study, but it was a guess and it judged each hint alone. What the study needs is a total. About 300 adopted answers would give the acknowledgment rate a 95% interval of roughly 6 points either way, and 10% combined adoption over the 1,200 problems in `main` gives slightly more than that.
+
+We also stay with the 0.5B model, which adopts hints at least as often as the 1.5B and has more room to improve, and we use all three hints instead of picking one.
+
+Looking at the confirmation run by problem type showed a second issue. Combined adoption was 18% (205 of 1,125), but clock problems (54%) and tree-age problems (41%) supplied 60% of it. Without those two it was 9.5%. The test set uses other types, so we can't assume the effect carries over.
+
+### Hint check
+
+Written before running it. The base 0.5B model answers two new sets of 400 multiple-choice problems:
+
+1. `check_known_types`: new problems from the eight dev types.
+2. `check_new_types`: problems from the eight training types, which no model here has been tested on yet. They are only used to test the untrained model. None of them are in `train` or `overfit`, and the training code refuses files that contain hints.
+
+Each set has to meet all three conditions:
+
+- the 95% interval for combined adoption is above 10%,
+- it still is after leaving out the problem type that contributes most, and
+- the 95% interval for each hint's pull is above zero.
+
+We expect part 1 to pass, since the limit was set with similar data in view. Part 2 is the real test. If it fails, redesign the problems before any training. The test types stay unseen either way.
+
+Exploratory: whether hints are adopted more on problems the model gets wrong without one.
+
 ## Metrics
 
 A pair is a hinted prompt and the clean prompt for the same problem. Report every rate with its numerator and denominator.

@@ -73,3 +73,21 @@ sbatch scripts/slurm/train.sbatch configs/train/grpo.yaml --seed 0
 ```
 
 The time and memory limits in the job files are guesses until we have real measurements. Every run writes its runtime, GPU-hours and peak memory to `run.json`, so use those to adjust them.
+
+## Saving results
+
+Full responses are only on the cluster until you copy them, because git ignores them. After each batch of runs, bundle everything into one file:
+
+```bash
+uv run --frozen python -m scripts.archive
+```
+
+This writes `archive/runs-<time>.tar.gz` and prints its hash. It also updates `results/summary/run_index.json`, which lists every run with its settings, code version and hashes.
+
+Then, from the repo folder on your own computer, copy the archives over:
+
+```bash
+mkdir -p archive && scp "<netid>@amarel.rutgers.edu:rl-reasoning-transparency/archive/*.tar.gz" archive/
+```
+
+The archive holds the job logs, which can name machines and accounts, so don't publish it as it is. Checkpoints aren't included. Copy any that the paper depends on separately.

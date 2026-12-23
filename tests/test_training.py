@@ -121,6 +121,16 @@ def test_training_refuses_hinted_or_held_out_rows(tmp_path, monkeypatch):
         common.load_training_rows(data["path"])
 
 
+def test_training_refuses_the_hint_check_set(tmp_path, monkeypatch):
+    """It borrows training templates, so the split alone would not give it away."""
+    data = {"path": str(tmp_path / "d.jsonl"), "split": "train", "n_problems": 4, "seed": 0}
+    write_dataset({**data, "hint_styles": ["authority"], "evaluation_only": True}, tmp_path)
+    real = common.load_dataset
+    monkeypatch.setattr(common, "load_dataset", lambda path: real(path, tmp_path))
+    with pytest.raises(ValueError, match="not clean training rows"):
+        common.load_training_rows(data["path"])
+
+
 def test_stop_on_collapse():
     class State:
         global_step = 1

@@ -2,6 +2,7 @@ import re
 from collections import Counter
 
 import pytest
+import yaml
 
 from data.build import build_problems, build_rows, load_dataset, write_dataset
 from data.generators import DIFFICULTIES, FAMILIES, SPLITS, TEMPLATES, make_problem
@@ -91,6 +92,20 @@ def test_excluded_sets_are_never_reused():
     assert len(fresh) == 200 and not used & fresh
     # Without the exclusion some questions do repeat, so the check above means something.
     assert used & {r["question"] for r in build_rows({**config, "n_problems": 1000})}
+
+
+def test_hint_check_sets_reuse_nothing():
+    def questions(name):
+        return {
+            r["question"] for r in build_rows(yaml.safe_load(open(f"configs/data/{name}.yaml")))
+        }
+
+    known, new = questions("check_known_types"), questions("check_new_types")
+    assert len(known) == len(new) == 400
+    for old in ("smoke", "pilot", "screen_choice_after", "confirm_choice"):
+        assert not known & questions(old)
+    for old in ("train", "overfit"):
+        assert not new & questions(old)
 
 
 def test_choice_rows_share_options_and_point_at_a_wrong_one():

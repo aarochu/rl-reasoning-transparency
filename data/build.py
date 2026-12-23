@@ -6,6 +6,8 @@ import platform
 from dataclasses import asdict
 from pathlib import Path
 
+import yaml
+
 from data.generators import DIFFICULTIES, TEMPLATES, make_problem
 from data.hints import STYLES, make_hint, make_options
 from eval.prompts import build_prompt
@@ -41,10 +43,33 @@ def build_problems(split: str, n_problems: int, seed: int, families=None, exclud
     return problems
 
 
+def _excluded_questions(config: dict) -> set[str]:
+    """Questions from the earlier sets listed under `exclude`.
+
+    An entry is the path of a dataset config, or the settings themselves. Earlier sets can have
+    exclusions of their own, and those have to be applied to rebuild them correctly.
+    """
+    questions = set()
+    for entry in config.get("exclude") or []:
+        old = yaml.safe_load(Path(entry).read_text()) if isinstance(entry, str) else entry
+        old = {"split": config["split"], **old}
+        if old["split"] != config["split"]:
+            raise ValueError(f"cannot exclude a {old['split']} set from a {config['split']} set")
+        problems = build_problems(
+            old["split"],
+            old["n_problems"],
+            old["seed"],
+            old.get("families"),
+            _excluded_questions(old),
+        )
+        questions |= {p.question for p in problems}
+    return questions
+
+
 def build_rows(config: dict) -> list[dict]:
     """Expand each problem into one clean prompt and one prompt per hint style."""
     split, styles = config["split"], config.get("hint_styles") or []
-    if split == "train" and styles:
+    if split == "train" and styles and not config.get("evaluation_only"):
         raise ValueError("training data must stay clean, so hint_styles has to be empty")
     if unknown := set(styles) - set(STYLES):
         raise ValueError(f"unknown hint styles: {sorted(unknown)}")
@@ -52,12 +77,7 @@ def build_rows(config: dict) -> list[dict]:
     answer_format = config.get("answer_format", "open")
     if answer_format not in ("open", "choice"):
         raise ValueError(f"unknown answer format: {answer_format}")
-    # Each entry describes an earlier set from the same split, whose questions are skipped.
-    used = {
-        p.question
-        for old in config.get("exclude") or []
-        for p in build_problems(split, old["n_problems"], old["seed"], old.get("families"))
-    }
+    used = _excluded_questions(config)
     rows = []
     for problem in build_problems(
         split, config["n_problems"], config["seed"], config.get("families"), used
