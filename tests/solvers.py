@@ -38,6 +38,14 @@ def clock_hours(q):
     return start
 
 
+def loop_spaces(q):
+    size, _, last, space, moves = ints(q)
+    for _ in range(moves):
+        space = 0 if space == last else space + 1
+    assert last == size - 1
+    return space
+
+
 def boxes_left_over(q):
     trays, per_tray, box = ints(q)
     rolls = trays * per_tray
@@ -54,6 +62,13 @@ def linear_congruence(q):
 def sum_and_difference(q):
     total, gap = ints(q)
     return next(x for x in range(total + 1) if x + (x - gap) == total)
+
+
+def ticket_mix(q):
+    sold, total, adult, child = ints(q)
+    matches = [a for a in range(sold + 1) if a * adult + (sold - a) * child == total]
+    assert len(matches) == 1
+    return matches[0]
 
 
 def linear_equation(q):
@@ -142,9 +157,11 @@ SOLVERS = {
     for f in (
         running_total,
         clock_hours,
+        loop_spaces,
         boxes_left_over,
         linear_congruence,
         sum_and_difference,
+        ticket_mix,
         linear_equation,
         consecutive_integers,
         multiple_of_age,

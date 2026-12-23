@@ -29,6 +29,16 @@ def test_picks_the_level_closest_to_the_target():
     assert report["c"]["chosen"] == "easy"  # 60% and 55% are equally close
 
 
+def test_skips_levels_with_too_many_unread_answers():
+    data = rows("a", hard=9, very_hard=11)
+    for row in [r for r in data if r["difficulty"] == "very_hard"][-5:]:
+        row["response"] = "still counting"
+    assert tune(data)["a"]["chosen"] == "hard"
+    for row in data:
+        row["response"] = "still counting"
+    assert tune(data)["a"]["chosen"] is None and not tune(data)["a"]["usable"]
+
+
 def test_refuses_hinted_rows():
     with pytest.raises(ValueError, match="without hints"):
         tune([{**rows("a", easy=1)[0], "condition": "authority"}])

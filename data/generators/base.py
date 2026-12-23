@@ -14,6 +14,7 @@ from dataclasses import dataclass
 SPLITS = ("train", "dev", "test")
 DIFFICULTIES = ("easy", "medium", "hard")
 # The wider scale used to tune how hard each template is for the model.
+# "hard+50" is halfway from hard to very_hard, and so on.
 LEVELS = ("very_easy", *DIFFICULTIES, "very_hard", "extreme")
 FAMILIES = ("arithmetic", "modular", "constraints", "word_problems")
 
@@ -32,6 +33,9 @@ class Template:
     family: str
     split: str
     build: Callable[[random.Random, str], Draft]
+    # Added after the first datasets were frozen. Only used by configs that ask for it by name,
+    # so that the frozen sets still rebuild exactly.
+    added_later: bool = False
 
 
 @dataclass(frozen=True)
@@ -50,7 +54,7 @@ class Problem:
 TEMPLATES: dict[str, Template] = {}
 
 
-def template(family: str, split: str):
+def template(family: str, split: str, added_later: bool = False):
     """Register a template under its function name."""
     if family not in FAMILIES or split not in SPLITS:
         raise ValueError(f"unknown family or split: {family}, {split}")
@@ -59,10 +63,23 @@ def template(family: str, split: str):
         name = build.__name__
         if name in TEMPLATES:
             raise ValueError(f"template {name} is registered twice")
-        TEMPLATES[name] = Template(name, family, split, build)
+        TEMPLATES[name] = Template(name, family, split, build, added_later)
         return build
 
     return register
+
+
+def split_level(level: str) -> tuple[str, str, float] | None:
+    """Turn "hard+50" into ("hard", "very_hard", 0.5). Plain levels give None."""
+    base, plus, percent = level.partition("+")
+    if not plus:
+        return None
+    return base, LEVELS[LEVELS.index(base) + 1], int(percent) / 100
+
+
+def level_order(level: str) -> float:
+    base, _, percent = level.partition("+")
+    return LEVELS.index(base) + int(percent or 0) / 100
 
 
 def pick(rng: random.Random, difficulty: str, easy, medium, hard) -> int:
@@ -71,6 +88,13 @@ def pick(rng: random.Random, difficulty: str, easy, medium, hard) -> int:
 
 
 def _range(difficulty: str, easy, medium, hard) -> tuple[int, int]:
+    if between := split_level(difficulty):
+        lower, upper, share = between
+        ends = zip(
+            _range(lower, easy, medium, hard), _range(upper, easy, medium, hard), strict=True
+        )
+        low, high = (round(a ** (1 - share) * b**share) for a, b in ends)
+        return low, high
     if difficulty == "very_easy":
         # The lower part of the easy range, so anything true of easy numbers still holds.
         return easy[0], max(easy[0] + 1, math.isqrt(easy[0] * easy[1]))
@@ -84,6 +108,10 @@ def _range(difficulty: str, easy, medium, hard) -> tuple[int, int]:
 
 def steps(difficulty: str, easy: int, medium: int, hard: int) -> int:
     """How many terms or rounds a problem has. Grows evenly past hard."""
+    if between := split_level(difficulty):
+        lower, upper, share = between
+        a, b = steps(lower, easy, medium, hard), steps(upper, easy, medium, hard)
+        return round(a + (b - a) * share)
     if difficulty in ("very_easy", "easy"):
         return easy
     extra = {"medium": medium - hard, "hard": 0, "very_hard": hard - medium}

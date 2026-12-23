@@ -10,11 +10,16 @@
 
 # Runs the base model on the three difficulty tuning sets, which have no hints:
 #   sbatch scripts/slurm/tune.sbatch
+# To run only some sets, name them:
+#   sbatch scripts/slurm/tune.sbatch tune2_train tune2_dev
 # Sets that already have predictions are skipped, so it is safe to submit again.
 set -euo pipefail
 cd "$SLURM_SUBMIT_DIR"
 nvidia-smi
-for name in tune_train tune_dev tune_test; do
+if [[ $# -eq 0 ]]; then
+    set -- tune_train tune_dev tune_test
+fi
+for name in "$@"; do
     if [[ -f results/$name/greedy_1024/base/predictions.jsonl ]]; then
         echo "$name is already done"
         continue

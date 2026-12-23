@@ -22,7 +22,9 @@ def build_problems(split: str, n_problems: int, seed: int, families=None, exclud
     `exclude` holds questions that must not be used.
     """
     templates = [
-        t for t in TEMPLATES.values() if t.split == split and (not families or t.family in families)
+        t
+        for t in TEMPLATES.values()
+        if t.split == split and not t.added_later and (not families or t.family in families)
     ]
     if not templates:
         raise ValueError(f"no templates for split={split}, families={families}")
@@ -43,15 +45,23 @@ def build_problems(split: str, n_problems: int, seed: int, families=None, exclud
     return problems
 
 
-def build_tuning_problems(split: str, per_level: int, min_distinct: int, seed: int) -> list:
+def build_tuning_problems(
+    split: str, per_level: int, min_distinct: int, seed: int, types: dict | None = None
+) -> list:
     """Build per_level problems for every template at every difficulty level.
 
     A level is left out if it can't produce min_distinct different questions, because later
-    sets would run out of new ones.
+    sets would run out of new ones. `types` maps template names to the levels to try, where
+    "all" means every one in LEVELS. Without it, every original template gets all of them.
     """
+    if types is None:
+        types = {n: "all" for n, t in TEMPLATES.items() if t.split == split and not t.added_later}
+    if wrong := [n for n in types if TEMPLATES[n].split != split]:
+        raise ValueError(f"not {split} templates: {wrong}")
     problems = []
-    for tmpl in (t for t in TEMPLATES.values() if t.split == split):
-        for level in LEVELS:
+    for name, levels in types.items():
+        tmpl = TEMPLATES[name]
+        for level in LEVELS if levels == "all" else levels:
             distinct = {}
             for i in range(20 * min_distinct):
                 problem = make_problem(tmpl, level, seed, i)

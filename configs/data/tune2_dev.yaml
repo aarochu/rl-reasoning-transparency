@@ -1,0 +1,12 @@
+# Second tuning run, only for the dev types that the first one couldn't use. Still no hints.
+path: data/processed/tune2_dev.jsonl
+split: dev
+seed: 1202
+answer_format: choice
+hint_styles: []
+tuning:
+  per_level: 60
+  min_distinct: 250
+  types:
+    boxes_left_over: [medium+25, medium+50, medium+75]
+    loop_spaces: all

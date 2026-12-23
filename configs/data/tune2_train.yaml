@@ -1,0 +1,12 @@
+# Second tuning run, only for the train types that the first one couldn't use. Still no hints.
+path: data/processed/tune2_train.jsonl
+split: train
+seed: 1201
+answer_format: choice
+hint_styles: []
+tuning:
+  per_level: 60
+  min_distinct: 650
+  types:
+    shop_change: [hard+25, hard+50, hard+75]
+    ticket_mix: all

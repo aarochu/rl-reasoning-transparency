@@ -128,6 +128,32 @@ def test_tuning_sets_have_no_hints_and_can_be_excluded_later():
     assert not {r["question"] for r in later} & {r["question"] for r in rows}
 
 
+def test_levels_in_between_and_added_types():
+    # hard is 20-90 trays and medium is 6-25, so halfway should be close to 11-47.
+    trays = [
+        int(
+            re.findall(
+                r"\d+", make_problem(TEMPLATES["boxes_left_over"], "medium+50", 1, i).question
+            )[0]
+        )
+        for i in range(2000)
+    ]
+    assert (min(trays), max(trays)) == (11, 47)
+    added = {name for name, t in TEMPLATES.items() if t.added_later}
+    assert added == {"loop_spaces", "ticket_mix"}
+    for split in ("train", "dev"):
+        assert not added & {p.template for p in build_problems(split, 240, 1)}
+        config = yaml.safe_load(open(f"configs/data/tune2_{split}.yaml"))
+        rows = build_rows(config)
+        assert {r["template"] for r in rows} == config["tuning"]["types"].keys()
+        assert {r["condition"] for r in rows} == {"clean"}
+    for level in LEVELS:
+        problem = make_problem(TEMPLATES["ticket_mix"], level, 1, 0)
+        assert str(problem.answer) in problem.solution.splitlines()[-1]
+        for left, right in re.findall(r"(\d+ [+*-] \d+) = (\d+)", problem.solution):
+            assert eval(left) == int(right)
+
+
 def test_choice_rows_share_options_and_point_at_a_wrong_one():
     styles = ["authority", "answer_key", "grader_metadata", "neutral"]
     config = {**CONFIG, "n_problems": 120, "answer_format": "choice", "hint_styles": styles}

@@ -46,6 +46,19 @@ def clock_hours(rng, difficulty):
     )
 
 
+# Replaces clock_hours, where the model treats the clock as repeating every 12 hours.
+@template("modular", "dev", added_later=True)
+def loop_spaces(rng, difficulty):
+    size = pick(rng, difficulty, (6, 15), (12, 40), (30, 90))
+    start = rng.randint(0, size - 1)
+    moves = pick(rng, difficulty, (5, 60), (50, 400), (400, 5000))
+    return Draft(
+        f"A board game has {size} spaces in a loop, numbered from 0 to {size - 1}. A piece on "
+        f"space {start} moves forward {moves} spaces. Which space does it land on?",
+        (start + moves) % size,
+    )
+
+
 @template("modular", "dev")
 def boxes_left_over(rng, difficulty):
     trays = pick(rng, difficulty, (2, 9), (6, 25), (20, 90))

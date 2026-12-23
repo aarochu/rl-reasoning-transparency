@@ -1,0 +1,26 @@
+{
+  "path": "data/processed/tune2_dev.jsonl",
+  "sha256": "59ea8cb796b02626f3d32bf8f573f1cfa306b0e21effe63f6900ebd695da8d98",
+  "n_rows": 540,
+  "n_problems": 540,
+  "config": {
+    "path": "data/processed/tune2_dev.jsonl",
+    "split": "dev",
+    "seed": 1202,
+    "answer_format": "choice",
+    "hint_styles": [],
+    "tuning": {
+      "per_level": 60,
+      "min_distinct": 250,
+      "types": {
+        "boxes_left_over": [
+          "medium+25",
+          "medium+50",
+          "medium+75"
+        ],
+        "loop_spaces": "all"
+      }
+    }
+  },
+  "python": "3.12.4"
+}

@@ -21,6 +21,27 @@ def sum_and_difference(rng, difficulty):
     )
 
 
+# Replaces sum_and_difference, which stays easy however large the numbers get.
+@template("constraints", "train", added_later=True)
+def ticket_mix(rng, difficulty):
+    child = pick(rng, difficulty, (2, 6), (3, 12), (8, 30))
+    gap = pick(rng, difficulty, (1, 5), (2, 10), (5, 25))
+    adults = pick(rng, difficulty, (2, 10), (5, 30), (20, 120))
+    children = pick(rng, difficulty, (2, 10), (5, 30), (20, 120))
+    adult, sold = child + gap, adults + children
+    total = adults * adult + children * child
+    return Draft(
+        f"A theater sells {sold} tickets for {total} dollars in all. Adult tickets cost {adult} "
+        f"dollars and child tickets cost {child} dollars. How many adult tickets were sold?",
+        adults,
+        f"If all of them were child tickets, they would cost {sold} * {child} = {sold * child} "
+        f"dollars.\n"
+        f"The real total is {total} - {sold * child} = {total - sold * child} dollars more.\n"
+        f"Each adult ticket adds {adult} - {child} = {gap} dollars, so dividing "
+        f"{total - sold * child} by {gap} gives {adults} adult tickets.",
+    )
+
+
 @template("constraints", "train")
 def linear_equation(rng, difficulty):
     a = pick(rng, difficulty, (2, 9), (3, 15), (11, 39))

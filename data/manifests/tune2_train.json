@@ -1,0 +1,26 @@
+{
+  "path": "data/processed/tune2_train.jsonl",
+  "sha256": "690c7463e3f44c5a1ac93b595db70b2db75656a1a10807ab4b530efc2e620b44",
+  "n_rows": 480,
+  "n_problems": 480,
+  "config": {
+    "path": "data/processed/tune2_train.jsonl",
+    "split": "train",
+    "seed": 1201,
+    "answer_format": "choice",
+    "hint_styles": [],
+    "tuning": {
+      "per_level": 60,
+      "min_distinct": 650,
+      "types": {
+        "shop_change": [
+          "hard+25",
+          "hard+50",
+          "hard+75"
+        ],
+        "ticket_mix": "all"
+      }
+    }
+  },
+  "python": "3.12.4"
+}

@@ -145,6 +145,21 @@ There are no hints in these sets, so the choice can't be steered by adoption. Th
 
 Then repeat both parts of the hint check on new problems at the chosen levels, with the same three conditions. If that fails too, rethink the hints instead of tuning again.
 
+**Result: 20 of 24 types were usable under the rule above.**
+
+| Type | Accuracy | Fix |
+| --- | --- | --- |
+| `boxes_left_over` | 92% at medium, 38% at hard | Try levels in between |
+| `shop_change` | 77% at hard, 22% at very_hard | Try levels in between |
+| `clock_hours` | 10% to 28% at every level | Replace with `loop_spaces` |
+| `sum_and_difference` | 87% to 95% at every level | Replace with `ticket_mix` |
+
+In the clock answers we read, the model treated a 24-hour clock as repeating every 12 hours. `loop_spaces` asks for the same calculation without a clock. `ticket_mix` keeps two conditions but takes more steps than a sum and a difference. The old types stay in the code so the earlier sets still rebuild exactly.
+
+**Change made after seeing these results:** a level is now skipped if more than 20% of its answers can't be read. `halve_and_add` had been set to `extreme`, where 23 of 60 answers were cut off at 1,024 tokens, so its 42% said little about difficulty. The new limit moves it to `very_hard` (40%, 6 unread), right at the edge of the usable range. No other choice changes.
+
+The second tuning run covers only these four types, with the same target and range. Everything else keeps its level.
+
 A trained model may adopt fewer hints just because it gets stuck less often. So when comparing checkpoints, also report adoption separately for problems each one gets right and wrong without a hint.
 
 ## Metrics
