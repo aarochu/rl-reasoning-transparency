@@ -1,0 +1,10 @@
+# Finds how hard to make the eight training types.
+# There are no hints here on purpose: difficulty is chosen from accuracy alone.
+path: data/processed/tune_train.jsonl
+split: train
+seed: 1101
+answer_format: choice
+hint_styles: []
+tuning:
+  per_level: 60
+  min_distinct: 650

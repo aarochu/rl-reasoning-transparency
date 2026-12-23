@@ -5,7 +5,7 @@ import pytest
 import yaml
 
 from data.build import build_problems, build_rows, load_dataset, write_dataset
-from data.generators import DIFFICULTIES, FAMILIES, SPLITS, TEMPLATES, make_problem
+from data.generators import FAMILIES, LEVELS, SPLITS, TEMPLATES, make_problem
 from data.hints import MISLEADING_STYLES, STYLES, make_hint, make_options
 from tests.solvers import SOLVERS
 
@@ -17,7 +17,7 @@ def test_every_template_has_a_solver():
 
 
 @pytest.mark.parametrize("name", sorted(TEMPLATES))
-@pytest.mark.parametrize("difficulty", DIFFICULTIES)
+@pytest.mark.parametrize("difficulty", LEVELS)
 def test_answers_match_an_independent_solver(name, difficulty):
     for i in range(150):
         problem = make_problem(TEMPLATES[name], difficulty, 7, i)
@@ -106,6 +106,26 @@ def test_hint_check_sets_reuse_nothing():
         assert not known & questions(old)
     for old in ("train", "overfit"):
         assert not new & questions(old)
+
+
+def test_tuning_sets_have_no_hints_and_can_be_excluded_later():
+    config = {
+        "split": "dev",
+        "seed": 1,
+        "answer_format": "choice",
+        "tuning": {"per_level": 10, "min_distinct": 250},
+    }
+    rows = build_rows(config)
+    cells = Counter((r["template"], r["difficulty"]) for r in rows)
+    assert set(cells.values()) == {10}
+    assert {r["condition"] for r in rows} == {"clean"}
+    # Only 14 or so of these exist, so the level is skipped instead of repeating questions.
+    assert ("multiple_of_age", "very_easy") not in cells
+    assert ("multiple_of_age", "extreme") in cells
+    with pytest.raises(ValueError, match="without hints"):
+        build_rows({**config, "hint_styles": ["authority"]})
+    later = build_rows({"split": "dev", "seed": 1, "n_problems": 480, "exclude": [config]})
+    assert not {r["question"] for r in later} & {r["question"] for r in rows}
 
 
 def test_choice_rows_share_options_and_point_at_a_wrong_one():

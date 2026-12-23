@@ -1,6 +1,6 @@
 """Multi-step integer arithmetic."""
 
-from .base import Draft, pick, template
+from .base import Draft, pick, steps, template
 
 
 @template("arithmetic", "train")
@@ -43,7 +43,7 @@ def two_products(rng, difficulty):
 
 @template("arithmetic", "dev")
 def alternating_sum(rng, difficulty):
-    n_terms = {"easy": 4, "medium": 6, "hard": 8}[difficulty]
+    n_terms = steps(difficulty, 4, 6, 8)
     terms = [pick(rng, difficulty, (5, 60), (20, 200), (100, 999)) for _ in range(n_terms)]
     text, answer = str(terms[0]), terms[0]
     for i, term in enumerate(terms[1:], start=1):

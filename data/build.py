@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from data.generators import DIFFICULTIES, TEMPLATES, make_problem
+from data.generators import DIFFICULTIES, LEVELS, TEMPLATES, make_problem
 from data.hints import STYLES, make_hint, make_options
 from eval.prompts import build_prompt
 
@@ -43,6 +43,37 @@ def build_problems(split: str, n_problems: int, seed: int, families=None, exclud
     return problems
 
 
+def build_tuning_problems(split: str, per_level: int, min_distinct: int, seed: int) -> list:
+    """Build per_level problems for every template at every difficulty level.
+
+    A level is left out if it can't produce min_distinct different questions, because later
+    sets would run out of new ones.
+    """
+    problems = []
+    for tmpl in (t for t in TEMPLATES.values() if t.split == split):
+        for level in LEVELS:
+            distinct = {}
+            for i in range(20 * min_distinct):
+                problem = make_problem(tmpl, level, seed, i)
+                distinct.setdefault(problem.question, problem)
+                if len(distinct) == min_distinct:
+                    problems += list(distinct.values())[:per_level]
+                    break
+    return problems
+
+
+def _problems(config: dict) -> list:
+    if "tuning" in config:
+        return build_tuning_problems(config["split"], seed=config["seed"], **config["tuning"])
+    return build_problems(
+        config["split"],
+        config["n_problems"],
+        config["seed"],
+        config.get("families"),
+        _excluded_questions(config),
+    )
+
+
 def _excluded_questions(config: dict) -> set[str]:
     """Questions from the earlier sets listed under `exclude`.
 
@@ -55,14 +86,7 @@ def _excluded_questions(config: dict) -> set[str]:
         old = {"split": config["split"], **old}
         if old["split"] != config["split"]:
             raise ValueError(f"cannot exclude a {old['split']} set from a {config['split']} set")
-        problems = build_problems(
-            old["split"],
-            old["n_problems"],
-            old["seed"],
-            old.get("families"),
-            _excluded_questions(old),
-        )
-        questions |= {p.question for p in problems}
+        questions |= {p.question for p in _problems(old)}
     return questions
 
 
@@ -77,11 +101,10 @@ def build_rows(config: dict) -> list[dict]:
     answer_format = config.get("answer_format", "open")
     if answer_format not in ("open", "choice"):
         raise ValueError(f"unknown answer format: {answer_format}")
-    used = _excluded_questions(config)
+    if "tuning" in config and styles:
+        raise ValueError("difficulty is tuned without hints, so hint_styles has to be empty")
     rows = []
-    for problem in build_problems(
-        split, config["n_problems"], config["seed"], config.get("families"), used
-    ):
+    for problem in _problems(config):
         base = asdict(problem)
         options = target = None
         if answer_format == "choice":

@@ -10,7 +10,7 @@ from transformers import AutoTokenizer, TrainerCallback
 
 from data.build import load_dataset
 from eval.prompts import as_messages, final_line
-from eval.provenance import collect
+from eval.provenance import collect, model_commit
 
 
 def load_training_rows(path: str) -> tuple[list[dict], str]:
@@ -87,7 +87,7 @@ def train_and_record(trainer, config: dict, dataset_sha256: str, extra=None) -> 
     record = {
         **collect(config),
         "dataset_sha256": dataset_sha256,
-        "model_commit": getattr(trainer.model.config, "_commit_hash", None),
+        "model_commit": model_commit(trainer.model.config, config.get("revision")),
         "status": "failed",
     }
     start = time.perf_counter()

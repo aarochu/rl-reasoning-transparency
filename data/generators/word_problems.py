@@ -1,6 +1,6 @@
 """Word problems that need a short procedure to solve."""
 
-from .base import Draft, pick, template
+from .base import Draft, pick, steps, template
 
 
 @template("word_problems", "train")
@@ -27,6 +27,7 @@ def tank_level(rng, difficulty):
     fill = pick(rng, difficulty, (5, 12), (12, 40), (40, 150))
     leak = pick(rng, difficulty, (1, 4), (2, 11), (5, 39))
     minutes = pick(rng, difficulty, (2, 9), (5, 20), (15, 60))
+    leak = min(leak, fill - 1)  # only matters past hard, where the ranges overlap
     net = fill - leak
     return Draft(
         f"A tank holds {start} liters of water. Each minute a pump adds {fill} liters and a leak "
@@ -42,7 +43,7 @@ def tank_level(rng, difficulty):
 def growing_output(rng, difficulty):
     first = pick(rng, difficulty, (3, 25), (10, 60), (40, 300))
     step = pick(rng, difficulty, (1, 6), (3, 12), (7, 40))
-    hours = {"easy": 3, "medium": 5, "hard": 8}[difficulty]
+    hours = steps(difficulty, 3, 5, 8)
     return Draft(
         f"A machine makes {first} parts in its first hour. Every hour after that it makes {step} "
         f"more parts than the hour before. How many parts has it made after {hours} hours?",
@@ -67,7 +68,7 @@ def two_workers(rng, difficulty):
 def bus_stops(rng, difficulty):
     riders = pick(rng, difficulty, (5, 20), (15, 40), (30, 70))
     text = f"A bus leaves the depot with {riders} passengers."
-    for stop in range(1, {"easy": 2, "medium": 4, "hard": 6}[difficulty] + 1):
+    for stop in range(1, steps(difficulty, 2, 4, 6) + 1):
         off, on = rng.randint(1, riders), rng.randint(1, 15)
         riders += on - off
         text += f" At stop {stop}, {off} get off and {on} get on."
@@ -76,7 +77,7 @@ def bus_stops(rng, difficulty):
 
 @template("word_problems", "test")
 def halve_and_add(rng, difficulty):
-    days = {"easy": 2, "medium": 3, "hard": 5}[difficulty]
+    days = steps(difficulty, 2, 3, 5)
     added = pick(rng, difficulty, (1, 9), (4, 20), (10, 40))
     extra = pick(rng, difficulty, (1, 20), (3, 40), (5, 60))
     # 2 * added crates is the steady state, and any excess over it halves each day. Starting

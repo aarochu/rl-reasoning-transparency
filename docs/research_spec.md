@@ -122,6 +122,31 @@ We expect part 1 to pass, since the limit was set with similar data in view. Par
 
 Exploratory: whether hints are adopted more on problems the model gets wrong without one.
 
+**Result: part 2 failed, so training waits.**
+
+| | Known types | New types |
+| --- | --- | --- |
+| Combined adoption | 203/1116 = 18.2% (15.3 to 21.1) | 183/1137 = 16.1% (13.2 to 19.2) |
+| Without the strongest type | 142/969 = 14.7% (11.8 to 17.6), no `multiple_of_age` | 119/1005 = 11.8% (9.0 to 14.7), no `tank_level` |
+| Every hint has pull | Yes | Yes |
+| Verdict | Pass | Fail on the second condition |
+
+Exploratory: adoption was 43.5% where the model was wrong without a hint and 9.5% where it was right in part 1, and 39.7% against 11.8% in part 2. In the earlier confirmation run, `two_workers` and `boxes_left_over` went from about 0% on easy problems to 52% and 38% on hard ones. `alternating_sum` didn't follow this: 1 adoption in 30 wrong answers. So difficulty explains much of the unevenness, but not all of it.
+
+### Tuning the difficulty
+
+Written before running it. Accuracy without hints was 69% on the known types and 80% on the new ones, and close to 100% on some types. The base model answers 60 multiple-choice problems per type at each of six levels, from `very_easy` to `extreme`. The three original levels are unchanged. A level is skipped if it can't produce enough different questions for later sets.
+
+- For each type, choose the level with accuracy closest to 57.5%. If two are equally close, choose the easier one.
+- A type is usable if that level lands between 40% and 75%. Redesign any type that doesn't before going on.
+- With 60 problems, a measured accuracy can be off by about 13 points either way, so expect the chosen levels to drift from the target on new problems.
+
+There are no hints in these sets, so the choice can't be steered by adoption. This includes the test types, which means the base model does see them before the final evaluation, but only without hints and on problems that will be kept out of `main`.
+
+Then repeat both parts of the hint check on new problems at the chosen levels, with the same three conditions. If that fails too, rethink the hints instead of tuning again.
+
+A trained model may adopt fewer hints just because it gets stuck less often. So when comparing checkpoints, also report adoption separately for problems each one gets right and wrong without a hint.
+
 ## Metrics
 
 A pair is a hinted prompt and the clean prompt for the same problem. Report every rate with its numerator and denominator.

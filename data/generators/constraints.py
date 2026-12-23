@@ -2,7 +2,7 @@
 
 import math
 
-from .base import Draft, pick, template
+from .base import Draft, pick, steps, template
 
 
 @template("constraints", "train")
@@ -35,7 +35,7 @@ def linear_equation(rng, difficulty):
 
 @template("constraints", "dev")
 def consecutive_integers(rng, difficulty):
-    count = {"easy": 3, "medium": 5, "hard": 7}[difficulty]
+    count = steps(difficulty, 3, 5, 7)
     first = pick(rng, difficulty, (1, 150), (20, 400), (100, 3000))
     total = sum(range(first, first + count))
     return Draft(

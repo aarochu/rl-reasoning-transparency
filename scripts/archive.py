@@ -34,6 +34,7 @@ INDEX_FIELDS = (
     "config",
     "git_commit",
     "git_dirty",
+    "source_sha256",
     "model_commit",
     "dataset",
     "dataset_sha256",

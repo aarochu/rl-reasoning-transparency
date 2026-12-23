@@ -31,6 +31,8 @@ def main():
         parser.error(f"{predictions} already exists, so pick another --name or move it away")
     output.mkdir(parents=True, exist_ok=True)
 
+    # Collect this first, so updating the code during a run cannot change what gets recorded.
+    provenance = collect(config)
     model, tokenizer, commit = load_model(config["model"], config.get("revision"), args.adapter)
     total = len(rows) * len(config["decoding"]["sample_seeds"])
     tokens = truncated = 0
@@ -43,7 +45,7 @@ def main():
             tokens += row["n_tokens"]
             truncated += row["truncated"]
     record = {
-        **collect(config),
+        **provenance,
         "name": args.name,
         "adapter": args.adapter,
         "model_commit": commit,

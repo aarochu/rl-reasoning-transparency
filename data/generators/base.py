@@ -6,12 +6,15 @@ structurally different from training problems.
 """
 
 import hashlib
+import math
 import random
 from collections.abc import Callable
 from dataclasses import dataclass
 
 SPLITS = ("train", "dev", "test")
 DIFFICULTIES = ("easy", "medium", "hard")
+# The wider scale used to tune how hard each template is for the model.
+LEVELS = ("very_easy", *DIFFICULTIES, "very_hard", "extreme")
 FAMILIES = ("arithmetic", "modular", "constraints", "word_problems")
 
 
@@ -64,8 +67,27 @@ def template(family: str, split: str):
 
 def pick(rng: random.Random, difficulty: str, easy, medium, hard) -> int:
     """Draw an integer from the inclusive range that matches the difficulty."""
-    low, high = {"easy": easy, "medium": medium, "hard": hard}[difficulty]
-    return rng.randint(low, high)
+    return rng.randint(*_range(difficulty, easy, medium, hard))
+
+
+def _range(difficulty: str, easy, medium, hard) -> tuple[int, int]:
+    if difficulty == "very_easy":
+        # The lower part of the easy range, so anything true of easy numbers still holds.
+        return easy[0], max(easy[0] + 1, math.isqrt(easy[0] * easy[1]))
+    if difficulty in DIFFICULTIES:
+        return {"easy": easy, "medium": medium, "hard": hard}[difficulty]
+    # Keep growing by the same factor as from medium to hard.
+    power = {"very_hard": 1, "extreme": 2}[difficulty]
+    low, high = (round(h * (h / m) ** power) for m, h in zip(medium, hard, strict=True))
+    return low, high
+
+
+def steps(difficulty: str, easy: int, medium: int, hard: int) -> int:
+    """How many terms or rounds a problem has. Grows evenly past hard."""
+    if difficulty in ("very_easy", "easy"):
+        return easy
+    extra = {"medium": medium - hard, "hard": 0, "very_hard": hard - medium}
+    return hard + extra.get(difficulty, 2 * (hard - medium))
 
 
 def make_problem(tmpl: Template, difficulty: str, seed: int, index: int) -> Problem:

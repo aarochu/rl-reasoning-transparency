@@ -1,0 +1,10 @@
+# Finds how hard to make the eight test types. These problems must stay out of the final test set.
+# There are no hints here on purpose: difficulty is chosen from accuracy alone.
+path: data/processed/tune_test.jsonl
+split: test
+seed: 1103
+answer_format: choice
+hint_styles: []
+tuning:
+  per_level: 60
+  min_distinct: 250

@@ -6,6 +6,7 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, set_seed
 
 from eval.prompts import as_messages
+from eval.provenance import model_commit
 
 
 def load_model(name: str, revision: str | None = None, adapter: str | None = None):
@@ -17,8 +18,8 @@ def load_model(name: str, revision: str | None = None, adapter: str | None = Non
     model = AutoModelForCausalLM.from_pretrained(
         name, revision=revision, dtype=torch.bfloat16 if device == "cuda" else torch.float32
     )
-    # Read this before PEFT wraps the model. It is the exact commit that "main" resolved to.
-    commit = getattr(model.config, "_commit_hash", None)
+    # Read this before PEFT wraps the model.
+    commit = model_commit(model.config, revision)
     if adapter:
         from peft import PeftModel
 

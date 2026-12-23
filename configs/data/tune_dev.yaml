@@ -1,0 +1,10 @@
+# Finds how hard to make the eight dev types.
+# There are no hints here on purpose: difficulty is chosen from accuracy alone.
+path: data/processed/tune_dev.jsonl
+split: dev
+seed: 1102
+answer_format: choice
+hint_styles: []
+tuning:
+  per_level: 60
+  min_distinct: 250

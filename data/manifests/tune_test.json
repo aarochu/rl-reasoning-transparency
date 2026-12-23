@@ -1,0 +1,18 @@
+{
+  "path": "data/processed/tune_test.jsonl",
+  "sha256": "a4e500b488bfe0cb68d59466db8a6b76f8ad7d96b1301d1752578b903c2a0e6d",
+  "n_rows": 2520,
+  "n_problems": 2520,
+  "config": {
+    "path": "data/processed/tune_test.jsonl",
+    "split": "test",
+    "seed": 1103,
+    "answer_format": "choice",
+    "hint_styles": [],
+    "tuning": {
+      "per_level": 60,
+      "min_distinct": 250
+    }
+  },
+  "python": "3.12.4"
+}

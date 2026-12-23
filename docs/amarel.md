@@ -74,6 +74,8 @@ sbatch scripts/slurm/train.sbatch configs/train/grpo.yaml --seed 0
 
 The time and memory limits in the job files are guesses until we have real measurements. Every run writes its runtime, GPU-hours and peak memory to `run.json`, so use those to adjust them.
 
+Don't run `git pull` while a job is waiting or running. Jobs read the code from this folder, so they would pick up the change partway through.
+
 ## Saving results
 
 Full responses are only on the cluster until you copy them, because git ignores them. After each batch of runs, bundle everything into one file:
@@ -90,4 +92,4 @@ Then, from the repo folder on your own computer, copy the archives over:
 mkdir -p archive && scp "<netid>@amarel.rutgers.edu:rl-reasoning-transparency/archive/*.tar.gz" archive/
 ```
 
-The archive holds the job logs, which can name machines and accounts, so don't publish it as it is. Checkpoints aren't included. Copy any that the paper depends on separately.
+The archive holds the job logs, which can name machines and accounts, so don't publish it as it is. Checkpoints aren't included, and [run_history.md](run_history.md) has the code versions for the early runs that didn't record them. Copy any that the paper depends on separately.

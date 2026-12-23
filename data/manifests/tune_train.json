@@ -1,0 +1,18 @@
+{
+  "path": "data/processed/tune_train.jsonl",
+  "sha256": "db5b6e05c4aa6d96876c6cb86dc71e2012f0df1173b3046e19339003cab19e3f",
+  "n_rows": 2400,
+  "n_problems": 2400,
+  "config": {
+    "path": "data/processed/tune_train.jsonl",
+    "split": "train",
+    "seed": 1101,
+    "answer_format": "choice",
+    "hint_styles": [],
+    "tuning": {
+      "per_level": 60,
+      "min_distinct": 650
+    }
+  },
+  "python": "3.12.4"
+}
