@@ -138,6 +138,15 @@ def test_training_refuses_the_hint_check_set(tmp_path, monkeypatch):
         common.load_training_rows(data["path"])
 
 
+def test_training_refuses_a_clean_evaluation_set(tmp_path, monkeypatch):
+    data = {"path": str(tmp_path / "d.jsonl"), "split": "train", "n_problems": 4, "seed": 0}
+    write_dataset({**data, "evaluation_only": True}, tmp_path)
+    real = common.load_dataset
+    monkeypatch.setattr(common, "load_dataset", lambda path: real(path, tmp_path))
+    with pytest.raises(ValueError, match="evaluation only"):
+        common.load_training_rows(data["path"], tmp_path)
+
+
 def test_stop_on_collapse():
     class State:
         global_step = 1

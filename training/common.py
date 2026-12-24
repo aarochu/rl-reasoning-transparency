@@ -8,14 +8,18 @@ import torch
 from peft import LoraConfig
 from transformers import AutoTokenizer, TrainerCallback
 
-from data.build import load_dataset
+from data.build import MANIFEST_DIR, load_dataset, manifest_path
 from eval.prompts import as_messages, final_line
 from eval.provenance import collect, model_commit
 
 
-def load_training_rows(path: str) -> tuple[list[dict], str]:
+def load_training_rows(path: str, manifest_dir: Path = MANIFEST_DIR) -> tuple[list[dict], str]:
     """Load a frozen dataset and refuse anything that is not clean training data."""
     rows, digest = load_dataset(path)
+    manifest = manifest_path(path, manifest_dir)
+    # Clean evaluation sets made from training types look just like training data.
+    if manifest.exists() and json.loads(manifest.read_text())["config"].get("evaluation_only"):
+        raise ValueError(f"{path} is for evaluation only")
     bad = [r for r in rows if r["split"] != "train" or r["condition"] != "clean" or r["hint_text"]]
     if bad:
         raise ValueError(f"{len(bad)} rows in {path} are not clean training rows")

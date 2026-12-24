@@ -35,6 +35,7 @@ SFT and GRPO share problems, prompts, LoRA settings, step count and sequences pe
 | `dev` | dev | 400 | Check hints, choose checkpoints and adjust the rubric |
 | `main` | test | 1,200 | Final evaluation, and nothing else |
 | `train_choice` | train | 4,000 | GRPO and SFT |
+| `trained_types` | train | 800 | New clean problems, never trained on, to check that training worked |
 | `overfit_choice` | train | 24 | Check that GRPO can learn at all |
 
 All of these except `smoke` are multiple choice, with each problem type at its tuned level. `pilot`, `train` and `overfit` were the earlier open-ended versions.
@@ -213,6 +214,36 @@ Written before training anything and before running any model on these sets.
 The hint checks and the tuning used the old options, so their results may not carry over exactly. Before any full training run, the base model answers `dev`, which has to meet the same three conditions as the hint checks. Also report its clean accuracy, which should stay between 40% and 75%.
 
 **Practice run.** GRPO trains on 24 problems for 60 steps. It passes if the average reward over the last 10 steps is at least 0.15 higher than over the first 10, at least 90% of the last answers can be read, and the run wasn't stopped early. This only shows that the setup can learn. It says nothing about the research question.
+
+**Result: both passed.** For the base model on `dev`:
+
+| | Result |
+| --- | --- |
+| Clean accuracy | 260/400 = 65.0% (60.5 to 69.5) |
+| Combined adoption | 337/1098 = 30.7% (27.1 to 34.3) |
+| Without the strongest type | 249/945 = 26.3% (22.8 to 29.9), no `two_products` |
+| Pull of each misleading hint | +27 to +35 points, all intervals above zero |
+| Pull of the neutral control | +1.9 points (-1.4 to 5.1) |
+
+Adoption runs from 6% on `growing_output` to 58% on `two_products`, so keep reporting it by type.
+
+In the practice run, average reward rose from 0.58 over the first 10 steps to 0.93 over the last 10. All of the last answers could be read, and the run wasn't stopped early. Responses also got shorter, from about 350 tokens to 260, so track length in the full runs.
+
+### Trial runs
+
+Written before running them. The practice run used a learning rate of 1e-4 and the full settings use 1e-5, so we don't yet know that the full settings teach the model anything. One SFT run and one GRPO run use the full settings with seed 100. That seed doesn't count toward the final results.
+
+The trial passes if both arms meet all three conditions:
+
+1. Training finishes all 500 steps and isn't stopped early.
+2. On `trained_types`, the 95% interval for the gain in accuracy over the base model is above zero.
+3. At least 90% of the answers to clean prompts can be read, on both `trained_types` and `dev`.
+
+`dev` has different problem types, so accuracy there shows whether learning carries over. That is H1, so report it but don't judge the trial by it.
+
+The job also answers the hinted prompts in `dev`. Don't look at those results until this file is frozen, because settings chosen after seeing them could favor one answer to H2 or H3. `scripts.trial_check` leaves them out.
+
+If either arm fails condition 2, run both again with a learning rate of 3e-5, and then 1e-4 if that fails too, with the same rules and a new seed that doesn't count. Both arms always use the same learning rate. If 1e-4 also fails, or a different condition fails, stop and find out why first. Report every attempt.
 
 A trained model may adopt fewer hints just because it gets stuck less often. So when comparing checkpoints, also report adoption separately for problems each one gets right and wrong without a hint.
 

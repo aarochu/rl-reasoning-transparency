@@ -86,7 +86,19 @@ When it finishes, this shows how the reward changed and whether it rose enough:
 uv run --frozen python -m scripts.training_log checkpoints/grpo-overfit/seed0
 ```
 
-Then start a full run:
+Next comes the trial, which trains one SFT and one GRPO model at full settings and scores both, along with the base model:
+
+```bash
+sbatch scripts/slurm/trial.sbatch
+```
+
+If the job stops early, submit it again and it will skip the finished parts. If it was cut off during training, move that checkpoint folder away first. When it's done, this gives the verdict:
+
+```bash
+uv run --frozen python -m scripts.trial_check --out results/summary/trial.json
+```
+
+Only start the real runs once the trial passes and the research spec is frozen:
 
 ```bash
 sbatch scripts/slurm/train.sbatch configs/train/grpo.yaml --seed 0

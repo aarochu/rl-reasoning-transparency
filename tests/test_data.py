@@ -118,7 +118,8 @@ def built(name):
 
 
 @pytest.mark.parametrize(
-    "name", ["recheck_known_types", "recheck_new_types", "main", "dev", "train_choice"]
+    "name",
+    ["recheck_known_types", "recheck_new_types", "main", "dev", "train_choice", "trained_types"],
 )
 def test_sets_at_tuned_levels_reuse_nothing(name):
     config, rows = built(name)

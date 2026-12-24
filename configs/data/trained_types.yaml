@@ -1,0 +1,26 @@
+# New clean problems of the types used in training. Shows whether a training run learned anything.
+# Never train on these.
+path: data/processed/trained_types.jsonl
+split: train
+evaluation_only: true
+n_problems: 800
+seed: 1405
+answer_format: choice
+balanced_options: true
+hint_styles: []
+levels:
+  linear_equation: very_hard
+  remainder_of_product: medium
+  remainder_of_sum: medium
+  running_total: extreme
+  shop_change: hard+25
+  sum_then_scale: very_hard
+  tank_level: medium
+  ticket_mix: hard
+exclude:
+  - configs/data/check_new_types.yaml
+  - configs/data/tune_train.yaml
+  - configs/data/tune2_train.yaml
+  - configs/data/recheck_new_types.yaml
+  - configs/data/overfit_choice.yaml
+  - configs/data/train_choice.yaml
