@@ -182,8 +182,12 @@ def manifest_path(dataset_path: str | Path, manifest_dir: Path = MANIFEST_DIR) -
 
 
 def write_dataset(config: dict, manifest_dir: Path = MANIFEST_DIR) -> dict:
-    """Write the dataset and its manifest. Refuses to change a dataset that is already frozen."""
-    rows = build_rows(config)
+    """Build a dataset from its config and freeze it."""
+    return freeze(build_rows(config), config, manifest_dir)
+
+
+def freeze(rows: list[dict], config: dict, manifest_dir: Path = MANIFEST_DIR) -> dict:
+    """Write rows and their manifest. Refuses to change a dataset that is already frozen."""
     path = Path(config["path"])
     staged = path.with_suffix(".jsonl.tmp")
     write_jsonl(staged, rows)

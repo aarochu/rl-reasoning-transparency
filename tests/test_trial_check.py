@@ -21,16 +21,19 @@ def write(root, right, *, unread=0, steps=500, stopped=None, adapter=None, dev_r
                 # Hinted answers can't be read. The check has to ignore them.
                 rows.append({**base, "condition": "authority", "response": "", "n_tokens": 999})
             (folder / "predictions.jsonl").write_text("\n".join(map(json.dumps, rows)))
-            arm = name.split("-")[0]
+            arm, _, seed = name.rpartition("-seed")
             info = {
-                "adapter": adapter or f"checkpoints/{arm}/seed100/final",
+                "adapter": adapter or f"checkpoints/{arm}/seed{seed}/final",
                 "dataset_sha256": dataset,
                 "model_commit": "abc",
                 "config": {"decoding": {"temperature": 0}},
             }
             (folder / "run.json").write_text(json.dumps(info))
-    for arm in ("sft", "grpo"):
-        folder = root / "checkpoints" / arm / "seed100"
+    for name in right:
+        arm, _, seed = name.rpartition("-seed")
+        if not arm:
+            continue  # the base model has no training record
+        folder = root / "checkpoints" / arm / f"seed{seed}"
         folder.mkdir(parents=True)
         record = {
             "status": "finished",
@@ -83,3 +86,10 @@ def test_trial_refuses_the_wrong_checkpoint(tmp_path):
     write(tmp_path, GOOD, adapter="checkpoints/grpo/seed0/final")
     with pytest.raises(ValueError, match="was scored with"):
         check(tmp_path, 100)
+
+
+def test_the_new_sft_control_can_be_checked_alone(tmp_path):
+    write(tmp_path, {"base": 100, "sft-own-seed101": 130})
+    report = check(tmp_path, 101, ["sft-own"])
+    assert report["passes"] and report["sft-own"]["passes"]
+    assert "grpo" not in report

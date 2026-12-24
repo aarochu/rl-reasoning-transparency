@@ -1,4 +1,4 @@
-"""SFT control: same problems and prompts as GRPO, but trained on worked solutions."""
+"""SFT control: same problems and prompts as GRPO, but trained on correct solutions."""
 
 from datasets import Dataset
 from trl import SFTConfig, SFTTrainer

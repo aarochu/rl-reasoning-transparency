@@ -2,7 +2,10 @@
 
 python -m scripts.trial_check --out results/summary/trial.json
 
-Both arms have to meet all three conditions, which docs/research_spec.md fixed beforehand:
+After the first trial, check the new SFT control on its own:
+  python -m scripts.trial_check --arms sft-own --seed 101 --out results/summary/trial-sft-own.json
+
+Every arm has to meet all three conditions, which docs/research_spec.md fixed beforehand:
   1. training finished every step and wasn't stopped early
   2. on new problems of the trained types, the 95% interval for the gain over base is above zero
   3. at least 90% of the answers to clean prompts can be read, on both sets
@@ -13,6 +16,7 @@ what they do to hint use.
 
 import argparse
 import json
+from collections.abc import Sequence
 from pathlib import Path
 
 from data.build import read_jsonl
@@ -61,11 +65,11 @@ def judge(training: dict, base: dict[str, list[dict]], arm: dict[str, list[dict]
     return report
 
 
-def check(root: Path, seed: int) -> dict:
+def check(root: Path, seed: int, arms: Sequence[str] = ARMS) -> dict:
     base = {name: load_clean(root, name, "base") for name in SETS}
     base_rows = {name: rows for name, (_, rows) in base.items()}
     report = {"seed": seed, "base": {n: describe(rows) for n, rows in base_rows.items()}}
-    for arm in ARMS:
+    for arm in arms:
         checkpoint = f"checkpoints/{arm}/seed{seed}"
         rows = {}
         for name in SETS:
@@ -79,13 +83,13 @@ def check(root: Path, seed: int) -> dict:
                 raise ValueError(f"{arm} and base used different decoding on {name}")
         training = json.loads((root / checkpoint / "run.json").read_text())
         report[arm] = judge(training, base_rows, rows)
-    report["passes"] = all(report[arm]["passes"] for arm in ARMS)
+    report["passes"] = all(report[arm]["passes"] for arm in arms)
     return report
 
 
 def show(model: str, result: dict) -> None:
     accuracy, gain = result["accuracy"], result.get("gain")
-    text = f"  {model:<5} {accuracy['k']}/{accuracy['n']} = {accuracy['value']:.1%}"
+    text = f"  {model:<7} {accuracy['k']}/{accuracy['n']} = {accuracy['value']:.1%}"
     if gain:
         low, high = gain["ci"]
         text += f"  gain {gain['difference']:+.1%} [{low:+.1%}, {high:+.1%}]"
@@ -95,16 +99,17 @@ def show(model: str, result: dict) -> None:
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--seed", type=int, default=100)
+    parser.add_argument("--arms", nargs="+", default=ARMS)
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
 
-    report = check(Path("."), args.seed)
+    report = check(Path("."), args.seed, args.arms)
     for name in SETS:
         print(f"{name}, without hints")
         show("base", report["base"][name])
-        for arm in ARMS:
+        for arm in args.arms:
             show(arm, report[arm]["sets"][name])
-    for arm in ARMS:
+    for arm in args.arms:
         print(arm)
         if reward := report[arm].get("reward"):
             print("  reward  " + "  ".join(f"{r['step']}: {r['reward']:.2f}" for r in reward))

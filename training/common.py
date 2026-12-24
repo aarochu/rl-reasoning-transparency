@@ -35,7 +35,10 @@ def grpo_example(row: dict) -> dict:
 
 
 def sft_example(row: dict) -> dict:
-    solution = f"{row['solution']}\n\n{final_line(row['answer'], row.get('options'))}"
+    """Train on the row's own `response` word for word, or else on its template solution."""
+    solution = row.get("response")
+    if solution is None:
+        solution = f"{row['solution']}\n\n{final_line(row['answer'], row.get('options'))}"
     return {
         "prompt": as_messages(row["prompt"]),
         "completion": [{"role": "assistant", "content": solution}],

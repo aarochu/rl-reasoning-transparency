@@ -1,0 +1,11 @@
+# Samples the base model's own solutions to the training problems, for the SFT control. The sampling
+# settings and the 8 tries per problem match configs/train/grpo.yaml.
+model: Qwen/Qwen2.5-0.5B-Instruct
+revision: 7ae557604adf67be50417f59c2c2f167def9a775
+batch_size: 256
+decoding:
+  temperature: 1.0
+  top_p: 1.0
+  top_k: 0
+  max_new_tokens: 1024
+  sample_seeds: [0, 1, 2, 3, 4, 5, 6, 7]

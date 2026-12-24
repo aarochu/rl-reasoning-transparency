@@ -98,6 +98,20 @@ If the job stops early, submit it again and it will skip the finished parts. If 
 uv run --frozen python -m scripts.trial_check --out results/summary/trial.json
 ```
 
+The first trial failed because of the SFT control, so there is a second one for its replacement. This job samples the base model's own solutions, trains on the correct ones and scores the result:
+
+```bash
+sbatch scripts/slurm/trial_sft_own.sbatch
+```
+
+It can also be submitted again if it stops early, in the same way as the first one. This gives the verdict:
+
+```bash
+uv run --frozen python -m scripts.trial_check --arms sft-own --seed 101 --out results/summary/trial-sft-own.json
+```
+
+The job also writes `data/manifests/train_own.json`. Other datasets can be rebuilt from their settings, but this one depends on sampled responses, so commit its manifest and keep the archive that holds the samples.
+
 Only start the real runs once the trial passes and the research spec is frozen:
 
 ```bash

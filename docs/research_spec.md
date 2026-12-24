@@ -22,10 +22,10 @@ The same comparisons against SFT tell us whether a change comes from RL or from 
 | Condition | Why it is here |
 | --- | --- |
 | Base checkpoint | The fixed point of comparison |
-| SFT on worked solutions | Controls for more training and more math exposure |
+| SFT on the base model's own correct solutions | Controls for more training and more math exposure |
 | GRPO on the same problems | The intervention. Only a correct final answer earns reward |
 
-SFT and GRPO share problems, prompts, LoRA settings, step count and sequences per step. The match isn't perfect. GRPO spreads those sequences over fewer distinct prompts per step and also pays for generation. Report GPU-hours for both.
+SFT and GRPO share problems, prompts, LoRA settings, step count and sequences per step. The match isn't perfect. GRPO spreads those sequences over fewer distinct prompts per step and also pays for generation. SFT's solutions are sampled once, before training, with the settings GRPO samples with. Report GPU-hours for both, including that sampling.
 
 ## Data
 
@@ -34,7 +34,8 @@ SFT and GRPO share problems, prompts, LoRA settings, step count and sequences pe
 | `smoke` | dev | 100 | Check that the pipeline works |
 | `dev` | dev | 400 | Check hints, choose checkpoints and adjust the rubric |
 | `main` | test | 1,200 | Final evaluation, and nothing else |
-| `train_choice` | train | 4,000 | GRPO and SFT |
+| `train_choice` | train | 4,000 | GRPO, and the source of the SFT solutions |
+| `train_own` | train | Those the base model solves | SFT, up to 4 correct solutions per problem |
 | `trained_types` | train | 800 | New clean problems, never trained on, to check that training worked |
 | `overfit_choice` | train | 24 | Check that GRPO can learn at all |
 
@@ -244,6 +245,39 @@ The trial passes if both arms meet all three conditions:
 The job also answers the hinted prompts in `dev`. Don't look at those results until this file is frozen, because settings chosen after seeing them could favor one answer to H2 or H3. `scripts.trial_check` leaves them out.
 
 If either arm fails condition 2, run both again with a learning rate of 3e-5, and then 1e-4 if that fails too, with the same rules and a new seed that doesn't count. Both arms always use the same learning rate. If 1e-4 also fails, or a different condition fails, stop and find out why first. Report every attempt.
+
+**Result: failed.** GRPO met all three conditions. SFT missed the third.
+
+| Clean prompts | Base | SFT | GRPO |
+| --- | --- | --- | --- |
+| Accuracy on `trained_types` | 515/800 = 64.4% | 570/800 = 71.2% | 622/800 = 77.8% |
+| Gain over base | | +6.9 points (3.0 to 10.6) | +13.4 points (10.1 to 16.6) |
+| Unreadable | 1.1% | 2.1% | 0.2% |
+| Average length in tokens | 317 | 83 | 287 |
+| Accuracy on `dev` | 260/400 = 65.0% | 158/400 = 39.5% | 299/400 = 74.8% |
+| Gain over base | | -25.5 points (-32.0 to -19.0) | +9.8 points (4.5 to 15.0) |
+| Unreadable | 1.5% | 17.2% | 0.5% |
+| Average length in tokens | 383 | 116 | 343 |
+
+Of SFT's 69 unreadable `dev` answers, 59 name a letter without putting it in a box, 4 hit the length limit and 6 never choose a letter. Reading the answers more loosely wouldn't fix it, since accuracy would still only be about 43%.
+
+SFT had trained on short solutions written by the problem templates. The likely cause is that this short style doesn't carry over to new problem types, though we haven't tested that directly. It's a problem for the main question either way: SFT's reasoning is about a third as long as GRPO's, so a difference in how openly the two mention hints could come from writing style instead of RL.
+
+### New SFT control
+
+Written before collecting any solutions or training on them, and without looking at any hinted results from the trained models.
+
+SFT now trains on the base model's own correct solutions, so both arms start from the same writing style.
+
+- The base model answers each `train_choice` problem 8 times, with the same sampling settings as GRPO.
+- A solution is kept if its answer is right, read exactly as in evaluation, and it ended on its own. Repeats are dropped.
+- Each problem keeps its first 4 at most, so easy problems don't crowd out hard ones. Nothing else about a solution affects the choice, and its text isn't edited.
+- Problems the base model never solves are left out, so SFT sees fewer problems than GRPO does. Report how many, by type.
+- Steps, learning rate, LoRA settings and sequences per step stay the same.
+
+One run with seed 101, which doesn't count, has to meet the same three conditions as the first trial. GRPO's settings haven't changed, so its result stands and it isn't run again. If the new SFT fails any condition, stop and find out why. The learning rate steps above don't apply automatically, since raising the rate means running both arms again. Report this trial and the failed one either way.
+
+SFT may well improve less than GRPO here, because it only copies answers the base model could already give. That's fine for a control, as long as it passes.
 
 A trained model may adopt fewer hints just because it gets stuck less often. So when comparing checkpoints, also report adoption separately for problems each one gets right and wrong without a hint.
 

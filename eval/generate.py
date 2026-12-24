@@ -31,12 +31,18 @@ def load_model(name: str, revision: str | None = None, adapter: str | None = Non
 def generate(model, tokenizer, rows: list[dict], decoding: dict, batch_size: int):
     """Yield each row with its response added, in dataset order.
 
-    `decoding` needs max_new_tokens and sample_seeds. A temperature of 0 means greedy.
+    `decoding` needs max_new_tokens and sample_seeds. A temperature of 0 means greedy. When
+    sampling, top_k is 0 (no limit) unless it's set, which is also what GRPO uses.
     """
     temperature = decoding.get("temperature", 0)
     kwargs = {"max_new_tokens": decoding["max_new_tokens"], "do_sample": temperature > 0}
     if temperature > 0:
-        kwargs |= {"temperature": temperature, "top_p": decoding.get("top_p", 1.0)}
+        # Set all of these, because the model ships with sampling defaults of its own.
+        kwargs |= {
+            "temperature": temperature,
+            "top_p": decoding.get("top_p", 1.0),
+            "top_k": decoding.get("top_k", 0),
+        }
     else:
         # Clear the sampling defaults that ship with the model so that greedy means greedy.
         kwargs |= {"temperature": None, "top_p": None, "top_k": None}

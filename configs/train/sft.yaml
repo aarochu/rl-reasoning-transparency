@@ -1,3 +1,6 @@
+# Not used any more. It trained on template solutions and failed the trial, so sft_own.yaml
+# replaced it. See "Trial runs" in docs/research_spec.md.
+#
 # Control for GRPO. Same prompts, LoRA setup, step count and sequences per step. GRPO sees each
 # prompt 8 times per step and generates its own tokens, so the budgets are close, not identical.
 method: sft

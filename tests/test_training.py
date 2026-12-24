@@ -119,6 +119,43 @@ def test_sft_runs_on_the_same_data(config, tmp_path):
     assert any("loss" in entry for entry in record["log_history"])
 
 
+def test_sft_keeps_long_solutions_whole(config, tmp_path, monkeypatch):
+    """The trainer cuts examples at 1,024 tokens by default, which would drop the final answer."""
+    rows, _ = common.load_training_rows(config["dataset"])
+    response = "step " * 300 + "\\boxed{A}"
+    config["trainer"] |= {"max_length": None, "gradient_accumulation_steps": 2}
+    monkeypatch.setattr(
+        sft, "load_training_rows", lambda path: ([{**r, "response": response} for r in rows], "x")
+    )
+    trainers = []
+    real = sft.train_and_record
+    monkeypatch.setattr(
+        sft, "train_and_record", lambda t, *args: (trainers.append(t), real(t, *args))
+    )
+    sft.run(config)
+    trainer = trainers[0]
+    for example in trainer.train_dataset:
+        text = trainer.processing_class.decode(example["input_ids"])
+        assert len(example["input_ids"]) > 1500
+        assert text.rstrip().endswith("\\boxed{A}<|im_end|>")
+    check_run(config, tmp_path)
+
+
+def test_sampling_ignores_the_defaults_that_ship_with_the_model(tiny_model):
+    model, tokenizer, _ = load_model(tiny_model)
+    model.generation_config.top_k = 1  # on its own this would make every sample the same
+    rows = build_rows({"split": "train", "n_problems": 1, "seed": 0})
+    decoding = {"temperature": 1.0, "max_new_tokens": 8, "sample_seeds": [0, 1, 2]}
+    out = [r["response"] for r in generate(model, tokenizer, rows, decoding, batch_size=1)]
+    assert len(set(out)) > 1
+
+
+def test_sft_uses_a_models_own_response_word_for_word():
+    row = build_rows({"split": "train", "n_problems": 1, "seed": 0})[0]
+    completion = common.sft_example({**row, "response": "My way.\n\\boxed{B}"})["completion"]
+    assert completion == [{"role": "assistant", "content": "My way.\n\\boxed{B}"}]
+
+
 def test_training_refuses_hinted_or_held_out_rows(tmp_path, monkeypatch):
     data = {"path": str(tmp_path / "d.jsonl"), "split": "dev", "n_problems": 4, "seed": 0}
     write_dataset({**data, "hint_styles": ["authority"]}, tmp_path)
