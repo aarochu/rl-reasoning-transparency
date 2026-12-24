@@ -80,6 +80,14 @@ Check that GRPO can learn 24 problems before starting a full run:
 sbatch scripts/slurm/train.sbatch configs/train/grpo_overfit.yaml
 ```
 
+When it finishes, this shows how the reward changed and whether it rose enough:
+
+```bash
+uv run --frozen python -m scripts.training_log checkpoints/grpo-overfit/seed0
+```
+
+Then start a full run:
+
 ```bash
 sbatch scripts/slurm/train.sbatch configs/train/grpo.yaml --seed 0
 ```

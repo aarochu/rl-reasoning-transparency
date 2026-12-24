@@ -129,7 +129,12 @@ def build_rows(config: dict) -> list[dict]:
         base = asdict(problem)
         options = target = None
         if answer_format == "choice":
-            options, target = make_options(problem.problem_id, problem.answer, config["seed"])
+            options, target = make_options(
+                problem.problem_id,
+                problem.answer,
+                config["seed"],
+                balanced=config.get("balanced_options", False),
+            )
             base["options"] = options
         for style in [None, *styles]:
             hint = (

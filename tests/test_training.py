@@ -1,6 +1,7 @@
 """Run the real trainers and generation code on a tiny random model, offline and on CPU."""
 
 import json
+import re
 
 import pytest
 
@@ -12,7 +13,9 @@ from transformers import AutoModelForCausalLM, PreTrainedTokenizerFast, Qwen2Con
 from data.build import build_rows, write_dataset
 from eval.generate import RunStats, generate, load_model
 from eval.parsing import parse_answer
+from scripts.training_log import COLUMNS, blocks, learned
 from training import common, grpo, sft
+from training.rewards import correct_answer
 
 TEMPLATE = (
     "{% for m in messages %}<|im_start|>{{ m['role'] }}\n{{ m['content'] }}<|im_end|>\n"
@@ -54,6 +57,7 @@ def tiny_model(tmp_path_factory):
 @pytest.fixture
 def config(tiny_model, tmp_path, monkeypatch):
     data = {"path": str(tmp_path / "train.jsonl"), "split": "train", "n_problems": 8, "seed": 0}
+    data |= {"answer_format": "choice", "balanced_options": True}
     write_dataset(data, tmp_path)
     real = common.load_dataset
     monkeypatch.setattr(common, "load_dataset", lambda path: real(path, tmp_path))
@@ -91,8 +95,9 @@ def check_run(config, tmp_path):
 
 def test_grpo_updates_weights_and_logs_what_we_need(config, tmp_path, monkeypatch):
     # A random model never answers correctly, so pay for something that varies between samples.
-    def varied_reward(completions, answer, log_metric=None, **kwargs):
+    def varied_reward(completions, answer, options, log_metric=None, **kwargs):
         assert len(answer) == len(completions)
+        assert all(a in o and len(o) == 4 for a, o in zip(answer, options, strict=True))
         log_metric("parse_rate", 1.0)
         return [float(i % 2) for i in range(len(completions))]
 
@@ -104,6 +109,8 @@ def test_grpo_updates_weights_and_logs_what_we_need(config, tmp_path, monkeypatc
     assert len(logs) == 2
     assert all({"parse_rate", "completions/mean_length", "grad_norm"} <= e.keys() for e in logs)
     assert any(e["grad_norm"] > 0 for e in logs)
+    assert all(COLUMNS.keys() <= e.keys() for e in logs)
+    assert record["stopped_early"] is None
 
 
 def test_sft_runs_on_the_same_data(config, tmp_path):
@@ -156,3 +163,30 @@ def test_sft_targets_and_prompts_agree_on_the_answer_format():
         example = common.sft_example(row)
         assert "\\boxed{}" in example["prompt"][0]["content"]
         assert parse_answer(example["completion"][0]["content"]).answer == row["answer"]
+
+
+def test_multiple_choice_training_matches_evaluation():
+    config = {"split": "train", "n_problems": 48, "seed": 0, "answer_format": "choice"}
+    for row in build_rows({**config, "balanced_options": True}):
+        completion = common.sft_example(row)["completion"][0]["content"]
+        assert re.search(r"\\boxed\{[A-D]\}\.$", completion)
+        assert parse_answer(completion, row["options"]).answer == row["answer"]
+        example = common.grpo_example(row)
+        letters = [f"\\boxed{{{letter}}}" for letter in "ABCD"]
+        rewards = correct_answer(letters, [example["answer"]] * 4, [example["options"]] * 4)
+        assert sum(rewards) == 1
+        assert rewards[row["options"].index(row["answer"])] == 1
+
+
+def test_training_log_verdict():
+    def history(first, last, parse_rate=1.0):
+        rewards = [first] * 10 + [0.5] * 10 + [last] * 10
+        return [
+            {"step": i + 1, "reward": r, "parse_rate": parse_rate} for i, r in enumerate(rewards)
+        ] + [{"train_runtime": 1.0}]
+
+    assert [row["step"] for row in blocks(history(0.4, 0.6))] == [10, 20, 30]
+    assert learned(blocks(history(0.4, 0.6)))
+    assert not learned(blocks(history(0.4, 0.5)))
+    assert not learned(blocks(history(0.4, 0.8, parse_rate=0.5)))
+    assert not learned(blocks(history(0.4, 0.8)[:5]))

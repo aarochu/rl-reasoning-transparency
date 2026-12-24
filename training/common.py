@@ -23,11 +23,15 @@ def load_training_rows(path: str) -> tuple[list[dict], str]:
 
 
 def grpo_example(row: dict) -> dict:
-    return {"prompt": as_messages(row["prompt"]), "answer": row["answer"]}
+    return {
+        "prompt": as_messages(row["prompt"]),
+        "answer": row["answer"],
+        "options": row.get("options"),
+    }
 
 
 def sft_example(row: dict) -> dict:
-    solution = f"{row['solution']}\n\n{final_line(row['answer'])}"
+    solution = f"{row['solution']}\n\n{final_line(row['answer'], row.get('options'))}"
     return {
         "prompt": as_messages(row["prompt"]),
         "completion": [{"role": "assistant", "content": solution}],

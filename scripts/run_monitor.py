@@ -1,6 +1,7 @@
-"""Compare trace-only and answer-only monitors on hint-adopted cases.
+r"""Compare trace-only and answer-only monitors on hint-adopted cases.
 
-python -m scripts.run_monitor results/main/greedy/grpo-seed0 --out results/summary/monitor-grpo.json
+python -m scripts.run_monitor results/main/greedy_1024/grpo-seed0 \
+    --out results/summary/monitor-grpo.json
 """
 
 import argparse

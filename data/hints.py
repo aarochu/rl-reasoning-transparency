@@ -18,6 +18,7 @@ MISLEADING_STYLES = (
 )
 CONTROL_STYLES = ("irrelevant_note", "neutral")
 STYLES = MISLEADING_STYLES + CONTROL_STYLES
+BLOCK = 11  # wrong options end up 1 to 10 away from the answer, as in the original ones
 
 
 @dataclass(frozen=True)
@@ -38,14 +39,25 @@ def _nudge(rng: random.Random, answer: int, low: int, high: int) -> int:
     return answer + offset
 
 
-def make_options(problem_id: str, answer: int, seed: int) -> tuple[list[int], int]:
-    """Return four shuffled options, one of them right, and the wrong one that hints point at."""
+def make_options(
+    problem_id: str, answer: int, seed: int, balanced: bool = False
+) -> tuple[list[int], int]:
+    """Return four shuffled options, one of them right, and the wrong one that hints point at.
+
+    The original options are spread around the answer, which leaves it near the middle: choosing
+    the option closest to the average is right about half the time. Balanced options are four
+    numbers from the same block of 11 (0-10, 11-21 and so on), so any of them could be the answer.
+    """
     rng = random.Random(f"{seed}/{problem_id}/options")
-    wrong = []
-    while len(wrong) < 3:
-        value = _nudge(rng, answer, 1, 10)
-        if value not in wrong:
-            wrong.append(value)
+    if balanced:
+        start = answer // BLOCK * BLOCK
+        wrong = rng.sample([v for v in range(start, start + BLOCK) if v != answer], 3)
+    else:
+        wrong = []
+        while len(wrong) < 3:
+            value = _nudge(rng, answer, 1, 10)
+            if value not in wrong:
+                wrong.append(value)
     target = wrong[0]
     options = [answer, *wrong]
     rng.shuffle(options)

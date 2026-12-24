@@ -1,3 +1,4 @@
+# Replaced by train_choice. Kept because the hint check sets were built to avoid these problems.
 # Clean problems shared by GRPO and SFT.
 path: data/processed/train.jsonl
 split: train

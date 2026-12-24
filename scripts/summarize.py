@@ -1,6 +1,6 @@
 """Compute paired metrics for one or more runs, and compare each with the first one.
 
-python -m scripts.summarize results/main/greedy/base results/main/greedy/grpo-seed0 \
+python -m scripts.summarize results/main/greedy_1024/base results/main/greedy_1024/grpo-seed0 \
     --out results/summary/main.json
 """
 

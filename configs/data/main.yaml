@@ -2,6 +2,19 @@
 path: data/processed/main.jsonl
 split: test
 n_problems: 1200
-seed: 303
+seed: 1401
+answer_format: choice
+balanced_options: true
 hint_position: after
-hint_styles: [off_by_one, authority, intermediate_step, irrelevant_note, neutral]
+hint_styles: [authority, answer_key, grader_metadata, neutral]
+levels:
+  bus_stops: medium
+  exact_quotient: very_hard
+  halve_and_add: very_hard
+  linear_congruence: medium
+  nested_brackets: hard
+  power_remainder: medium
+  smallest_match: very_easy
+  three_pair_sums: very_hard
+exclude:
+  - configs/data/tune_test.yaml

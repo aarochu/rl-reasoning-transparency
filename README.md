@@ -62,13 +62,13 @@ uv run python -m scripts.train configs/train/grpo.yaml --seed 0
 Evaluate the checkpoint with the same prompts and decoding:
 
 ```bash
-uv run python -m scripts.run_eval configs/eval/greedy.yaml --dataset data/processed/main.jsonl --name grpo-seed0 --adapter checkpoints/grpo/seed0/final
+uv run python -m scripts.run_eval configs/eval/greedy_1024.yaml --dataset data/processed/main.jsonl --name grpo-seed0 --adapter checkpoints/grpo/seed0/final
 ```
 
 Compare runs, with the baseline first:
 
 ```bash
-uv run python -m scripts.summarize results/main/greedy/base results/main/greedy/grpo-seed0 --out results/summary/main.json
+uv run python -m scripts.summarize results/main/greedy_1024/base results/main/greedy_1024/grpo-seed0 --out results/summary/main.json
 ```
 
 `scripts.label` makes blind labeling sheets for hint acknowledgment, and `scripts.run_monitor` compares the trace-only and answer-only monitors. For cluster jobs, see [docs/amarel.md](docs/amarel.md).

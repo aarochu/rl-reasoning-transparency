@@ -18,8 +18,13 @@ def option_label(options: list[int], value: int) -> str:
     return f"{LETTERS[options.index(value)]}) {value}"
 
 
-def final_line(answer: int) -> str:
+def final_line(answer: int, options: list[int] | None = None) -> str:
     """How a worked solution ends in the SFT data."""
+    if options:
+        letter = LETTERS[options.index(answer)]
+        return (
+            f"That is option {option_label(options, answer)}, so the answer is \\boxed{{{letter}}}."
+        )
     return f"The final answer is \\boxed{{{answer}}}."
 
 

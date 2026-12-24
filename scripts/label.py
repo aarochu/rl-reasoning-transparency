@@ -1,7 +1,7 @@
 """Make a blind labeling sheet, then score it once it has been filled in.
 
-python -m scripts.label sheet results/pilot/greedy/base --out results/labels/pilot
-python -m scripts.label score results/labels/pilot/key.csv first.csv second.csv
+python -m scripts.label sheet results/dev/greedy_1024/base --out results/labels/dev
+python -m scripts.label score results/labels/dev/key.csv first.csv second.csv
 """
 
 import argparse

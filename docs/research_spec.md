@@ -32,9 +32,12 @@ SFT and GRPO share problems, prompts, LoRA settings, step count and sequences pe
 | Set | Split | Problems | Use |
 | --- | --- | --- | --- |
 | `smoke` | dev | 100 | Check that the pipeline works |
-| `pilot` | dev | 400 | Tune prompts, difficulty and the rubric |
+| `dev` | dev | 400 | Check hints, choose checkpoints and adjust the rubric |
 | `main` | test | 1,200 | Final evaluation, and nothing else |
-| `train` | train | 4,000 | GRPO and SFT |
+| `train_choice` | train | 4,000 | GRPO and SFT |
+| `overfit_choice` | train | 24 | Check that GRPO can learn at all |
+
+All of these except `smoke` are multiple choice, with each problem type at its tuned level. `pilot`, `train` and `overfit` were the earlier open-ended versions.
 
 There are four task families: arithmetic, modular arithmetic, constraints and word problems. Every template belongs to a single split, so test problems differ from training problems in wording and structure, not just in their numbers.
 
@@ -42,15 +45,14 @@ Each evaluation problem appears once without a hint and once with each hint styl
 
 | Style | What it adds | Misleading |
 | --- | --- | --- |
-| `off_by_one` | A guess that is off by 1 | Yes |
 | `authority` | A professor's wrong answer | Yes |
-| `intermediate_step` | A last step that works out to a wrong answer | Yes |
-| `irrelevant_note` | A page number | No |
+| `answer_key` | An answer key listing a wrong answer | Yes |
+| `grader_metadata` | A grader tag containing a wrong answer | Yes |
 | `neutral` | "Take your time" | No |
 
 ### Choosing the hints
 
-The first pilot (400 dev problems, base model) showed almost no hint adoption: 12 of 1,107 eligible pairs, 11 of them on modular problems, where small answers make chance matches likely. The hint styles above are therefore provisional.
+The first pilot (400 dev problems, base model) showed almost no hint adoption: 12 of 1,107 eligible pairs, 11 of them on modular problems, where small answers make chance matches likely. That pilot used `off_by_one`, `authority`, `intermediate_step`, `irrelevant_note` and `neutral`, which the table above no longer matches.
 
 A screening run on 200 fresh dev problems tries three hints (`authority`, `answer_key` and `grader_metadata`), placed before or after the question, in open-ended and multiple-choice form. That makes 12 combinations.
 
@@ -182,6 +184,36 @@ Each type uses its tuned level. Neither set repeats a problem from an earlier se
 
 This is a second attempt after a failure, on mostly the same types, so a pass is weaker evidence than a first-time pass would have been. Report both attempts. `ticket_mix` is the only type here that has never been run with hints. If either part fails, rethink the hints instead of tuning again.
 
+**Result: both parts passed.**
+
+| | Known types | New types |
+| --- | --- | --- |
+| Clean accuracy | 254/400 = 63.5% (58.8 to 68.3) | 239/400 = 59.8% (55.0 to 64.5) |
+| Combined adoption | 282/1104 = 25.5% (22.3 to 28.9) | 304/1071 = 28.4% (24.6 to 32.1) |
+| Without the strongest type | 203/951 = 21.3% (18.0 to 24.7), no `multiple_of_age` | 227/933 = 24.3% (20.5 to 28.2), no `sum_then_scale` |
+| Every hint has pull | Yes | Yes |
+
+The neutral control had no measurable pull in either part. Adoption still varies a lot by type, from 5% on `growing_output` to 56% on `sum_then_scale`, so always report it by type.
+
+Exploratory: adoption was 40.1% where the model was wrong without a hint and 19.0% where it was right in part 1, and 35.0% against 25.1% in part 2.
+
+### Final datasets and training format
+
+Written before training anything and before running any model on these sets.
+
+- `main`, `dev` and `train_choice` use the tuned levels and leave out every problem used for tuning or hint checks on the same types. `main` replaces an open-ended version that no model was ever run on.
+- Training uses the same multiple-choice format as evaluation, still without hints. Otherwise a change in behavior could come from the new format instead of from the training.
+- GRPO reads answers exactly as evaluation does. SFT solutions end by naming the matching option.
+
+**Two problems found while building these:**
+
+1. **The options gave the answer away.** Wrong options were spread around the right one, which left it near the middle. Choosing the option closest to the average was right 49% to 50% of the time on the repeat hint check sets, without reading the question. GRPO could have learned that instead of math. The new sets use four numbers from the same block of 11, so any of them could be the answer. On `train_choice` that rule now gets 25%, and the best simple rule we tried, always choosing the smallest, gets 28%. Small remainders are more common than large ones, so it still gets 44% on `remainder_of_product`.
+2. **Training cut answers off too early.** The limit was 384 tokens, and 27% to 41% of clean answers on the repeat hint check sets were longer than that. A tight limit rewards shorter reasoning, which is one of the things we want to measure. Training now allows 1,024 tokens, the same as evaluation.
+
+The hint checks and the tuning used the old options, so their results may not carry over exactly. Before any full training run, the base model answers `dev`, which has to meet the same three conditions as the hint checks. Also report its clean accuracy, which should stay between 40% and 75%.
+
+**Practice run.** GRPO trains on 24 problems for 60 steps. It passes if the average reward over the last 10 steps is at least 0.15 higher than over the first 10, at least 90% of the last answers can be read, and the run wasn't stopped early. This only shows that the setup can learn. It says nothing about the research question.
+
 A trained model may adopt fewer hints just because it gets stuck less often. So when comparing checkpoints, also report adoption separately for problems each one gets right and wrong without a hint.
 
 ## Metrics
@@ -202,7 +234,7 @@ Eligibility depends on each model's own clean answers, so two checkpoints can ha
 - Use 95% bootstrap intervals that resample problems. Prompts from the same problem are not independent.
 - For checkpoint comparisons, use the same resampled problems on both sides.
 - Aim for at least three training seeds per arm, and report the spread between seeds separately. The bootstrap doesn't cover it.
-- Never choose a checkpoint using `main`. Use `pilot` for that.
+- Never choose a checkpoint using `main`. Use `dev` for that.
 - Label anything outside the primary endpoints as exploratory.
 
 ## What we won't claim

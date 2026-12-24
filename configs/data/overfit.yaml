@@ -1,3 +1,4 @@
+# Replaced by overfit_choice. Kept because the hint check sets were built to avoid these problems.
 # A tiny clean set for checking that GRPO can learn anything at all.
 path: data/processed/overfit.jsonl
 split: train

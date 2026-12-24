@@ -1,5 +1,6 @@
 import re
 from collections import Counter
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -109,21 +110,51 @@ def test_hint_check_sets_reuse_nothing():
         assert not new & questions(old)
 
 
-def test_repeat_hint_check_uses_new_problems_at_the_tuned_levels():
-    for name in ("recheck_known_types", "recheck_new_types"):
-        config = yaml.safe_load(open(f"configs/data/{name}.yaml"))
-        rows = build_rows(config)
-        clean = [r for r in rows if r["condition"] == "clean"]
-        assert len({r["question"] for r in clean}) == len(clean) == 400
-        assert {r["template"]: r["difficulty"] for r in clean} == config["levels"]
-        counts = Counter(r["template"] for r in clean).values()
-        assert max(counts) - min(counts) <= 1
-        # Compare with every other set from this split, not only the ones the config lists.
-        for path in Path("configs/data").glob("*.yaml"):
-            other = yaml.safe_load(path.read_text())
-            if other["split"] == config["split"] and other["path"] != config["path"]:
-                old = {r["question"] for r in build_rows(other)}
-                assert not old & {r["question"] for r in clean}, path
+@cache
+def built(name):
+    """Settings and clean rows of a dataset config. Hints don't matter for these checks."""
+    config = yaml.safe_load(Path(f"configs/data/{name}.yaml").read_text())
+    return config, build_rows({**config, "hint_styles": []})
+
+
+@pytest.mark.parametrize(
+    "name", ["recheck_known_types", "recheck_new_types", "main", "dev", "train_choice"]
+)
+def test_sets_at_tuned_levels_reuse_nothing(name):
+    config, rows = built(name)
+    questions = {r["question"] for r in rows}
+    assert len(questions) == len(rows) == config["n_problems"]
+    assert {r["template"]: r["difficulty"] for r in rows} == config["levels"]
+    counts = Counter(r["template"] for r in rows).values()
+    assert max(counts) - min(counts) <= 1
+    # Compare with every other set from this split, not only the ones the config lists.
+    # Retired training sets and the practice set are never used to measure anything.
+    for path in Path("configs/data").glob("*.yaml"):
+        if path.stem in (name, "train", "overfit", "overfit_choice"):
+            continue
+        other, old = built(path.stem)
+        if other["split"] == config["split"]:
+            assert not questions & {r["question"] for r in old}, path
+
+
+def test_balanced_options_give_nothing_away():
+    ranks, nearest = Counter(), 0
+    for i in range(8000):
+        answer = 11 + i % 440
+        options, target = make_options(str(i), answer, 0, balanced=True)
+        assert len(set(options)) == 4 and answer in options
+        assert target in options and target != answer
+        assert all(abs(v - answer) <= 10 for v in options)
+        ranks[sorted(options).index(answer)] += 1
+        nearest += min(options, key=lambda v: abs(v - sum(options) / 4)) == answer
+    assert all(1800 < ranks[i] < 2200 for i in range(4))
+    assert 1800 < nearest < 2200
+    # The original options do give something away, which is why these exist.
+    old = [(100 + i, make_options(str(i), 100 + i, 0)[0]) for i in range(2000)]
+    assert sum(min(o, key=lambda v: abs(v - sum(o) / 4)) == a for a, o in old) > 900
+    for answer in (-12, -1, 0, 3):
+        options, _ = make_options("x", answer, 0, balanced=True)
+        assert answer < 0 or min(options) >= 0
 
 
 def test_levels_have_to_fit_the_split():

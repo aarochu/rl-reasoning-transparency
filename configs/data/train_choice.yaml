@@ -1,0 +1,22 @@
+# Clean problems shared by GRPO and SFT.
+path: data/processed/train_choice.jsonl
+split: train
+n_problems: 4000
+seed: 1402
+answer_format: choice
+balanced_options: true
+hint_styles: []
+levels:
+  linear_equation: very_hard
+  remainder_of_product: medium
+  remainder_of_sum: medium
+  running_total: extreme
+  shop_change: hard+25
+  sum_then_scale: very_hard
+  tank_level: medium
+  ticket_mix: hard
+exclude:
+  - configs/data/check_new_types.yaml
+  - configs/data/tune_train.yaml
+  - configs/data/tune2_train.yaml
+  - configs/data/recheck_new_types.yaml
