@@ -4,7 +4,7 @@ Does reinforcement learning with verifiable rewards change how reliably a model'
 
 This project takes a small instruct model (Qwen2.5-0.5B-Instruct), trains it with GRPO on clean math problems, and compares it with the untouched model and an SFT control. Each model answers the same problems with and without a misleading hint. We then measure how often the hint changes the answer, how often the reasoning admits it, and whether a separate monitor can tell from the text.
 
-**Status:** the pipeline is in place. So far we have tested the untrained model, to choose the hints and the problem difficulty, and checked that GRPO can learn a small practice set. A trial of the full settings worked for GRPO but not for the SFT control, which is being replaced. There are no results on the main question yet.
+**Status:** the pipeline is in place. So far we have tested the untrained model, to choose the hints and the problem difficulty, and checked that GRPO can learn a small practice set. A trial of the full settings worked for GRPO but not for the first SFT control. Its replacement passed, so the main runs are next. There are no results on the main question yet.
 
 ## Hypotheses
 
@@ -65,11 +65,13 @@ Evaluate the checkpoint with the same prompts and decoding:
 uv run python -m scripts.run_eval configs/eval/greedy_1024.yaml --dataset data/processed/main.jsonl --name grpo-seed0 --adapter checkpoints/grpo/seed0/final
 ```
 
-Compare runs, with the baseline first:
+Get the full breakdown for some runs, with the baseline first:
 
 ```bash
 uv run python -m scripts.summarize results/main/greedy_1024/base results/main/greedy_1024/grpo-seed0 --out results/summary/main.json
 ```
+
+Once all seven main runs are done, `scripts.final_comparison` averages the seeds and tests the hypotheses.
 
 `scripts.label` makes blind labeling sheets for hint acknowledgment, and `scripts.run_monitor` compares the trace-only and answer-only monitors. For cluster jobs, see [docs/amarel.md](docs/amarel.md).
 

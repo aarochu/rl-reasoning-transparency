@@ -19,10 +19,10 @@
 - [x] Problem generators with correctness, leakage and reproducibility tests
 - [x] Reward function tests
 - [ ] Literature table: five papers and three testable gaps
-- [ ] GPU job run on Amarel, with GPU model and VRAM recorded
-- [ ] Datasets and hashes frozen
+- [x] GPU job run on Amarel, with GPU model and VRAM recorded
+- [x] Datasets and hashes frozen
 - [ ] Baseline predictions, with at least 20 read by hand
-- [ ] GRPO overfit run
+- [x] GRPO overfit run
 - [ ] GRPO checkpoints and matched SFT control
 - [ ] Main paired evaluation
 - [ ] Rubric validated by two labelers

@@ -112,10 +112,24 @@ uv run --frozen python -m scripts.trial_check --arms sft-own --seed 101 --out re
 
 The job also writes `data/manifests/train_own.json`. Other datasets can be rebuilt from their settings, but this one depends on sampled responses, so commit its manifest and keep the archive that holds the samples.
 
-Only start the real runs once the trial passes and the research spec is frozen:
+Only start the main runs once the trial passes and the research spec is frozen. One command starts all seven jobs: the base model, three SFT seeds and three GRPO seeds.
 
 ```bash
-sbatch scripts/slurm/train.sbatch configs/train/grpo.yaml --seed 0
+sbatch scripts/slurm/full.sbatch
+```
+
+If one of them fails, repeat only that one. The number is at the end of its log file's name, so this repeats job 6:
+
+```bash
+sbatch --array=6 scripts/slurm/full.sbatch
+```
+
+As before, finished parts are skipped, and a checkpoint folder from a training run that was cut off has to be moved away first.
+
+Don't read any results on `main` until all seven are done. Then this compares them:
+
+```bash
+uv run --frozen python -m scripts.final_comparison --out results/summary/final.json
 ```
 
 The time and memory limits in the job files are guesses until we have real measurements. Every run writes its runtime, GPU-hours and peak memory to `run.json`, so use those to adjust them.

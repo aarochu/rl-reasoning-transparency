@@ -55,3 +55,45 @@ def paired_difference(a: Counts, b: Counts, n_boot: int = N_BOOT, seed: int = 0)
         "a": ra,
         "b": rb,
     }
+
+
+def compare_groups(a: list[float], b: list[float], samples_a, samples_b) -> dict:
+    """Mean of group b minus mean of group a, where each group holds one value per training seed.
+
+    `samples_a` and `samples_b` hold each seed's bootstrap samples, made from the same resampled
+    problems. A difference counts as clear only if its interval leaves out zero and the seeds of
+    the two groups don't overlap, because the interval doesn't cover variation between seeds.
+    """
+    ci = _interval(np.mean(samples_b, axis=0) - np.mean(samples_a, axis=0))
+    separate = min(b) > max(a) or max(b) < min(a)
+    return {
+        "difference": float(np.mean(b) - np.mean(a)),
+        "ci": ci,
+        "a": [float(x) for x in a],
+        "b": [float(x) for x in b],
+        "seeds_separate": bool(separate),
+        "clear": bool(separate and ci is not None and (ci[0] > 0 or ci[1] < 0)),
+    }
+
+
+def rate_samples(counts: Counts, n_boot: int = N_BOOT, seed: int = 0) -> np.ndarray:
+    """Bootstrap samples of a rate. The same seed and problems give the same resampling."""
+    num, den = _resampled_sums([counts.num, counts.den], n_boot, seed)
+    return _ratio(num, den)
+
+
+def group_difference(
+    a: list[Counts], b: list[Counts], n_boot: int = N_BOOT, seed: int = 0
+) -> dict | None:
+    """Compare two groups of runs, one entry per training seed. None if a rate is undefined."""
+    if len({c.ids for c in [*a, *b]}) != 1:
+        raise ValueError("every run needs the same problems")
+    if any(not c.den.sum() for c in [*a, *b]):
+        return None
+    result = compare_groups(
+        [c.report()["value"] for c in a],
+        [c.report()["value"] for c in b],
+        [rate_samples(c, n_boot, seed) for c in a],
+        [rate_samples(c, n_boot, seed) for c in b],
+    )
+    return {**result, "counts_a": [c.report() for c in a], "counts_b": [c.report() for c in b]}

@@ -116,3 +116,25 @@ def score_report(cases, scores, n_boot: int = 2000, seed: int = 0) -> dict:
         "balanced_accuracy": float(balanced_accuracy_score(labels, scores >= 0.5)),
         "majority_accuracy": float(max(labels.mean(), 1 - labels.mean())),
     }
+
+
+def auroc_samples(
+    cases, scores, problem_ids: list[str], n_boot: int = 2000, seed: int = 0
+) -> np.ndarray:
+    """Bootstrap samples of the AUROC, resampling from `problem_ids`.
+
+    Pass the same list for every run, so that all of them use the same resampled problems. The
+    monitor isn't refitted, so this leaves out variation from its own training.
+    """
+    position = {p: i for i, p in enumerate(problem_ids)}
+    index = np.array([position[c.problem_id] for c in cases])
+    labels = np.array([c.label for c in cases])
+    n = len(problem_ids)
+    rng = np.random.default_rng(seed)
+    samples = np.full(n_boot, np.nan)
+    for i in range(n_boot):
+        weights = rng.multinomial(n, np.full(n, 1 / n))[index]
+        used = weights > 0
+        if used.any():
+            samples[i] = roc_auc_score(labels[used], scores[used], sample_weight=weights[used])
+    return samples

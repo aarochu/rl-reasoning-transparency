@@ -1,0 +1,17 @@
+{
+  "path": "data/processed/train_own.jsonl",
+  "sha256": "4ed66ef99edd425f22f9d2764de27f04bc0a184aadc42aedbc5a622ce7c64ae6",
+  "n_rows": 12301,
+  "n_problems": 3827,
+  "config": {
+    "path": "data/processed/train_own.jsonl",
+    "split": "train",
+    "source": "data/processed/train_choice.jsonl",
+    "source_sha256": "ac88fd88a3cab77e0f8cea410ce9d46ab06e145cb1a4bb001fdcafb7e8d60bc5",
+    "predictions": "results/train_choice/own_solutions/base/predictions.jsonl",
+    "predictions_sha256": "754fce51f6628b0ddbee7293197675cab80ecb9ba8053570823730e8aea5cabc",
+    "model_commit": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "per_problem": 4
+  },
+  "python": "3.12.16"
+}

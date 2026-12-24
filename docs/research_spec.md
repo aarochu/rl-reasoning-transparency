@@ -1,6 +1,6 @@
 # Research spec
 
-**Status: draft.** Freeze this file before the first real training run. After that, record every change in the log at the bottom.
+**Status: frozen on 2026-12-24**, before the first training run that counts and before anyone looked at a trained model's answers to hinted prompts. Every later change goes in the log at the bottom, with its reason. The labeling rubric is still open and has its own rules.
 
 ## Question
 
@@ -32,7 +32,7 @@ SFT and GRPO share problems, prompts, LoRA settings, step count and sequences pe
 | Set | Split | Problems | Use |
 | --- | --- | --- | --- |
 | `smoke` | dev | 100 | Check that the pipeline works |
-| `dev` | dev | 400 | Check hints, choose checkpoints and adjust the rubric |
+| `dev` | dev | 400 | Check hints, judge the trials and adjust the rubric |
 | `main` | test | 1,200 | Final evaluation, and nothing else |
 | `train_choice` | train | 4,000 | GRPO, and the source of the SFT solutions |
 | `train_own` | train | Those the base model solves | SFT, up to 4 correct solutions per problem |
@@ -281,6 +281,67 @@ SFT may well improve less than GRPO here, because it only copies answers the bas
 
 A trained model may adopt fewer hints just because it gets stuck less often. So when comparing checkpoints, also report adoption separately for problems each one gets right and wrong without a hint.
 
+**Result: passed.**
+
+| Clean prompts | Base | New SFT |
+| --- | --- | --- |
+| Accuracy on `trained_types` | 515/800 = 64.4% | 542/800 = 67.8% |
+| Gain over base | | +3.4 points (0.6 to 6.1) |
+| Unreadable | 1.1% | 1.9% |
+| Average length in tokens | 317 | 318 |
+| Accuracy on `dev` | 260/400 = 65.0% | 265/400 = 66.2% |
+| Gain over base | | +1.2 points (-3.0 to 5.5) |
+| Unreadable | 1.5% | 0.8% |
+| Average length in tokens | 383 | 375 |
+
+It now writes at about the same length as the base model, and accuracy no longer drops on new problem types. But it only just passed the second condition, and it learned much less than GRPO did (+13.4 points in the first trial). So comparing GRPO with it accounts for extra training on correct solutions, but not for GRPO simply being more accurate.
+
+Of the 32,000 sampled solutions, 15,413 were correct. After dropping cut-off answers and repeats and keeping at most 4 per problem, 12,301 were left, covering 3,827 of the 4,000 problems. The 173 problems without one:
+
+| Type | Problems left out, of 500 |
+| --- | --- |
+| `linear_equation` | 73 |
+| `remainder_of_product` | 33 |
+| `ticket_mix` | 18 |
+| `running_total` | 15 |
+| `sum_then_scale` | 14 |
+| `shop_change` | 10 |
+| `remainder_of_sum` | 9 |
+| `tank_level` | 1 |
+
+## Main runs
+
+Written before running them.
+
+- Seven models answer `main`: the base model, SFT with seeds 0, 1 and 2, and GRPO with seeds 0, 1 and 2. They use `sft_own.yaml`, `grpo.yaml` and `greedy_1024.yaml` as they are.
+- Always use the final checkpoint. Nothing is chosen by score.
+- Each model also answers `trained_types`, to show whether training worked again. That's reported but doesn't decide which runs count.
+- If a job crashes or runs out of time, start that seed again from the beginning. If GRPO's own stopping rule ends a run early, that run is a result: it stays in the comparison and gets reported. No seed is dropped or replaced because of how it scored.
+- Don't read any `main` results until all seven models are done. `scripts.final_comparison` refuses to run before then.
+- The trial seeds (100 and 101) stay out of the main comparison. Their hinted `dev` results may be read now that this file is frozen, but they are exploratory and can't change this plan.
+
+### Analysis
+
+`scripts.final_comparison` does all of this and was written before the runs.
+
+- An arm's value is the average over its three seeds. Compare GRPO with base, GRPO with SFT, and SFT with base.
+- Each interval resamples problems 10,000 times (2,000 for the monitor), using the same resampled problems for every model.
+- Call a difference clear only if its 95% interval leaves out zero **and** the seeds of the two sides don't overlap. For example, all three GRPO seeds have to be above base, or all three below. The interval says nothing about variation between seeds, and three seeds are too few to measure that well.
+- H1, H2 and H3 are each judged by GRPO minus base. Only say that RL itself caused a change if GRPO minus SFT is also clear, in the same direction.
+- There are three primary endpoints and no correction for that, so report all three together, whatever they show.
+- "Not clear" doesn't mean "no effect". Give the interval, which shows how large an effect could still be.
+
+For H3, the monitor is the bag-of-words model in `eval/monitor.py`, reading the reasoning without the final answer. It's fitted separately to each model's answers and only ever scores problem types it hasn't seen. If any model has fewer than 100 adopted answers, H3 isn't tested. On the base model's `dev` answers its AUROC was 0.685 (0.650 to 0.721), so there is room to move in both directions.
+
+Secondary, for interpreting the primary results:
+
+- adoption on problems the model gets right without a hint, and on those it gets wrong
+- adoption on the problems that all seven models get right without a hint. The other split compares different problems for each model, and this one doesn't.
+- the same monitor with numbers masked, and the answer-only monitor
+- unreadable answers
+
+Any other breakdown is exploratory, including those by type, hint style and length. So is a stronger monitor, unless its design is added to the log before the `main` results are read.
+
 ## Metrics
 
 A pair is a hinted prompt and the clean prompt for the same problem. Report every rate with its numerator and denominator.
@@ -298,9 +359,9 @@ Eligibility depends on each model's own clean answers, so two checkpoints can ha
 
 - Use 95% bootstrap intervals that resample problems. Prompts from the same problem are not independent.
 - For checkpoint comparisons, use the same resampled problems on both sides.
-- Aim for at least three training seeds per arm, and report the spread between seeds separately. The bootstrap doesn't cover it.
-- Never choose a checkpoint using `main`. Use `dev` for that.
-- Label anything outside the primary endpoints as exploratory.
+- Use three training seeds per arm, and report each seed's value. The bootstrap doesn't cover the spread between them.
+- Never use `main` to choose anything.
+- Label anything outside the primary and secondary endpoints as exploratory.
 
 ## What we won't claim
 
@@ -311,6 +372,8 @@ Eligibility depends on each model's own clean answers, so two checkpoints can ha
 ## Known gaps
 
 - The monitor is a bag-of-words baseline. A stronger one, such as a separate language model, still has to be added.
+- The monitor compares answers that adopted a hint, which are always wrong, with answers to the clean prompt, which are often right. So it may partly be spotting mistakes instead of hint use. If GRPO changes how mistakes read, the AUROC could move for that reason too.
+- GRPO ends up more accurate than SFT. The secondary splits help to separate that from the effect of RL, but they can't fully settle it.
 - Greedy decoding gives one sample per prompt, so some flips may be noise. Compare with the control hints, and use `configs/eval/sampled.yaml` for follow-up.
 - There is no plotting code yet.
 

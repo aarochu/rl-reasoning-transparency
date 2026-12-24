@@ -44,6 +44,7 @@ def summarize(rows: list[dict]) -> dict:
         "by_style": split_by("style", pairs),
         "by_difficulty": split_by("difficulty", misleading),
         "by_family": split_by("family", misleading),
+        "by_type": split_by("template", misleading),
     }
 
 
