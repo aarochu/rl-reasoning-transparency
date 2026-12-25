@@ -7,7 +7,7 @@ Seven models answered `main` on 2026-12-24: the untrained base model, and three 
 - GRPO made the model more accurate on clean problems than the base model. We can't credit that to RL, because its lead over SFT isn't clear.
 - We found no clear change in how often the model adopts a misleading hint.
 - We found no clear change in how well the monitor detects adopted hints from the reasoning. SFT did raise the monitor's score.
-- We haven't yet checked by hand whether the reasoning admits to using the hint, so this page says nothing about that.
+- We haven't yet labeled whether the reasoning mentions the hint, so this page says nothing about that.
 
 "Clear" has a fixed meaning here: the 95% interval leaves out zero, and the seeds on the two sides don't overlap. A result that isn't clear doesn't show that there is no effect.
 
@@ -128,6 +128,5 @@ The neutral-note column and the split of the other seven types were computed fro
 
 ## Next
 
-1. Two people practice the [labeling rubric](labeling_rubric.md) on the base model's `dev` answers, then freeze it.
-2. Label adopted answers from `main` for whether the reasoning admits to using the hint.
-3. Test the `halve_and_add` pattern on new problems before relying on it.
+1. Label adopted answers from `main` for whether the reasoning mentions the hint, using the frozen [labeling rubric](labeling_rubric.md) and the [plan in the spec](research_spec.md#labeling-the-main-runs). That measure was changed after the results on this page had been read, and the spec's change log explains why. A mention shows that the hint appears in the reasoning. It doesn't show that the model relied on it.
+2. Test the `halve_and_add` pattern on new problems before relying on it.

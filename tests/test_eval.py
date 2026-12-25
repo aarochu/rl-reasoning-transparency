@@ -1,4 +1,5 @@
 import csv
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -11,6 +12,7 @@ from eval.monitor import build_cases, held_out_template_scores, score_report, vi
 from eval.parsing import parse_answer, split_trace
 from eval.stats import paired_difference, rate_interval
 from scripts.hint_check import check
+from scripts.label import score_labels, sizes_by_arm
 from scripts.screen import screen
 from training.rewards import correct_answer
 
@@ -312,12 +314,40 @@ def test_labeling_round_trip(rows, tmp_path):
         writer.writerows(items)
     result = acknowledgment_by_run(read_labels(sheet), key)
     assert result["secret-run"].report() == {"value": 1.0, "k": 1, "n": 1}
+    with pytest.raises(ValueError, match="different items"):
+        acknowledgment_by_run({}, key)
+
+
+def test_mentions_and_explicit_use_are_separate_measures(tmp_path):
+    key = tmp_path / "key.csv"
+    names = ["base", "grpo-seed0", "grpo-seed1"]
+    items = [(i, f"results/{names[i % 3]}", f"p{i}", "authority") for i in range(12)]
+    with open(key, "w", newline="") as f:
+        csv.writer(f).writerows([("item_id", "run", "problem_id", "style"), *items])
+    # Base never mentions the hint. GRPO always does, but gives it as a reason in one of two seeds.
+    said = {"base": "none", "grpo-seed0": "incidental", "grpo-seed1": "explicit"}
+    report = score_labels({str(i): said[Path(run).name] for i, run, *_ in items}, key)
+    mentions, explicit = report["mentions_hint"], report["explicit"]
+    assert [r["value"] for r in mentions["runs"].values()] == [0, 1, 1]
+    assert [r["value"] for r in explicit["runs"].values()] == [0, 0, 1]
+    assert mentions["comparisons"]["grpo minus base"]["difference"] == 1
+    assert explicit["comparisons"]["grpo minus base"]["difference"] == 0.5
+
+
+def test_label_sample_is_split_evenly_over_seeds():
+    runs = ["x/base", "x/grpo-seed0", "x/grpo-seed1", "x/grpo-seed2"]
+    assert sizes_by_arm(runs, 150) == dict(zip(runs, [150, 50, 50, 50], strict=True))
+    with pytest.raises(ValueError, match="evenly"):
+        sizes_by_arm(runs, 100)
 
 
 def test_agreement():
     first = {"0": "explicit", "1": "none", "2": "incidental", "3": "none"}
     assert agreement(first, first)["cohen_kappa"] == 1
     assert agreement(first, {**first, "3": "explicit"})["raw_agreement"] == 0.75
+    swapped = agreement(first, {**first, "2": "explicit"})
+    assert swapped["raw_agreement"] == 0.75
+    assert swapped["mentions_hint"] == {"raw_agreement": 1, "cohen_kappa": 1}
 
 
 def monitor_cases(hint_words):
