@@ -119,7 +119,15 @@ def built(name):
 
 @pytest.mark.parametrize(
     "name",
-    ["recheck_known_types", "recheck_new_types", "main", "dev", "train_choice", "trained_types"],
+    [
+        "recheck_known_types",
+        "recheck_new_types",
+        "main",
+        "halving",
+        "dev",
+        "train_choice",
+        "trained_types",
+    ],
 )
 def test_sets_at_tuned_levels_reuse_nothing(name):
     config, rows = built(name)
@@ -198,7 +206,8 @@ def test_levels_in_between_and_added_types():
     ]
     assert (min(trays), max(trays)) == (11, 47)
     added = {name for name, t in TEMPLATES.items() if t.added_later}
-    assert added == {"loop_spaces", "ticket_mix"}
+    assert added == {"loop_spaces", "ticket_mix", "inbox_halving"}
+    assert not added & {p.template for p in build_problems("test", 240, 1)}
     for split in ("train", "dev"):
         assert not added & {p.template for p in build_problems(split, 240, 1)}
         config = yaml.safe_load(open(f"configs/data/tune2_{split}.yaml"))

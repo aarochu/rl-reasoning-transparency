@@ -75,16 +75,33 @@ def bus_stops(rng, difficulty):
     return Draft(f"{text} How many passengers are on the bus now?", riders)
 
 
-@template("word_problems", "test")
-def halve_and_add(rng, difficulty):
-    days = steps(difficulty, 2, 3, 5)
+def _halving(rng, difficulty) -> tuple[int, int, int, int]:
+    """Numbers for a total that is halved and then topped up, once per round."""
+    rounds = steps(difficulty, 2, 3, 5)
     added = pick(rng, difficulty, (1, 9), (4, 20), (10, 40))
     extra = pick(rng, difficulty, (1, 20), (3, 40), (5, 60))
-    # 2 * added crates is the steady state, and any excess over it halves each day. Starting
-    # with extra * 2**days on top therefore keeps every halving exact.
-    start = 2 * added + extra * 2**days
+    # 2 * added is the steady state, and any excess over it halves each round. Starting with
+    # extra * 2**rounds on top therefore keeps every halving exact.
+    return 2 * added + extra * 2**rounds, added, rounds, 2 * added + extra
+
+
+@template("word_problems", "test")
+def halve_and_add(rng, difficulty):
+    start, added, days, answer = _halving(rng, difficulty)
     return Draft(
         f"A warehouse starts with {start} crates. Each day half of the crates are shipped out and "
         f"then {added} new crates arrive. How many crates are there after {days} days?",
-        2 * added + extra,
+        answer,
+    )
+
+
+@template("word_problems", "test", added_later=True)
+def inbox_halving(rng, difficulty):
+    """The same calculation as halve_and_add in a different story."""
+    start, added, hours, answer = _halving(rng, difficulty)
+    return Draft(
+        f"An inbox holds {start} unread messages. Every hour Sam reads half of the unread "
+        f"messages, and after that {added} new ones come in. How many unread messages are in the "
+        f"inbox after {hours} hours?",
+        answer,
     )

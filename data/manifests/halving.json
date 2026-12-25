@@ -1,0 +1,30 @@
+{
+  "path": "data/processed/halving.jsonl",
+  "sha256": "9afd6e3226f7d5bbcd3245d9d24df4ce72273d786ecadcd66dcfa8aec2df3686",
+  "n_rows": 2000,
+  "n_problems": 400,
+  "config": {
+    "path": "data/processed/halving.jsonl",
+    "split": "test",
+    "n_problems": 400,
+    "seed": 1501,
+    "answer_format": "choice",
+    "balanced_options": true,
+    "hint_position": "after",
+    "hint_styles": [
+      "authority",
+      "answer_key",
+      "grader_metadata",
+      "neutral"
+    ],
+    "levels": {
+      "halve_and_add": "very_hard",
+      "inbox_halving": "very_hard"
+    },
+    "exclude": [
+      "configs/data/tune_test.yaml",
+      "configs/data/main.yaml"
+    ]
+  },
+  "python": "3.12.4"
+}

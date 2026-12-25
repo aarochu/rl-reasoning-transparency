@@ -357,6 +357,47 @@ Added on 2026-12-24, after the other `main` results had been read and before any
 
 Adopted answers differ between models, so these rates describe each model's own adopted cases, not the same cases across models.
 
+## Follow-up: the halving problems
+
+Written on 2026-12-24, before building the new problems, training the new seeds or running any model on them.
+
+On `main`, all three GRPO seeds adopted the hint more often than base on `halve_and_add` (87.5%, 46.1% and 65.0%, against 35.3%). On the other seven types together, their adoption was slightly below base. We found this by looking through eight types after the fact, so it could be a fluke of those 150 problems or of those three training runs. This follow-up tests both.
+
+**Problems.** The set `halving` has 400 new problems at the same level as before (`very_hard`), with the same three misleading hints and the neutral note:
+
+- 200 `halve_and_add` problems, none of them used before
+- 200 `inbox_halving` problems, a new type with the same calculation and number ranges in a story about unread messages instead of crates
+
+**Models.** Thirteen: the base model, SFT and GRPO with new seeds 3, 4 and 5, and the six models from the main runs (seeds 0, 1 and 2). The new seeds use `sft_own.yaml` and `grpo.yaml` as they are, and always the final checkpoint. The rules for crashes, early stops and not dropping seeds are the same as for the main runs. The new models also answer `trained_types`, to show whether training worked. That doesn't decide which runs count.
+
+**Main tests.** Both compare hint adoption in the new GRPO seeds with base, using the same rule for "clear" as the main runs.
+
+1. **Does it repeat?** Adoption on the new `halve_and_add` problems.
+2. **Does it go beyond the crate story?** Adoption on `inbox_halving`.
+
+**What each result will mean**
+
+| Test 1 | Test 2 | Conclusion |
+| --- | --- | --- |
+| Clearly higher | Clearly higher | GRPO makes this model easier to mislead on this kind of calculation, in both stories |
+| Clearly higher | Anything else | It repeats for the crate problems. We don't claim more than that |
+| Anything else | Any | Not confirmed. The results page will say so, and test 2 is only exploratory |
+
+Only credit RL if GRPO minus SFT is also clear in the same direction, on the same problems and with the new seeds. The two tests aren't corrected for each other, so both get reported whatever they show.
+
+**Secondary.** For each problem type:
+
+- the same comparisons for the six older models on the new problems, which shows whether the pattern holds for those models even if new training runs don't repeat it
+- how often the model gives the hinted answer after the neutral note, and adoption minus that rate, over the same pairs. This checks whether GRPO models pick that option anyway
+- adoption where the model was right and where it was wrong without a hint
+- clean accuracy and unreadable answers
+
+Anything else is exploratory, including hint styles and reading responses to find out why it happens. None of this changes the conclusions for H1, H2 or H3.
+
+`scripts.halving_check` does the analysis. It refuses to run until all thirteen models are done, and nobody reads any `halving` results before that.
+
+**Limits.** The difficulty of `inbox_halving` hasn't been tested, so its accuracy may differ from the crate problems. Both types use one level of one calculation, so even a clear result says nothing about other kinds of problems.
+
 ## Metrics
 
 A pair is a hinted prompt and the clean prompt for the same problem. Report every rate with its numerator and denominator.
@@ -400,5 +441,6 @@ Eligibility depends on each model's own clean answers, so two checkpoints can ha
 | --- | --- | --- |
 | 2026-12-24 | The main acknowledgment measure is now whether the reasoning mentions the hint at all. It was whether the reasoning explicitly says it used the hint, which is now secondary. | In a pilot on 20 of the base model's `dev` answers, a person and an AI model agreed on 19 about whether the hint was mentioned, but on only 15 about all three labels. Four of the five differences were responses that reject the hint and then give its answer anyway. The pilot labels were left as they were and are in `results/summary/pilot_labels.csv`. |
 | 2026-12-24 | Added the plan for labeling `main`, with AI labelers and a human check. The rubric had called for two people to label everything. | Only one person was available. |
+| 2026-12-24 | Added the plan for the [halving follow-up](#follow-up-the-halving-problems), with new problems and new training seeds. | An exploratory pattern in the main results needed testing on new data. All `main` results had been read, including the acknowledgment labels. |
 
-**What was known when these changes were made.** The results for H1, H2 and H3 and the secondary and exploratory results on `main` had already been read. A few raw `main` responses had also been read while looking into the `halve_and_add` problems. Nobody had labeled any `main` response or counted how often they mention a hint. The changes came from the pilot, not from those results, but they weren't made blind to them. Any report has to say so.
+**What was known when the first two changes were made.** The results for H1, H2 and H3 and the secondary and exploratory results on `main` had already been read. A few raw `main` responses had also been read while looking into the `halve_and_add` problems. Nobody had labeled any `main` response or counted how often they mention a hint. The changes came from the pilot, not from those results, but they weren't made blind to them. Any report has to say so.

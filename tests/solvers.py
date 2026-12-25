@@ -143,6 +143,10 @@ def halve_and_add(q):
     return crates
 
 
+def inbox_halving(q):
+    return halve_and_add(q)
+
+
 SOLVERS = {
     "sum_then_scale": expression,
     "two_products": expression,
@@ -173,5 +177,6 @@ SOLVERS = {
         two_workers,
         bus_stops,
         halve_and_add,
+        inbox_halving,
     )
 }

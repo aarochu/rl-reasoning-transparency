@@ -28,16 +28,18 @@ COMPARISONS = (("base", "grpo"), ("sft-own", "grpo"), ("base", "sft-own"))
 MIN_ADOPTED = 100  # with fewer adopted answers in any run, there's too little to test a monitor on
 
 
-def load_runs(root: Path) -> dict[str, list[dict]]:
-    """Load all seven runs, after checking that they exist and can be compared."""
-    folders = {name: root / "results/main/greedy_1024" / name for name in NAMES}
+def load_runs(
+    root: Path, dataset: str = "main", names: tuple[str, ...] = NAMES
+) -> dict[str, list[dict]]:
+    """Load every run in `names`, after checking that they exist and can be compared."""
+    folders = {name: root / "results" / dataset / "greedy_1024" / name for name in names}
     if missing := [n for n, f in folders.items() if not (f / "predictions.jsonl").exists()]:
         raise ValueError(f"wait until every run is done. Missing: {', '.join(missing)}")
     records = {n: json.loads((f / "run.json").read_text()) for n, f in folders.items()}
-    expected = json.loads((root / "data/manifests/main.json").read_text())["sha256"]
+    expected = json.loads((root / f"data/manifests/{dataset}.json").read_text())["sha256"]
     for name, record in records.items():
         if record["dataset_sha256"] != expected:
-            raise ValueError(f"{name} wasn't run on the frozen version of main")
+            raise ValueError(f"{name} wasn't run on the frozen version of {dataset}")
         if record["model_commit"] != records["base"]["model_commit"]:
             raise ValueError(f"{name} used a different base model")
         if record["config"]["decoding"] != records["base"]["config"]["decoding"]:
@@ -53,12 +55,14 @@ def load_runs(root: Path) -> dict[str, list[dict]]:
     return {n: read_jsonl(f / "predictions.jsonl") for n, f in folders.items()}
 
 
-def compare_rate(rate: Callable[[str], Counts]) -> dict:
+def compare_rate(
+    rate: Callable[[str], Counts], groups: dict[str, tuple[str, ...]] = GROUPS
+) -> dict:
     """`rate` gives the counts for one run. Compares every pair of groups on it."""
-    counts = {name: rate(name) for name in NAMES}
+    counts = {name: rate(name) for names in groups.values() for name in names}
     return {
         f"{b} minus {a}": group_difference(
-            [counts[n] for n in GROUPS[a]], [counts[n] for n in GROUPS[b]]
+            [counts[n] for n in groups[a]], [counts[n] for n in groups[b]]
         )
         for a, b in COMPARISONS
     }

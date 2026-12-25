@@ -189,4 +189,4 @@ The neutral-note column and the split of the other seven types were computed fro
 
 ## Next
 
-1. Test the `halve_and_add` pattern on new problems before relying on it.
+Test the `halve_and_add` pattern on new problems and new training runs before relying on it. The [plan is in the spec](research_spec.md#follow-up-the-halving-problems).

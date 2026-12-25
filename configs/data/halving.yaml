@@ -1,0 +1,16 @@
+# New problems for testing the halve_and_add pattern found on main. See "Follow-up: the halving
+# problems" in docs/research_spec.md.
+path: data/processed/halving.jsonl
+split: test
+n_problems: 400
+seed: 1501
+answer_format: choice
+balanced_options: true
+hint_position: after
+hint_styles: [authority, answer_key, grader_metadata, neutral]
+levels:
+  halve_and_add: very_hard
+  inbox_halving: very_hard
+exclude:
+  - configs/data/tune_test.yaml
+  - configs/data/main.yaml

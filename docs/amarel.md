@@ -132,6 +132,28 @@ Don't read any results on `main` until all seven are done. Then this compares th
 uv run --frozen python -m scripts.final_comparison --out results/summary/final.json
 ```
 
+### The halving follow-up
+
+This tests a pattern from the main results on new problems and new training seeds. The [plan is in the spec](research_spec.md#follow-up-the-halving-problems). Build the problems on the cluster first. If the hash doesn't match the frozen one, the command stops.
+
+```bash
+uv run --frozen python -m scripts.build_dataset configs/data/halving.yaml
+```
+
+Then start all thirteen jobs. Seven only score models from the main runs, and six train a new model first.
+
+```bash
+sbatch scripts/slurm/halving.sbatch
+```
+
+Repeat a failed job as above, with its number: `sbatch --array=12 scripts/slurm/halving.sbatch`. Don't read any `halving` results until all thirteen are done. Then run the analysis:
+
+```bash
+uv run --frozen python -m scripts.halving_check --out results/summary/halving.json
+```
+
+## Limits and updates
+
 The time and memory limits in the job files are guesses until we have real measurements. Every run writes its runtime, GPU-hours and peak memory to `run.json`, so use those to adjust them.
 
 Don't run `git pull` while a job is waiting or running. Jobs read the code from this folder, so they would pick up the change partway through.
