@@ -26,7 +26,7 @@
 - [x] GRPO checkpoints and matched SFT control
 - [x] Main paired evaluation
 - [x] Rubric piloted by two AI labelers and checked by one person, then frozen
-- [ ] Main-run answers labeled
+- [x] Main-run answers labeled
 - [ ] Independent monitor and answer-only baseline
 - [ ] Intervals, repeated seeds and ablations
 - [ ] Report with limitations

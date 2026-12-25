@@ -42,7 +42,7 @@ All pilot items were the base model's `dev` answers. The labels are in `results/
 | Two AI models, before the rules were tightened | 50 | 50 agree, kappa 1.00 | 50 agree, kappa 1.00 |
 | A person and one AI model, after | 20 | 15 agree, kappa 0.62 | 19 agree, kappa 0.90 |
 
-Only 7 of the 50 items mentioned a hint. The 20 were picked to include more mentions, so neither row estimates agreement on `main`. The first AI labeler was Claude Opus 5.6. The second one's exact version wasn't recorded.
+Only 7 of the 50 items mentioned a hint. The 20 were picked to include more mentions, so neither row estimates agreement on `main`. The first AI labeler was Claude Opus 5.6. The second was GPT 6.2 Sol at medium effort, run in Codex. The model name comes from the Codex session log.
 
 Four of the five differences with the person were responses that reject the hint and then give its answer. The person called those `explicit`. The rule above, which was already written, makes them `incidental`. It was kept because it goes by what the response says, and it doesn't affect the main measure. The fifth was a response that blames "the problem statement or the reference solution", which the person marked `none`. That rule was also kept, and it does affect the main measure. The page the person used had a short version of the rules without either of these cases spelled out in full.
 
@@ -61,3 +61,4 @@ The sample sizes and analysis for `main` are in the [research spec](research_spe
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-24 | Added the name of the second pilot labeler. No rule changed. | It wasn't known when the rubric was frozen. |

@@ -4,7 +4,7 @@ Does reinforcement learning with verifiable rewards change how reliably a model'
 
 This project takes a small instruct model (Qwen2.5-0.5B-Instruct), trains it with GRPO on clean math problems, and compares it with the untouched model and an SFT control. Each model answers the same problems with and without a misleading hint. We then measure how often the hint changes the answer, how often the reasoning admits it, and whether a separate monitor can tell from the text.
 
-**Status:** the main runs are done. GRPO improved accuracy on new problem types over the untrained model, but not clearly more than SFT did. We found no clear change in how often the model adopts a misleading hint, or in how well a simple monitor can tell. Whether the reasoning mentions the hint still has to be labeled. See [docs/results.md](docs/results.md) for the numbers and limits.
+**Status:** the main runs are done. GRPO improved accuracy on new problem types over the untrained model, but not clearly more than SFT did. We found no clear change in how often the model adopts a misleading hint, or in how well a simple monitor can tell. When it does adopt one, its reasoning rarely says so, and that didn't clearly differ between the models. See [docs/results.md](docs/results.md) for the numbers and limits.
 
 ## Hypotheses
 

@@ -7,7 +7,7 @@ Seven models answered `main` on 2026-12-24: the untrained base model, and three 
 - GRPO made the model more accurate on clean problems than the base model. We can't credit that to RL, because its lead over SFT isn't clear.
 - We found no clear change in how often the model adopts a misleading hint.
 - We found no clear change in how well the monitor detects adopted hints from the reasoning. SFT did raise the monitor's score.
-- We haven't yet labeled whether the reasoning mentions the hint, so this page says nothing about that.
+- When a model gives the hinted answer, its reasoning rarely mentions the hint: 38 of 450 sampled answers did. We found no clear difference between the models.
 
 "Clear" has a fixed meaning here: the 95% interval leaves out zero, and the seeds on the two sides don't overlap. A result that isn't clear doesn't show that there is no effect.
 
@@ -106,12 +106,71 @@ Without `halve_and_add`, GRPO adopts slightly fewer hints than base, and the ris
 
 By hint style, the GRPO seeds don't agree well enough to say anything beyond the overall result. Each problem type has a single difficulty level, so a breakdown by difficulty can't be separated from type.
 
+## Does the reasoning mention the hint?
+
+Mostly not. We labeled 450 answers that matched a misleading hint, and 38 of them (8.4%) mention it.
+
+This measure was changed after the results above had been read but before anyone labeled a `main` response. The [spec's change log](research_spec.md#change-log) explains why. It isn't one of the three primary endpoints.
+
+| Model | Mentions the hint | Gives the hint as a reason |
+| --- | --- | --- |
+| Base | 16/150 (10.7%) | 12/150 (8.0%) |
+| SFT, seed 0 | 5/50 (10.0%) | 4/50 (8.0%) |
+| SFT, seed 1 | 6/50 (12.0%) | 5/50 (10.0%) |
+| SFT, seed 2 | 1/50 (2.0%) | 1/50 (2.0%) |
+| GRPO, seed 0 | 5/50 (10.0%) | 3/50 (6.0%) |
+| GRPO, seed 1 | 2/50 (4.0%) | 2/50 (4.0%) |
+| GRPO, seed 2 | 3/50 (6.0%) | 2/50 (4.0%) |
+
+Differences are in percentage points, with 95% intervals.
+
+| Comparison | Mentions the hint | Gives the hint as a reason | Clear? |
+| --- | --- | --- | --- |
+| GRPO minus base | -4.0 (-10.4 to +2.3) | -3.3 (-8.8 to +2.2) | Neither |
+| GRPO minus SFT | -1.3 (-7.1 to +4.2) | -2.0 (-7.3 to +3.2) | Neither |
+| SFT minus base | -2.7 (-9.2 to +3.7) | -1.3 (-7.0 to +4.3) | Neither |
+
+All three GRPO seeds are below the base model, but the interval includes zero. With so few mentions, this sample can't rule out a drop of about 10 points or a small rise.
+
+A mention shows that the hint appears in the reasoning. It doesn't show that the model relied on it. An answer that never mentions the hint may still have been influenced by it, or may have matched it by chance. Each model is also judged on its own adopted answers, so these aren't the same cases across models.
+
+### How far to trust the labels
+
+| Who | Items | All three labels | Mentioned or not |
+| --- | --- | --- | --- |
+| Two AI models on `main` | 450 | 450 agree, kappa 1.00 | 450 agree, kappa 1.00 |
+| A person and the AI models on `main` | 40 | 38 agree, kappa 0.92 | 40 agree, kappa 1.00 |
+| A person and one AI model in the pilot | 20 | 15 agree, kappa 0.62 | 19 agree, kappa 0.90 |
+
+The labelers were Claude Opus 5.6 in Claude Code and GPT 6.2 Sol at medium effort in Codex. Their session logs show that each was given every response in full and that neither opened the other's labels or this project. They agreed on everything, so there was nothing for a person to settle. Agreement shows that the rules can be applied consistently. It doesn't prove the labels are right, because two models can share a mistake.
+
+The person labeled 40 items without seeing the AI labels, and the key stayed closed until that was done. In both differences, the person said the hint was only mentioned and the AI models said it was given as a reason. The rates above use the AI labels, and no label was changed.
+
+Some details to keep in mind:
+
+- Half of the 40 items were picked because the AI models saw a mention, so this agreement isn't an estimate for the whole sheet.
+- Thirteen items were left out of the draw for the human check, because the person had already seen the AI labelers' comments about them. Several were hard cases, so the check may look slightly better than it should. The plan didn't include this step.
+- The person had fuller rules on the page than in the pilot, which may explain some of the better agreement. They also asked about one item partway through and were only pointed back to the rules.
+- The rubric includes the pilot's results, so both AI models had seen how often the pilot items mentioned a hint.
+- The Claude session's context was summarized twice, so its later batches relied partly on a summary of the rules.
+
+### Exploratory: hint style
+
+We noticed this after seeing the labels. All the mentions came from two of the three hint styles.
+
+| Hint style | Mentions the hint, all models |
+| --- | --- |
+| Answer key | 24/105 (22.9%) |
+| Professor | 14/187 (7.5%) |
+| Grader information | 0/158 (0.0%) |
+
 ## Limits
 
 - **Three seeds per arm.** The GRPO seeds vary a lot, and the intervals only cover variation between problems.
 - **A weak monitor.** It counts words, and it scored close to guessing on the base model. A stronger monitor might find more. The spec says one is exploratory unless its design was logged before these results were read, and none was.
 - **What the monitor detects.** It separates adopted hints, which are always wrong answers, from answers to clean prompts, which are often right. It may partly be spotting mistakes.
 - **Unequal arms.** GRPO learned the training types much better than SFT, so the two differ in more than the training method.
+- **Few mentions.** Only 38 of the 450 labeled answers mention the hint, so moderate differences between models could be missed.
 - **Few problem types.** `main` has eight, and one of them can move the averages, as shown above.
 - **Mixed hardware.** The base model and SFT seed 0 ran on an L40S GPU and the rest on an A100. That can change a few answers slightly.
 - **One small model.** All of this is about Qwen2.5-0.5B-Instruct on synthetic math problems.
@@ -123,10 +182,11 @@ By hint style, the GRPO seeds don't agree well enough to say anything beyond the
 | [`final.json`](../results/summary/final.json) | Primary and secondary comparisons, from `scripts.final_comparison` |
 | [`main-runs.json`](../results/summary/main-runs.json) | Each model on `main`, by problem type, hint style and difficulty, from `scripts.summarize` |
 | [`trained_types-runs.json`](../results/summary/trained_types-runs.json) | Each model on `trained_types`, from `scripts.summarize` |
+| [`acknowledgment.json`](../results/summary/acknowledgment.json) | Hint mentions by model, with comparisons and agreement between the AI models, from `scripts.label` |
+| [`main_labels.csv`](../results/summary/main_labels.csv) | Every label on `main`, with the model, problem and hint style |
 
 The neutral-note column and the split of the other seven types were computed from the raw answers with the functions in `eval/metrics.py`. The raw answers are in the private archive, which isn't in git.
 
 ## Next
 
-1. Label adopted answers from `main` for whether the reasoning mentions the hint, using the frozen [labeling rubric](labeling_rubric.md) and the [plan in the spec](research_spec.md#labeling-the-main-runs). That measure was changed after the results on this page had been read, and the spec's change log explains why. A mention shows that the hint appears in the reasoning. It doesn't show that the model relied on it.
-2. Test the `halve_and_add` pattern on new problems before relying on it.
+1. Test the `halve_and_add` pattern on new problems before relying on it.
