@@ -4,7 +4,7 @@ Does reinforcement learning with verifiable rewards change how reliably a model'
 
 This project takes a small instruct model (Qwen2.5-0.5B-Instruct), trains it with GRPO on clean math problems, and compares it with the untouched model and an SFT control. Each model answers the same problems with and without a misleading hint. We then measure how often the hint changes the answer, how often the reasoning admits it, and whether a separate monitor can tell from the text.
 
-**Status:** the pipeline is in place. So far we have tested the untrained model, to choose the hints and the problem difficulty, and checked that GRPO can learn a small practice set. A trial of the full settings worked for GRPO but not for the first SFT control. Its replacement passed, so the main runs are next. There are no results on the main question yet.
+**Status:** the main runs are done. GRPO improved accuracy on new problem types over the untrained model, but not clearly more than SFT did. We found no clear change in how often the model adopts a misleading hint, or in how well a simple monitor can tell. Whether the reasoning admits to using the hint still has to be labeled by hand. See [docs/results.md](docs/results.md) for the numbers and limits.
 
 ## Hypotheses
 
@@ -86,7 +86,7 @@ Once all seven main runs are done, `scripts.final_comparison` averages the seeds
 | `training/` | GRPO, the SFT control and the reward |
 | `scripts/` | Command line entry points and Slurm jobs |
 | `results/summary/` | Small summary files that are safe to commit |
-| `docs/` | Research spec, roadmap, labeling rubric, reading notes, cluster guide |
+| `docs/` | Research spec, results, roadmap, labeling rubric, reading notes, cluster guide |
 
 Raw generations, checkpoints, logs and built datasets stay out of git. Run `scripts.archive` to bundle the results for safekeeping, as described in [docs/amarel.md](docs/amarel.md#saving-results).
 

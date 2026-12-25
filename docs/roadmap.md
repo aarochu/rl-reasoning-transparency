@@ -23,8 +23,8 @@
 - [x] Datasets and hashes frozen
 - [ ] Baseline predictions, with at least 20 read by hand
 - [x] GRPO overfit run
-- [ ] GRPO checkpoints and matched SFT control
-- [ ] Main paired evaluation
+- [x] GRPO checkpoints and matched SFT control
+- [x] Main paired evaluation
 - [ ] Rubric validated by two labelers
 - [ ] Independent monitor and answer-only baseline
 - [ ] Intervals, repeated seeds and ablations
