@@ -28,7 +28,7 @@
 - [x] Rubric piloted by two AI labelers and checked by one person, then frozen
 - [x] Main-run answers labeled
 - [x] Halving pattern tested on new problems and new seeds
-- [ ] Same problems asked without a list of options
+- [x] Same problems asked without a list of options
 - [ ] Independent monitor and answer-only baseline
 - [ ] Intervals, repeated seeds and ablations
 - [ ] Report with limitations

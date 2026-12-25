@@ -483,6 +483,7 @@ Eligibility depends on each model's own clean answers, so two checkpoints can ha
 - GRPO ends up more accurate than SFT. The secondary splits help to separate that from the effect of RL, but they can't fully settle it.
 - Greedy decoding gives one sample per prompt, so some flips may be noise. Compare with the control hints, and use `configs/eval/sampled.yaml` for follow-up.
 - Hint adoption counts an answer that isn't one of the four options as "not adopted". Base and SFT give such answers fairly often and GRPO almost never does, so adoption partly measures answer format. We found this after reading the `main` and `halving` results. See the [results page](results.md#exploratory-answers-that-arent-one-of-the-options).
+- Every training problem and every `main` problem was multiple choice, so H1 is about choosing from a list. Without one, GRPO's gain over base doesn't show up. See the [results page](results.md#accuracy-without-a-list).
 - There is no plotting code yet.
 
 ## Change log
