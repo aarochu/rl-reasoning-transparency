@@ -284,4 +284,4 @@ The neutral-note column, the split of the other seven types and the new seeds' `
 
 ## Next
 
-Separate answer format from hint-following. One way is to ask the same problems without listing options, so that no model gains by always picking from a list. That needs its own plan before anything runs.
+Separate answer format from hint-following. One way is to ask the same problems without listing options, so that no model gains by always picking from a list. The [plan is in the spec](research_spec.md#follow-up-no-list-of-options).

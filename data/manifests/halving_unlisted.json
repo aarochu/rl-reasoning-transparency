@@ -1,0 +1,30 @@
+{
+  "path": "data/processed/halving_unlisted.jsonl",
+  "sha256": "37f9e85868c1f1569da05a109b61c21fa93e388f2dde7da5d8ef37d5590b7d40",
+  "n_rows": 2000,
+  "n_problems": 400,
+  "config": {
+    "path": "data/processed/halving_unlisted.jsonl",
+    "split": "test",
+    "n_problems": 400,
+    "seed": 1501,
+    "answer_format": "unlisted",
+    "balanced_options": true,
+    "hint_position": "after",
+    "hint_styles": [
+      "authority",
+      "answer_key",
+      "grader_metadata",
+      "neutral"
+    ],
+    "levels": {
+      "halve_and_add": "very_hard",
+      "inbox_halving": "very_hard"
+    },
+    "exclude": [
+      "configs/data/tune_test.yaml",
+      "configs/data/main.yaml"
+    ]
+  },
+  "python": "3.12.4"
+}

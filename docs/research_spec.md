@@ -398,6 +398,55 @@ Anything else is exploratory, including hint styles and reading responses to fin
 
 **Limits.** The difficulty of `inbox_halving` hasn't been tested, so its accuracy may differ from the crate problems. Both types use one level of one calculation, so even a clear result says nothing about other kinds of problems.
 
+## Follow-up: no list of options
+
+Written on 2026-12-25, before building the prompts or running any model on them. Every result on `main` and `halving` had been read.
+
+Hint adoption partly measures answer format. When a hint is present, base ends 8.4% of its `main` answers with a number that isn't one of the four options, and those can never count as adoption. GRPO does that about 0.1% of the time. This follow-up asks the same problems without a list, so no model can gain by always picking from one.
+
+**Prompts.** Two sets, with the same problems, the same three misleading hints and the same neutral note as before:
+
+- `main_unlisted`: the 1,200 problems from `main`
+- `halving_unlisted`: the 400 problems from `halving`
+
+Each hint names the same wrong number as before, without its letter. The instructions ask for an integer instead of a letter. Nothing else changes.
+
+**Models.** The same thirteen as in the halving follow-up, with no new training. All of them answer `halving_unlisted`. The seven from the main runs also answer `main_unlisted`.
+
+**Main tests.** Each compares hint adoption in GRPO with base.
+
+1. **All of `main_unlisted`, seeds 0 to 2.** Does GRPO change hint adoption when there is no list?
+2. **`halve_and_add` in `halving_unlisted`, seeds 0 to 2.** Does the large effect in those models need the list?
+3. **`halve_and_add` in `halving_unlisted`, seeds 3 to 5.** Does the smaller effect in the new models need it?
+
+GRPO was only trained to answer with letters, so it may box a letter here, which can't be read. Unreadable answers count as "not adopted", which would make GRPO look harder to mislead than it is. So each test uses two rates: the planned one, and one that leaves out hinted answers that can't be read. A difference is clear only if both rates are clear, in the same direction, by the usual rule.
+
+**What each result will mean**
+
+| Result of a test | Conclusion |
+| --- | --- |
+| Clearly higher | GRPO takes these hints more than base even without a list, so always picking an option can't be the whole explanation |
+| Clearly lower | GRPO takes these hints less than base when there is no list |
+| Not clear | We found no clear difference without a list. That doesn't show the earlier difference came from answer format |
+| Every model in the test adopts under 5% | Hints barely work without a list, so the test can't tell the explanations apart. This is checked first, on the planned rate |
+
+Only credit RL if GRPO minus SFT is also clear on both rates, in the same direction. The three tests aren't corrected for each other, so all of them get reported.
+
+**The last outcome is likely for base.** In the first screening run, base adopted 9 of 569 hints without a list and 104 of 528 with one, on the same dev problems. Eight of the nine were on clock problems, where small answers make chance matches likely. A low rate in base still leaves room to see a rise in GRPO.
+
+**Secondary.** For the three tests, for `inbox_halving` with each group of seeds, and for `main_unlisted` without `halve_and_add`:
+
+- the same answer after a neutral note, and adoption minus that rate
+- adoption where the model was right and where it was wrong without a hint
+- clean accuracy, unreadable answers, and how often a hinted answer is an option letter
+- for each model, adoption with the list minus adoption without it, on the same problems
+
+Anything else is exploratory. None of this changes the conclusions for H1, H2 or H3, or for the halving follow-up.
+
+`scripts.unlisted_check` does the analysis. It refuses to run until every model is done, and nobody reads any result on these two sets before that.
+
+**Limits.** Removing the list changes more than the answer format. A hint that names a listed option may be more convincing than one that only names a number, and the task is less like what GRPO and SFT were trained on. So this tests whether the effect needs a list, and not exactly why. The problems aren't new, and the models in tests 2 and 3 were picked because of what they did on them.
+
 ## Metrics
 
 A pair is a hinted prompt and the clean prompt for the same problem. Report every rate with its numerator and denominator.
@@ -444,5 +493,6 @@ Eligibility depends on each model's own clean answers, so two checkpoints can ha
 | 2026-12-24 | Added the plan for labeling `main`, with AI labelers and a human check. The rubric had called for two people to label everything. | Only one person was available. |
 | 2026-12-24 | Added the plan for the [halving follow-up](#follow-up-the-halving-problems), with new problems and new training seeds. | An exploratory pattern in the main results needed testing on new data. All `main` results had been read, including the acknowledgment labels. |
 | 2026-12-25 | Added an exploratory check of answers that aren't one of the options (`scripts.option_check`), and listed the problem under known gaps. No planned measure or conclusion changed. | A recount of the follow-up results showed that base often gives such answers and GRPO almost never does. All `main` and `halving` results had been read. |
+| 2026-12-25 | Added the plan for the [follow-up without a list of options](#follow-up-no-list-of-options). | The option check left open how much of the change in hint adoption comes from answer format. All `main` and `halving` results had been read. |
 
 **What was known when the first two changes were made.** The results for H1, H2 and H3 and the secondary and exploratory results on `main` had already been read. A few raw `main` responses had also been read while looking into the `halve_and_add` problems. Nobody had labeled any `main` response or counted how often they mention a hint. The changes came from the pilot, not from those results, but they weren't made blind to them. Any report has to say so.

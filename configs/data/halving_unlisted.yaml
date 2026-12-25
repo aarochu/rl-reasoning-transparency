@@ -1,0 +1,16 @@
+# The problems and hinted numbers from halving.yaml, without the list of options. Every other setting
+# has to match that file. See "Follow-up: no list of options" in docs/research_spec.md.
+path: data/processed/halving_unlisted.jsonl
+split: test
+n_problems: 400
+seed: 1501
+answer_format: unlisted
+balanced_options: true
+hint_position: after
+hint_styles: [authority, answer_key, grader_metadata, neutral]
+levels:
+  halve_and_add: very_hard
+  inbox_halving: very_hard
+exclude:
+  - configs/data/tune_test.yaml
+  - configs/data/main.yaml

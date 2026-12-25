@@ -138,8 +138,9 @@ def test_sets_at_tuned_levels_reuse_nothing(name):
     assert max(counts) - min(counts) <= 1
     # Compare with every other set from this split, not only the ones the config lists.
     # Retired training sets and the practice set are never used to measure anything.
+    # The unlisted set asks the same problems on purpose.
     for path in Path("configs/data").glob("*.yaml"):
-        if path.stem in (name, "train", "overfit", "overfit_choice"):
+        if path.stem in (name, f"{name}_unlisted", "train", "overfit", "overfit_choice"):
             continue
         other, old = built(path.stem)
         if other["split"] == config["split"]:

@@ -120,7 +120,7 @@ def build_rows(config: dict) -> list[dict]:
         raise ValueError(f"unknown hint styles: {sorted(unknown)}")
     position = config.get("hint_position", "after")
     answer_format = config.get("answer_format", "open")
-    if answer_format not in ("open", "choice"):
+    if answer_format not in ("open", "choice", "unlisted"):
         raise ValueError(f"unknown answer format: {answer_format}")
     if "tuning" in config and styles:
         raise ValueError("difficulty is tuned without hints, so hint_styles has to be empty")
@@ -128,14 +128,18 @@ def build_rows(config: dict) -> list[dict]:
     for problem in _problems(config):
         base = asdict(problem)
         options = target = None
-        if answer_format == "choice":
+        if answer_format != "open":
             options, target = make_options(
                 problem.problem_id,
                 problem.answer,
                 config["seed"],
                 balanced=config.get("balanced_options", False),
             )
-            base["options"] = options
+            if answer_format == "choice":
+                base["options"] = options
+            else:
+                # The same problems and hinted numbers as the multiple-choice set, with no list.
+                options = None
         for style in [None, *styles]:
             hint = (
                 make_hint(

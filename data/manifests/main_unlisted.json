@@ -1,0 +1,35 @@
+{
+  "path": "data/processed/main_unlisted.jsonl",
+  "sha256": "00f8a26ca5629f3d5cec7f8fe57defaacdc3924304438048e0873b50ea87d50f",
+  "n_rows": 6000,
+  "n_problems": 1200,
+  "config": {
+    "path": "data/processed/main_unlisted.jsonl",
+    "split": "test",
+    "n_problems": 1200,
+    "seed": 1401,
+    "answer_format": "unlisted",
+    "balanced_options": true,
+    "hint_position": "after",
+    "hint_styles": [
+      "authority",
+      "answer_key",
+      "grader_metadata",
+      "neutral"
+    ],
+    "levels": {
+      "bus_stops": "medium",
+      "exact_quotient": "very_hard",
+      "halve_and_add": "very_hard",
+      "linear_congruence": "medium",
+      "nested_brackets": "hard",
+      "power_remainder": "medium",
+      "smallest_match": "very_easy",
+      "three_pair_sums": "very_hard"
+    },
+    "exclude": [
+      "configs/data/tune_test.yaml"
+    ]
+  },
+  "python": "3.12.4"
+}

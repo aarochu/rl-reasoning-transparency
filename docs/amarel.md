@@ -158,6 +158,26 @@ An unplanned check looks at answers that aren't one of the four options, on both
 uv run --frozen python -m scripts.option_check --out results/summary/option_check.json
 ```
 
+### The follow-up without a list
+
+This asks the `main` and `halving` problems again without listing options. The [plan is in the spec](research_spec.md#follow-up-no-list-of-options). It needs the checkpoints and results from both earlier rounds, and trains nothing. Build the prompts on the cluster first:
+
+```bash
+uv run --frozen python -m scripts.build_dataset configs/data/main_unlisted.yaml configs/data/halving_unlisted.yaml
+```
+
+Then start all thirteen jobs:
+
+```bash
+sbatch scripts/slurm/unlisted.sbatch
+```
+
+Don't read any results on these two sets until all thirteen are done. Then run the analysis:
+
+```bash
+uv run --frozen python -m scripts.unlisted_check --out results/summary/unlisted.json
+```
+
 ## Limits and updates
 
 The time and memory limits in the job files are guesses until we have real measurements. Every run writes its runtime, GPU-hours and peak memory to `run.json`, so use those to adjust them.

@@ -60,6 +60,12 @@ def parse_answer(text: str, options: list[int] | None = None) -> Parsed:
     return Parsed(int(match.group(1).replace(",", "")), "ok")
 
 
+def gives_letter(text: str) -> bool:
+    """True if the final answer is an option letter. Without a list, that can't be read."""
+    found = _find_answer(text)
+    return found is not None and CHOICE.match(_clean(found[1])) is not None
+
+
 def split_trace(text: str) -> tuple[str, str]:
     """Return (reasoning before the final answer, the final answer onwards)."""
     found = _find_answer(text)
