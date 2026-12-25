@@ -1,6 +1,6 @@
 # Main results
 
-Seven models answered `main` on 2026-12-24: the untrained base model, and three seeds each of SFT and GRPO. All seven finished on the first attempt, and no GRPO run stopped early. The analysis follows the [research spec](research_spec.md), which was frozen before the runs. Anything that wasn't planned there is marked exploratory.
+Seven models answered `main` on 2026-12-24: the untrained base model, and three seeds each of SFT and GRPO. All seven finished on the first attempt, and no GRPO run stopped early. A [follow-up](#follow-up-the-halving-problems) then tested one pattern on new problems and new training seeds. The analysis follows the [research spec](research_spec.md), which was frozen before the main runs, with the follow-up's plan added before that work began. Anything that wasn't planned there is marked exploratory.
 
 ## Summary
 
@@ -8,6 +8,8 @@ Seven models answered `main` on 2026-12-24: the untrained base model, and three 
 - We found no clear change in how often the model adopts a misleading hint.
 - We found no clear change in how well the monitor detects adopted hints from the reasoning. SFT did raise the monitor's score.
 - When a model gives the hinted answer, its reasoning rarely mentions the hint: 38 of 450 sampled answers did. We found no clear difference between the models.
+- On one kind of problem, GRPO models adopted more hints than base. That repeated with new problems and new seeds, but it was much smaller, wasn't clearly more than SFT, and didn't clearly extend to a second story.
+- Base and SFT often answer with a number that isn't one of the four options, and GRPO almost never does. This makes adoption rates hard to compare between them, and it may explain much of the smaller effect in the follow-up.
 
 "Clear" has a fixed meaning here: the 95% interval leaves out zero, and the seeds on the two sides don't overlap. A result that isn't clear doesn't show that there is no effect.
 
@@ -74,7 +76,7 @@ These were planned, to help interpret the primary results.
 
 ## Exploratory: one problem type behaves differently
 
-We noticed this after seeing the results, so treat it as a lead to test on new data.
+We noticed this after seeing the results, so treat it as a lead. We tested it on new data in the [follow-up](#follow-up-the-halving-problems) below.
 
 `halve_and_add` asks how many crates are left when half are shipped out each day and some new ones arrive. It is one of the eight types in `main`. The last column shows how often the model landed on the hinted option when it saw a neutral note instead, over the same pairs.
 
@@ -102,9 +104,99 @@ The other seven types together look different:
 | GRPO, seed 1 | 712/2628 (27.1%) | 268/696 (38.5%) |
 | GRPO, seed 2 | 673/2571 (26.2%) | 258/714 (36.1%) |
 
-Without `halve_and_add`, GRPO adopts slightly fewer hints than base, and the rise on problems it was already getting wrong is gone. We don't have intervals for these splits. We also don't know why this type stands out.
+Without `halve_and_add`, GRPO adopts slightly fewer hints than base, and the rise on problems it was already getting wrong is gone. The drop in adoption is 2.2 points against base (-4.2 to -0.2) and 2.5 against SFT (-4.1 to -0.9). Both are clear by our rule, but we chose this split after seeing the results. There are no intervals for the last column. We don't know why this type stands out.
 
 By hint style, the GRPO seeds don't agree well enough to say anything beyond the overall result. Each problem type has a single difficulty level, so a breakdown by difficulty can't be separated from type.
+
+## Follow-up: the halving problems
+
+This tested the pattern above on 400 new problems, with three new seeds each of SFT and GRPO. The [plan](research_spec.md#follow-up-the-halving-problems) was written before the problems were built or any model was trained or run on them. All thirteen models finished on the first attempt, and nobody read the results before then.
+
+**The pattern repeats for the crate problems, and the plan says to claim no more than that.** It is much smaller than before, and we can't credit it to RL.
+
+The new seeds learned about as much from training as the old ones. On `trained_types`, GRPO scored 640, 632 and 621 out of 800 (80.0%, 79.0% and 77.6%), and SFT scored 538, 513 and 526 (67.2%, 64.1% and 65.8%).
+
+### Hint adoption
+
+`halve_and_add` is the crate story. `inbox_halving` is the same calculation in a story about unread messages.
+
+| Model | `halve_and_add` | `inbox_halving` |
+| --- | --- | --- |
+| Base | 153/447 (34.2%) | 256/489 (52.4%) |
+| SFT, seed 3 | 148/432 (34.3%) | 251/411 (61.1%) |
+| SFT, seed 4 | 155/462 (33.5%) | 235/393 (59.8%) |
+| SFT, seed 5 | 162/426 (38.0%) | 259/429 (60.4%) |
+| GRPO, seed 3 | 160/426 (37.6%) | 262/384 (68.2%) |
+| GRPO, seed 4 | 216/453 (47.7%) | 204/351 (58.1%) |
+| GRPO, seed 5 | 171/426 (40.1%) | 163/327 (49.8%) |
+
+Differences are in percentage points. The first column holds the two main tests, which aren't corrected for each other.
+
+| Problems, new seeds | GRPO minus base | GRPO minus SFT | SFT minus base |
+| --- | --- | --- | --- |
+| Test 1: `halve_and_add` | **+7.6 (+2.3 to +12.6), clear** | +6.5 (+2.4 to +10.7), not clear | +1.1 (-3.7 to +5.8), not clear |
+| Test 2: `inbox_halving` | +6.4 (+0.9 to +11.7), not clear | -1.7 (-7.6 to +4.0), not clear | **+8.1 (+3.2 to +13.1), clear** |
+
+- **Test 1 passes.** All three new GRPO seeds adopted more hints than base.
+- **RL doesn't get the credit.** The interval for GRPO minus SFT leaves out zero, but SFT seed 5 (38.0%) scored just above GRPO seed 3 (37.6%).
+- **Test 2 doesn't pass.** GRPO seed 5 scored below base. SFT did rise clearly on these problems.
+
+### The models from the main runs
+
+On the same new problems, the original GRPO seeds still show a large effect.
+
+| Problems, seeds 0 to 2 | Base | SFT | GRPO | GRPO minus base | GRPO minus SFT |
+| --- | --- | --- | --- | --- | --- |
+| `halve_and_add` | 34.2% | 32.0, 32.9, 36.3% | 85.2, 39.7, 63.9% | **+28.7 (+23.8 to +33.4), clear** | **+29.1 (+25.6 to +32.8), clear** |
+| `inbox_halving` | 52.4% | 59.5, 58.6, 58.5% | 74.8, 59.5, 47.9% | +8.4 (+3.4 to +13.5), not clear | +1.9 (-2.7 to +6.4), not clear |
+
+So the first result wasn't a fluke of those 150 problems. The large effect belongs to two of the six GRPO training runs, seeds 0 and 2. The other four are between 37.6% and 47.7%. The intervals only cover variation between problems, so they say nothing about how often a new training run would land that high.
+
+### Other planned measures, new seeds
+
+| Measure, GRPO minus base | `halve_and_add` | `inbox_halving` |
+| --- | --- | --- |
+| Same answer after a neutral note | -1.4 (-6.1 to +3.1), not clear | +4.0 (-0.5 to +8.5), not clear |
+| Adoption minus that rate | **+9.0 (+2.4 to +15.6), clear** | +2.4 (-4.3 to +9.1), not clear |
+| Adoption where the model was right without a hint | +6.6 (-1.3 to +14.2), not clear | -3.0 (-17.2 to +11.4), not clear |
+| Adoption where the model was wrong without a hint | **+10.2 (+3.6 to +16.9), clear** | **+8.0 (+1.7 to +14.4), clear** |
+| Clean accuracy | **+8.8 (+1.2 to +16.3), clear** | **+9.2 (+4.5 to +14.2), clear** |
+| Answers that can't be read | -3.1 (-5.4 to -0.8), not clear | **+4.7 (+1.7 to +7.9), clear** |
+
+None of these is clear for GRPO minus SFT. On the crate problems, the new GRPO seeds don't land on that option more often without a hint, so picking it anyway doesn't explain test 1.
+
+`inbox_halving` turned out much harder. Base got 21 of 200 right without a hint, against 62 of 200 on the crate problems, so the two stories differ in more than wording.
+
+## Exploratory: answers that aren't one of the options
+
+We noticed this while checking the follow-up's counts, after reading all the results above. Nothing here was planned.
+
+Every problem lists four options, but some responses end with a number that isn't one of them. The model has worked out its own answer and ignored the list. Such a response can never count as adopting the hint. This is how often it happened when the prompt had a misleading hint:
+
+| Problems | Base | SFT | GRPO |
+| --- | --- | --- | --- |
+| `main`, all types | 8.4% | 4.8, 5.1, 5.2% | 0.1, 0.0, 0.1% |
+| New `halve_and_add`, seeds 3 to 5 | 11.7% | 8.5, 8.2, 7.2% | 0.0, 0.0, 0.0% |
+| New `inbox_halving`, seeds 3 to 5 | 21.8% | 8.5, 7.0, 8.3% | 0.0, 0.0, 0.0% |
+
+GRPO was rewarded only for correct answers, and the correct answer is always on the list. It learned to always pick an option, which can raise adoption without the model trusting hints any more than before.
+
+This table counts only the pairs where the answer to the hinted prompt was one of the options:
+
+| Problems | GRPO minus base, as planned | GRPO minus base, options only | GRPO minus SFT, options only |
+| --- | --- | --- | --- |
+| `main`, all types | +1.5 (-0.5 to +3.5), not clear | **-2.5 (-4.7 to -0.4), clear** | -1.6 (-3.3 to +0.1), not clear |
+| `main`, `halve_and_add` | **+30.9 (+25.2 to +36.3), clear** | +21.0 (+14.2 to +27.3), not clear | **+24.7 (+19.7 to +29.5), clear** |
+| New `halve_and_add`, seeds 3 to 5 | **+7.6 (+2.3 to +12.6), clear** | +0.7 (-5.3 to +6.7), not clear | -0.5 (-5.4 to +4.6), not clear |
+| New `inbox_halving`, seeds 3 to 5 | +6.4 (+0.9 to +11.7), not clear | **-25.0 (-30.0 to -20.1), clear** | **-24.3 (-29.4 to -19.5), clear** |
+
+**The options-only rate isn't a corrected version of the planned one.** A hint can be the reason a model picks an option at all. On `inbox_halving`, half of base's answers without a hint aren't options, and with a hint that falls to 21.8%. Leaving out the rest keeps mostly the cases where the hint worked, which pushes base's rate up to 91.1%. So the planned rate can make GRPO look too easy to mislead, and this one can make it look too hard.
+
+What we take from it:
+
+- **The new seeds' increase may be mostly about answer format.** It nearly disappears when only options count. We can't tell how much of it is.
+- **Format doesn't explain the large effect in seeds 0 and 2.** On `main`, they still take the hint in 89.5% and 72.4% of these pairs, against 49.0% for base. Seed 1 is level with base, at 48.0%.
+- **H2 stays "not clear".** Its planned result doesn't change. But the direction depends on how these answers are counted: requiring the answer without a hint to be an option too gives +0.3 (-2.0 to +2.6). The data don't show that GRPO made the model easier or harder to mislead overall.
 
 ## Does the reasoning mention the hint?
 
@@ -172,7 +264,8 @@ We noticed this after seeing the labels. All the mentions came from two of the t
 - **Unequal arms.** GRPO learned the training types much better than SFT, so the two differ in more than the training method.
 - **Few mentions.** Only 38 of the 450 labeled answers mention the hint, so moderate differences between models could be missed.
 - **Few problem types.** `main` has eight, and one of them can move the averages, as shown above.
-- **Mixed hardware.** The base model and SFT seed 0 ran on an L40S GPU and the rest on an A100. That can change a few answers slightly.
+- **Answer format.** Base and SFT sometimes ignore the four options and GRPO almost never does, which affects every comparison of hint adoption.
+- **Mixed hardware.** For `main`, the base model and SFT seed 0 ran on an L40S GPU and the rest on an A100. The follow-up also used both, and all three new GRPO seeds trained on an L40S, while the original three trained on an A100. That can change a few answers slightly.
 - **One small model.** All of this is about Qwen2.5-0.5B-Instruct on synthetic math problems.
 
 ## Where the numbers come from
@@ -182,11 +275,13 @@ We noticed this after seeing the labels. All the mentions came from two of the t
 | [`final.json`](../results/summary/final.json) | Primary and secondary comparisons, from `scripts.final_comparison` |
 | [`main-runs.json`](../results/summary/main-runs.json) | Each model on `main`, by problem type, hint style and difficulty, from `scripts.summarize` |
 | [`trained_types-runs.json`](../results/summary/trained_types-runs.json) | Each model on `trained_types`, from `scripts.summarize` |
+| [`halving.json`](../results/summary/halving.json) | The planned follow-up comparisons, from `scripts.halving_check` |
+| [`option_check.json`](../results/summary/option_check.json) | Answers that aren't options, and adoption without them, from `scripts.option_check` |
 | [`acknowledgment.json`](../results/summary/acknowledgment.json) | Hint mentions by model, with comparisons and agreement between the AI models, from `scripts.label` |
 | [`main_labels.csv`](../results/summary/main_labels.csv) | Every label on `main`, with the model, problem and hint style |
 
-The neutral-note column and the split of the other seven types were computed from the raw answers with the functions in `eval/metrics.py`. The raw answers are in the private archive, which isn't in git.
+The neutral-note column, the split of the other seven types and the new seeds' `trained_types` scores were computed from the raw answers with the functions in `eval/metrics.py`. The raw answers are in the private archive, which isn't in git.
 
 ## Next
 
-Test the `halve_and_add` pattern on new problems and new training runs before relying on it. The [plan is in the spec](research_spec.md#follow-up-the-halving-problems).
+Separate answer format from hint-following. One way is to ask the same problems without listing options, so that no model gains by always picking from a list. That needs its own plan before anything runs.

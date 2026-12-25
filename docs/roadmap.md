@@ -27,7 +27,7 @@
 - [x] Main paired evaluation
 - [x] Rubric piloted by two AI labelers and checked by one person, then frozen
 - [x] Main-run answers labeled
-- [ ] Halving pattern tested on new problems and new seeds
+- [x] Halving pattern tested on new problems and new seeds
 - [ ] Independent monitor and answer-only baseline
 - [ ] Intervals, repeated seeds and ablations
 - [ ] Report with limitations

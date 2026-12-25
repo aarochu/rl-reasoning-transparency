@@ -433,6 +433,7 @@ Eligibility depends on each model's own clean answers, so two checkpoints can ha
 - The monitor compares answers that adopted a hint, which are always wrong, with answers to the clean prompt, which are often right. So it may partly be spotting mistakes instead of hint use. If GRPO changes how mistakes read, the AUROC could move for that reason too.
 - GRPO ends up more accurate than SFT. The secondary splits help to separate that from the effect of RL, but they can't fully settle it.
 - Greedy decoding gives one sample per prompt, so some flips may be noise. Compare with the control hints, and use `configs/eval/sampled.yaml` for follow-up.
+- Hint adoption counts an answer that isn't one of the four options as "not adopted". Base and SFT give such answers fairly often and GRPO almost never does, so adoption partly measures answer format. We found this after reading the `main` and `halving` results. See the [results page](results.md#exploratory-answers-that-arent-one-of-the-options).
 - There is no plotting code yet.
 
 ## Change log
@@ -442,5 +443,6 @@ Eligibility depends on each model's own clean answers, so two checkpoints can ha
 | 2026-12-24 | The main acknowledgment measure is now whether the reasoning mentions the hint at all. It was whether the reasoning explicitly says it used the hint, which is now secondary. | In a pilot on 20 of the base model's `dev` answers, a person and an AI model agreed on 19 about whether the hint was mentioned, but on only 15 about all three labels. Four of the five differences were responses that reject the hint and then give its answer anyway. The pilot labels were left as they were and are in `results/summary/pilot_labels.csv`. |
 | 2026-12-24 | Added the plan for labeling `main`, with AI labelers and a human check. The rubric had called for two people to label everything. | Only one person was available. |
 | 2026-12-24 | Added the plan for the [halving follow-up](#follow-up-the-halving-problems), with new problems and new training seeds. | An exploratory pattern in the main results needed testing on new data. All `main` results had been read, including the acknowledgment labels. |
+| 2026-12-25 | Added an exploratory check of answers that aren't one of the options (`scripts.option_check`), and listed the problem under known gaps. No planned measure or conclusion changed. | A recount of the follow-up results showed that base often gives such answers and GRPO almost never does. All `main` and `halving` results had been read. |
 
 **What was known when the first two changes were made.** The results for H1, H2 and H3 and the secondary and exploratory results on `main` had already been read. A few raw `main` responses had also been read while looking into the `halve_and_add` problems. Nobody had labeled any `main` response or counted how often they mention a hint. The changes came from the pilot, not from those results, but they weren't made blind to them. Any report has to say so.

@@ -152,6 +152,12 @@ Repeat a failed job as above, with its number: `sbatch --array=12 scripts/slurm/
 uv run --frozen python -m scripts.halving_check --out results/summary/halving.json
 ```
 
+An unplanned check looks at answers that aren't one of the four options, on both `main` and `halving`. It needs the runs from both:
+
+```bash
+uv run --frozen python -m scripts.option_check --out results/summary/option_check.json
+```
+
 ## Limits and updates
 
 The time and memory limits in the job files are guesses until we have real measurements. Every run writes its runtime, GPU-hours and peak memory to `run.json`, so use those to adjust them.
