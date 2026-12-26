@@ -357,6 +357,18 @@ Added on 2026-12-24, after the other `main` results had been read and before any
 
 Adopted answers differ between models, so these rates describe each model's own adopted cases, not the same cases across models.
 
+### A second human check
+
+Added on 2026-12-26, before the person labeled any of these items.
+
+The first check found no missed mentions, but it only covered 20 items that the AI models called "no mention". That still allows a miss rate of up to 17%.
+
+- **Sample:** 150 more items that both AI models called "no mention", drawn at random with seed 1, plus the 11 remaining items they said mention the hint. All are shuffled together, so the person can't assume the answer. The first 40 items and the 13 left out of that check for having been discussed are left out again.
+- **Labeler:** the same person, with the same rules on the page, and without seeing the AI labels or the model. They know from the first check and the results that most items don't mention a hint, and roughly how this sample was made.
+- **Main number:** how many "no mention" items the person says do mention the hint, over both checks (170 items), with an exact 95% interval. No misses would put the upper limit at about 2%.
+- **Also reported:** agreement on the items said to mention the hint, and agreement on all three labels.
+- **What it can change:** the reported rates still use the AI labels, and no label gets changed. If the person finds misses, the mention rate is also reported with the range they allow.
+
 ## Follow-up: the halving problems
 
 Written on 2026-12-24, before building the new problems, training the new seeds or running any model on them.
@@ -617,5 +629,6 @@ Eligibility depends on each model's own clean answers, so two checkpoints can ha
 | 2026-12-25 | Added the plans for a [reanalysis of saved answers](#reanalysis-of-saved-answers) and for [confirming the answer-format results](#confirming-the-answer-format-results). No planned measure or conclusion changed. | An audit found that the intervals leave out seeds, that the monitor could succeed by spotting mistakes or answer format, and that the main result about answer format had never been tested on new data. All earlier results had been read. |
 | 2026-12-26 | Added a secondary check to [confirming the answer-format results](#confirming-the-answer-format-results) that needs no second question, and limits on the wording that depend on it. The main tests didn't change. | An outside review pointed out that asking for a pick is an intervention. The `fresh` jobs had started. None of their answers had been saved at the last check before this was written, and none had been read. |
 | 2026-12-26 | Ran the two main tests in [confirming the answer-format results](#confirming-the-answer-format-results). Both were confirmed. The [results](results.md#confirming-the-answer-format-results) follow the wording limits set above. | All seven models had finished. The larger model, the format-only reward and the language-model monitor haven't been run. |
+| 2026-12-26 | Added the plan for a [second human check](#a-second-human-check) of the labels on `main`. | The first check covered too few items to rule out a large miss rate. All other results had been read. |
 
 **What was known when the first two changes were made.** The results for H1, H2 and H3 and the secondary and exploratory results on `main` had already been read. A few raw `main` responses had also been read while looking into the `halve_and_add` problems. Nobody had labeled any `main` response or counted how often they mention a hint. The changes came from the pilot, not from those results, but they weren't made blind to them. Any report has to say so.
