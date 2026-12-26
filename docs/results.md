@@ -349,4 +349,4 @@ The neutral-note column, the split of the other seven types and the new seeds' `
 
 ## Next
 
-Find out why the list matters so much. One way is to keep it, and ask each model to pick an option whenever its answer isn't on it. Then no model gains only by always picking one, and the hints stay as strong as they were. That needs its own plan before anything runs.
+Find out why the list matters so much. One way is to keep it, and ask each model to pick an option whenever its answer isn't on it. Then no model gains only by always picking one, and the hints stay as strong as they were. The [plan](research_spec.md#follow-up-every-model-has-to-pick-an-option) is written and the code is ready, but nothing has run yet.

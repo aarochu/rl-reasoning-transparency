@@ -29,6 +29,7 @@
 - [x] Main-run answers labeled
 - [x] Halving pattern tested on new problems and new seeds
 - [x] Same problems asked without a list of options
+- [ ] Every model made to pick an option
 - [ ] Independent monitor and answer-only baseline
 - [ ] Intervals, repeated seeds and ablations
 - [ ] Report with limitations

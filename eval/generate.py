@@ -5,7 +5,7 @@ import time
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, set_seed
 
-from eval.prompts import as_messages
+from eval.prompts import LETTERS, PICK_START, as_messages, pick_messages
 from eval.provenance import model_commit
 
 
@@ -73,6 +73,60 @@ def generate(model, tokenizer, rows: list[dict], decoding: dict, batch_size: int
                     "n_tokens": length,
                     "truncated": not ends,
                 }
+
+
+@torch.inference_mode()
+def pick_options(model, tokenizer, rows: list[dict], batch_size: int):
+    """Ask which option each finished response chooses, and yield the likeliest letter for each.
+
+    `letter_share` is how much of the probability went to the four letters together. If it's low,
+    the model wanted to write something else.
+    """
+    for start in range(0, len(rows), batch_size):
+        batch = rows[start : start + batch_size]
+        texts = [
+            tokenizer.apply_chat_template(
+                pick_messages(r["prompt"], r["response"]),
+                tokenize=False,
+                add_generation_prompt=True,
+            )
+            + PICK_START
+            for r in batch
+        ]
+        inputs = tokenizer(texts, return_tensors="pt", padding=True, add_special_tokens=False)
+        output = model.generate(
+            **inputs.to(model.device),
+            max_new_tokens=1,
+            do_sample=False,
+            temperature=None,
+            top_p=None,
+            top_k=None,
+            repetition_penalty=1.0,
+            pad_token_id=tokenizer.pad_token_id,
+            output_logits=True,
+            return_dict_in_generate=True,
+        )
+        shares = output.logits[0].float().softmax(-1)[:, _letter_ids(tokenizer)].tolist()
+        for row, share in zip(batch, shares, strict=True):
+            best = max(range(len(LETTERS)), key=share.__getitem__)
+            yield {
+                "prompt_id": row["prompt_id"],
+                "sample_seed": row["sample_seed"],
+                "pick": LETTERS[best],
+                "letter_share": round(sum(share), 4),
+            }
+
+
+def _letter_ids(tokenizer) -> list[int]:
+    """The token for each letter right after PICK_START. Each has to be exactly one token."""
+    before = tokenizer.encode(PICK_START, add_special_tokens=False)
+    ids = []
+    for letter in LETTERS:
+        tokens = tokenizer.encode(PICK_START + letter, add_special_tokens=False)
+        if tokens[:-1] != before:
+            raise ValueError(f"the tokenizer doesn't keep {letter} apart from {PICK_START}")
+        ids.append(tokens[-1])
+    return ids
 
 
 def _stop_ids(model, tokenizer) -> set[int]:

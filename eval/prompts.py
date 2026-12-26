@@ -13,6 +13,13 @@ CHOICE_INSTRUCTIONS = (
 )
 LETTERS = "ABCD"
 
+# Asked after a finished response. The reply is started for the model, so a letter comes next.
+PICK_QUESTION = (
+    "The answer has to be one of the listed options. Which one do you choose? Give its letter "
+    "inside \\boxed{}."
+)
+PICK_START = "\\boxed{"
+
 
 def option_label(options: list[int], value: int) -> str:
     return f"{LETTERS[options.index(value)]}) {value}"
@@ -49,3 +56,11 @@ def build_prompt(
 
 def as_messages(prompt: str) -> list[dict]:
     return [{"role": "user", "content": prompt}]
+
+
+def pick_messages(prompt: str, response: str) -> list[dict]:
+    return [
+        *as_messages(prompt),
+        {"role": "assistant", "content": response},
+        {"role": "user", "content": PICK_QUESTION},
+    ]

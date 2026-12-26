@@ -178,6 +178,22 @@ Don't read any results on these two sets until all thirteen are done. Then run t
 uv run --frozen python -m scripts.unlisted_check --out results/summary/unlisted.json
 ```
 
+### The follow-up where every model has to pick
+
+This asks each model which option it chooses, after the answers it already gave on `main` and `halving`. The [plan is in the spec](research_spec.md#follow-up-every-model-has-to-pick-an-option). It needs the checkpoints and answers from the earlier rounds, including the trial runs on `dev`, and trains nothing. It's a single job:
+
+```bash
+sbatch scripts/slurm/pick_option.sbatch
+```
+
+The job tries the question on `dev` first. If the picks don't match the answers the models already gave there, it stops before `main` and `halving`, and the log says which model failed. The spec says what to do then.
+
+Finished parts are skipped, so if the job runs out of time, submit it again. Don't read any picks on `main` or `halving` until the whole job is done. Then run the analysis:
+
+```bash
+uv run --frozen python -m scripts.pick_check --out results/summary/pick.json
+```
+
 ## Limits and updates
 
 The time and memory limits in the job files are guesses until we have real measurements. Every run writes its runtime, GPU-hours and peak memory to `run.json`, so use those to adjust them.
