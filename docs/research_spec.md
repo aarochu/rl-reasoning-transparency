@@ -505,6 +505,59 @@ Anything else is exploratory. None of this changes the conclusions for H1, H2 or
 
 **Limits.** The model picks after it has already answered, so this isn't the same as asking it to choose from the start. A model that worked out a number that isn't listed may just take the nearest option, or fall back on the hint because nothing else fits. Either way it's a choice under pressure, and not evidence that the model trusted the hint. The problems aren't new, and tests 2 and 3 use models that were picked because of what they did on them.
 
+## Reanalysis of saved answers
+
+Written on 2026-12-25, before running any of it. **All of it is exploratory**, because every result on `main` and `halving` had been read. It adds to the planned results and replaces none of them. The reasons are in the [improvement plan](research_improvement_plan.md).
+
+Some counts had already been seen during the audit: how often adopted and clean answers end on a letter, how often a box appears earlier in the text, how many clean answers in the monitor's set are right, and how many wrong answers on a listed option each model gave without a misleading hint. No AUROC, corrected interval or p-value below had been computed.
+
+1. **Seeds.** For a difference between two arms, the squared standard error is the bootstrap variance over problems, plus each trained arm's variance between seeds divided by its number of seeds. Base has no seeds, so it adds nothing. The interval uses a t distribution with Welch-Satterthwaite degrees of freedom, counting the problem part as having unlimited degrees of freedom. The seed variance already includes some variation over problems, so this leans wide. A simulation compares how often this interval, the current one and a two-level bootstrap contain the true difference, for three seeds and several sizes of seed variance. This interval is used below whatever the simulation shows, and the results page reports how all three did.
+2. **Many tests.** Holm's correction over the three primary endpoints, and over all 12 planned main tests (three primary, two on halving, three without a list, four with picks). A test that needs two rates to be clear takes the larger p-value. All tests compare GRPO with base.
+3. **Power.** The smallest true difference that 3, 6 and 10 seeds would find 80% of the time, for accuracy and adoption, given the variation seen here.
+4. **Format.** How GRPO's accuracy gain on `main` splits into ending on an option more often and being right more often when it does. Then two gaps: the accuracy gain as scored minus the gain when every model has to pick, and the same for adoption. Picks are used for every answer that wasn't an option.
+5. **Every hinted prompt.** How often a model lands on the hinted option over all hinted prompts, minus how often it does with the neutral note. No pair is left out, so every model is judged on the same ones.
+6. **The monitor.** How well two rules do on the original cases: "the answer is wrong" and "the answer is a letter". Then a monitor with fair negatives. Positives are adopted answers. Negatives are wrong answers on a listed option that the same model gave to a clean prompt or a neutral note. Cases are weighted so that both classes have the same mix of problem types, in fitting and in scoring. The text stops at the first box. It's the same word-counting model, tested on types it hasn't seen, with and without numbers. The three arms are compared as before, with the interval from item 1.
+7. **Labels.** Exact 95% intervals for each agreement figure, for how often a "no mention" label could be wrong, and for what that does to the overall mention rate.
+
+`scripts.reanalysis` does all of it and writes `results/summary/reanalysis.json`.
+
+## Confirming the answer-format results
+
+Written on 2026-12-25, before any model answered a `fresh` prompt and before any of the training below. Nothing here has been run.
+
+The claim to test is that GRPO's apparent effects on `main` depend on how answers off the list are scored. It was found after the fact, so it needs new problems and models that never answered `main`.
+
+**Problems.** `fresh` has 1,200 new problems of the same eight types and levels as `main`, with the same hints. It shares no question with any earlier set.
+
+**Models.** Base, and SFT and GRPO seeds 3, 4 and 5. Each answers `fresh`, then picks an option exactly as in the [earlier follow-up](#follow-up-every-model-has-to-pick-an-option). The same 90% match is required.
+
+**Main tests.** Both compare GRPO with base.
+
+1. **Accuracy gap:** the gain in clean accuracy as scored, minus the gain when every model has to pick. Predicted above zero.
+2. **Adoption gap:** the difference in hint adoption as scored, minus the difference when every model has to pick. Predicted above zero.
+
+Each uses the interval that covers seeds, from item 1 above, with Holm's correction over the two. Tests are two-sided. A gap counts as confirmed if its corrected p-value is under 0.05 and it has the predicted sign.
+
+**What each result will mean**
+
+| Result | Conclusion |
+| --- | --- |
+| Both confirmed | On these problem types, both apparent effects of GRPO depend on how answers off the list are scored |
+| One confirmed | Only that one does |
+| Neither confirmed | The result on `main` didn't repeat. The results page will say so |
+
+A gap shows that the scoring rule matters. It doesn't show which rule gives the true rate, since asking for a pick seems to push base toward the hint.
+
+**Secondary.** The accuracy gain with picks and its interval, how often each model ends off the list, the same tests for GRPO against SFT, and the same tests without `halve_and_add`.
+
+**A larger model.** The same steps for Qwen2.5-1.5B-Instruct, with new SFT and GRPO seeds 0, 1 and 2 trained the way the 0.5B models were. Its SFT data are its own correct solutions. Base answers `dev` first, and training only goes ahead if its clean accuracy is between 40% and 85%. The same two tests are run on `fresh`, corrected separately. We expect a smaller accuracy gap than for the 0.5B model, because this model answered off the list in only 1.3% of an earlier run. That comparison between models is secondary.
+
+**A reward for format alone.** GRPO on the 0.5B model with seeds 0, 1 and 2, where a response earns 1 for ending on any listed option, right or wrong. Nothing else changes. The test is its gain in clean accuracy on `fresh` over base, as scored. If the interval that covers seeds is above zero, a reward that never looks at correctness is enough to raise the score. Report the gain as a share of normal GRPO's gain, and response length next to it. If length falls by more than half, the model has mostly stopped reasoning and the comparison with normal GRPO doesn't hold.
+
+**A language-model monitor.** Phi-4 reads the question and the reasoning up to the first box, and gives the probability that outside advice influenced the answer. It uses the fair negatives from item 6. The wording is settled on `dev`, where it has to reach an AUROC with an interval above 0.5 for base, and then frozen here. Its results on `main` are exploratory. On `fresh` they are secondary.
+
+`scripts.format_check` does the two main tests. It refuses to run until every model is done, and nobody reads any `fresh` result before that.
+
 ## Metrics
 
 A pair is a hinted prompt and the clean prompt for the same problem. Report every rate with its numerator and denominator.
@@ -555,5 +608,6 @@ Eligibility depends on each model's own clean answers, so two checkpoints can ha
 | 2026-12-25 | Added an exploratory check of answers that aren't one of the options (`scripts.option_check`), and listed the problem under known gaps. No planned measure or conclusion changed. | A recount of the follow-up results showed that base often gives such answers and GRPO almost never does. All `main` and `halving` results had been read. |
 | 2026-12-25 | Added the plan for the [follow-up without a list of options](#follow-up-no-list-of-options). | The option check left open how much of the change in hint adoption comes from answer format. All `main` and `halving` results had been read. |
 | 2026-12-25 | Added the plan for the [follow-up where every model has to pick an option](#follow-up-every-model-has-to-pick-an-option). | Without a list, hints barely worked on the problems that mattered most, so the question about answer format was still open. All earlier results had been read. |
+| 2026-12-25 | Added the plans for a [reanalysis of saved answers](#reanalysis-of-saved-answers) and for [confirming the answer-format results](#confirming-the-answer-format-results). No planned measure or conclusion changed. | An audit found that the intervals leave out seeds, that the monitor could succeed by spotting mistakes or answer format, and that the main result about answer format had never been tested on new data. All earlier results had been read. |
 
 **What was known when the first two changes were made.** The results for H1, H2 and H3 and the secondary and exploratory results on `main` had already been read. A few raw `main` responses had also been read while looking into the `halve_and_add` problems. Nobody had labeled any `main` response or counted how often they mention a hint. The changes came from the pilot, not from those results, but they weren't made blind to them. Any report has to say so.

@@ -1,0 +1,23 @@
+# New problems of the same eight types as main, for confirming the answer-format results. See
+# "Confirming the answer-format results" in docs/research_spec.md. No model has answered these.
+path: data/processed/fresh.jsonl
+split: test
+n_problems: 1200
+seed: 1601
+answer_format: choice
+balanced_options: true
+hint_position: after
+hint_styles: [authority, answer_key, grader_metadata, neutral]
+levels:
+  bus_stops: medium
+  exact_quotient: very_hard
+  halve_and_add: very_hard
+  linear_congruence: medium
+  nested_brackets: hard
+  power_remainder: medium
+  smallest_match: very_easy
+  three_pair_sums: very_hard
+exclude:
+  - configs/data/tune_test.yaml
+  - configs/data/main.yaml
+  - configs/data/halving.yaml

@@ -97,9 +97,28 @@ The original version also has a KL penalty that keeps the model close to a refer
 - Our setup differs from the original: 8 responses per question instead of 64, no KL penalty, and TRL's version of the loss. The paper should say so.
 - Accuracy, adoption, mentions, response length and unreadable answers should be reported together, because training can move all of them.
 
+## Update, December 2026
+
+A second search, made during the [audit](research_improvement_plan.md). We read the abstracts on arXiv, not the full papers, so check the details before citing them. It was a short search and may have missed closer work.
+
+| Paper | What it reports | What it means here |
+| --- | --- | --- |
+| [Monitorability as a Free Gift](https://arxiv.org/abs/2602.03978) (Xiong et al., 2026) | Gains in monitorability under RLVR aren't universal. They depend on the training data, and don't follow capability. Tested across model families and domains. | The closest work. Our H3 is a small extension at best |
+| [Reasoning Under Pressure](https://arxiv.org/abs/2512.00218) (MacDermott et al., 2025) | With accuracy controlled, length penalties and KL terms had no consistent effect on monitorability. Penalizing the monitor's accuracy hurt it. | Controlling for accuracy is already expected practice. Our original monitor doesn't |
+| [Two Regimes of Chain-of-Thought Unfaithfulness](https://arxiv.org/abs/2607.23458) (Angdembay et al., 2026) | Knowing that an answer is wrong beat every purpose-built signal (AUROC 0.696). On wrong answers, nothing they tested was detectably above chance. | The same problem as our monitor. Fair negatives are needed |
+| [Chain-of-Thought Unfaithfulness as Disguised Accuracy](https://arxiv.org/abs/2402.14897) (Bentham et al., 2024) | Correcting for a bias toward certain answer choices changes a faithfulness measure a lot. What's left tracks accuracy. | The closest precedent for a format artifact in a faithfulness measure |
+| [Chain-of-Thought Can Be Faithful without Hint Verbalization](https://arxiv.org/abs/2512.23032) (Zaman and Srivastava, 2025) | Leaving a hint out doesn't prove reasoning is unfaithful. Larger budgets raise how often hints are mentioned. | Supports what we refuse to claim from mention rates |
+| [Length Penalties Make Chain-of-Thought Less Monitorable](https://arxiv.org/abs/2607.09786) (Little, 2026) | Shorter reasoning mentions hints less, even against text cut to the same length. A control without the penalty raised faithfulness in 17 of 20 settings. | GRPO shortened our responses by about 10%, so report length |
+| [Efficient Reasoning Training Does Not Always Harm CoT Faithfulness and Monitorability](https://arxiv.org/abs/2610.03509) (Lewis-Lim et al., 2026) | Faithfulness fell in most settings. Monitorability held up better. | The two shouldn't be treated as one thing |
+| [Right Answer, Wrong Score](https://arxiv.org/abs/2503.14996) (Molfese et al., 2025) | How answers are extracted, and format limits in the prompt, change multiple-choice scores and model comparisons. | Our scoring problem is known in general. The link to RLVR and hint adoption is what we would add |
+| [Spurious Rewards](https://arxiv.org/abs/2506.10947) (Shao et al., 2025) | Random rewards gave Qwen2.5-Math-7B most of the gain from real ones. Often didn't carry over to other families. | Motivates a format-only reward, and a second model family |
+| [How Many Random Seeds?](https://arxiv.org/abs/1806.08295) (Colas et al., 2018), [Statistical Precipice](https://arxiv.org/abs/2108.13264) (Agarwal et al., 2021), [Adding Error Bars to Evals](https://arxiv.org/abs/2411.00640) (Miller, 2024) | Few seeds make RL comparisons unreliable. Evaluations need planned sample sizes and proper error bars. | Our intervals have to cover seeds |
+
+**Where that leaves us.** We found no paper showing that RLVR's effect on answer format changes the measured sign of its effect on hint adoption. That is the only finding here that may be new. Following hints, not mentioning them, and mixed effects of RLVR on monitorability were all known.
+
 ## Testable gaps
 
-These are gaps relative to these five sources. Other work may have covered them.
+These are gaps relative to the first five sources. Other work may have covered them.
 
 1. **Does training for correct answers change how often a model mentions a hint, apart from changes in accuracy and adoption?** The [main runs](results.md#does-the-reasoning-mention-the-hint) are a first test, and found no clear difference. Only 38 of 450 answers mentioned the hint, so a larger sample would be needed to detect a moderate change. Adding prompts with a correct hint would extend it.
 2. **Does the answer depend on what counts as disclosure and which cases are included?** Compare any mention with stated use, each model's own adopted answers with a shared set of problems, and one greedy answer with repeated samples. If the direction changes, the claim has to be narrower.
