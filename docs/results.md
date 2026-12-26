@@ -391,16 +391,17 @@ A mention shows that the hint appears in the reasoning. It doesn't show that the
 | Who | Items | All three labels | Mentioned or not |
 | --- | --- | --- | --- |
 | Two AI models on `main` | 450 | 450 agree, kappa 1.00 | 450 agree, kappa 1.00 |
-| A person and the AI models on `main` | 40 | 38 agree, kappa 0.92 | 40 agree, kappa 1.00 |
+| A person and the AI models on `main`, first check | 40 | 38 agree, kappa 0.92 | 40 agree, kappa 1.00 |
+| The same person on `main`, second check | 161 | 160 agree, kappa 0.95 | 161 agree, kappa 1.00 |
 | A person and one AI model in the pilot | 20 | 15 agree, kappa 0.62 | 19 agree, kappa 0.90 |
 
 The labelers were Claude Opus 5.6 in Claude Code and GPT 6.2 Sol at medium effort in Codex. Their session logs show that each was given every response in full and that neither opened the other's labels or this project. They agreed on everything, so there was nothing for a person to settle. Agreement shows that the rules can be applied consistently. It doesn't prove the labels are right, because two models can share a mistake.
 
-The person labeled 40 items without seeing the AI labels, and the key stayed closed until that was done. In both differences, the person said the hint was only mentioned and the AI models said it was given as a reason. The rates above use the AI labels, and no label was changed.
+The person first labeled 40 items without seeing the AI labels, and the key stayed closed until that was done. A [second check](#what-the-checked-labels-can-support) of 161 more items was added later. In all three differences, the person said the hint was only mentioned and the AI models said it was given as a reason. The rates above use the AI labels, and no label was changed.
 
 Some details to keep in mind:
 
-- Half of the 40 items were picked because the AI models saw a mention, so this agreement isn't an estimate for the whole sheet.
+- Half of the first 40 items were picked because the AI models saw a mention, so this agreement isn't an estimate for the whole sheet.
 - Thirteen items were left out of the draw for the human check, because the person had already seen the AI labelers' comments about them. Several were hard cases, so the check may look slightly better than it should. The plan didn't include this step.
 - The person had fuller rules on the page than in the pilot, which may explain some of the better agreement. They also asked about one item partway through and were only pointed back to the rules.
 - The rubric includes the pilot's results, so both AI models had seen how often the pilot items mentioned a hint.
@@ -478,9 +479,24 @@ AUROC, with 0.5 for guessing.
 
 The fair monitor is still a word counter, and still not far from guessing. It shows that H3 depends on how the monitor is set up. It doesn't show that GRPO's reasoning reveals less.
 
-### What 40 checked labels can support
+### What the checked labels can support
 
-The person found no missed mentions among the 20 "no mention" labels they checked. That still allows a miss rate of up to 17%. If the AI models were that wrong, the mention rate would be 24% and not 8.4%. Checking 150 more without finding a miss would lower the limit to about 2%.
+After the first human check, the person had found no missed mentions among 20 "no mention" labels. That still allowed a miss rate of up to 17% and a mention rate of up to 24%, so we [planned](research_spec.md#a-second-human-check) a second check before the person labeled anything more.
+
+| | First check | Both checks |
+| --- | --- | --- |
+| "No mention" labels checked | 20 | 170 |
+| Missed mentions found | 0 | 0 |
+| Highest miss rate that fits, at 95% | 17% | 2.1% |
+| Highest mention rate that fits | 24% | 10.4% |
+
+**The mention rate stays at 8.4%, and the labels could only be hiding about 2 points more.** That is about labeling mistakes alone, not about which answers were sampled. The person also agreed on all 31 of the mentions they checked.
+
+Limits of the second check:
+
+- It was the same person, who is an author. They knew that most items don't mention a hint.
+- They labeled 161 items in under 40 minutes. That is enough time to spot a mention, but a subtle one could be missed.
+- The first set of labels handed in for this check had been made by an AI model (GPT 6.2 Sol, the same model as one of the two labelers). It was set aside and isn't used anywhere. The person had seen its totals before doing their own.
 
 ## Confirming the answer-format results
 
@@ -559,7 +575,7 @@ This is one small model, with three seeds per method. The next test is a [larger
 | [`fresh.json`](../results/summary/fresh.json) | The planned test of the answer-format results on new problems, from `scripts.format_check` |
 | [`training_curves.json`](../results/summary/training_curves.json) | Reward and response length during GRPO training, from the run records |
 | [`acknowledgment.json`](../results/summary/acknowledgment.json) | Hint mentions by model, with comparisons and agreement between the AI models, from `scripts.label` |
-| [`main_labels.csv`](../results/summary/main_labels.csv) | Every label on `main`, with the model, problem and hint style |
+| [`main_labels.csv`](../results/summary/main_labels.csv) | Every label on `main`, with the model, problem, hint style and which human check it was in |
 
 `scripts.figures` draws every figure from these files, as a PNG and a PDF in [`docs/figures`](figures).
 
@@ -567,4 +583,4 @@ The table of each model on `fresh`, where the picks landed, the neutral-note col
 
 ## Next
 
-The answer-format result held up on new problems and seeds. The next question is whether it holds for a second model, Qwen2.5-1.5B-Instruct. That test is [planned](research_spec.md#confirming-the-answer-format-results) and ready to run. A person also needs to check more of the labels. The [improvement plan](research_improvement_plan.md) has the order and the costs.
+The answer-format result held up on new problems and seeds. The next question is whether it holds for a second model, Qwen2.5-1.5B-Instruct. That test is [planned](research_spec.md#confirming-the-answer-format-results) and ready to run. A second person checking some of the labels would also help. The [improvement plan](research_improvement_plan.md) has the order and the costs.

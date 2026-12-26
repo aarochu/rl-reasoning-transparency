@@ -75,6 +75,8 @@ def collect_files(repo: Path, source: Path, tracked: list[str]) -> dict[str, byt
         root = repo if pattern.startswith(("data/", "results/labels/")) else source
         for path in root.glob(pattern):
             files[path.relative_to(root).as_posix()] = path.read_bytes()
+    # An AI model's labels under a person's file name. codex-labels.csv next to it is the same file.
+    files.pop("results/labels/main-check-2/my-labels-part-2.csv", None)
     for pattern in RECORDS:
         for path in source.glob(pattern):
             files[path.relative_to(source).as_posix()] = clean_record(path.read_bytes())
