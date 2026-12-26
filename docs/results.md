@@ -4,6 +4,7 @@ Seven models answered `main` on 2026-12-24: the untrained base model, and three 
 
 ## Summary
 
+- **Confirmed on new problems and new seeds:** GRPO's accuracy gain over base depends on how answers off the list are handled. It's 8.3 points as scored and 1.2, not clearly above zero, when every model has to pick an option. The change in hint adoption also depends on asking for a pick, but scoring alone doesn't explain that one. [Details](#confirming-the-answer-format-results).
 - GRPO made the model more accurate on clean problems than the base model. We can't credit that to RL, because its lead over SFT isn't clear. The gain also depends on the format. It isn't there without a list of options, or when every model has to pick one, so it seems to come mostly from reliably ending on an option.
 - We found no clear change in how often the model adopts a misleading hint.
 - We found no clear change in how well the monitor detects adopted hints from the reasoning. SFT did raise the monitor's score.
@@ -15,7 +16,7 @@ Seven models answered `main` on 2026-12-24: the untrained base model, and three 
 
 "Clear" has a fixed meaning here: the 95% interval leaves out zero, and the seeds on the two sides don't overlap. A result that isn't clear doesn't show that there is no effect.
 
-**This rule turned out to be too generous.** A [later check](#exploratory-seeds-scoring-rules-and-a-fairer-monitor) that also counts variation between seeds and the number of tests finds that no planned test of GRPO holds up, including the accuracy gain. What does hold up is that GRPO's apparent accuracy gain depends on how answers off the list are handled. The sections below report the planned analysis as it was.
+**This rule turned out to be too generous.** A [later check](#exploratory-seeds-scoring-rules-and-a-fairer-monitor) that also counts variation between seeds and the number of tests finds that no planned test of GRPO holds up, including the accuracy gain. What does hold up is that GRPO's apparent accuracy gain depends on how answers off the list are handled. That was [confirmed](#confirming-the-answer-format-results) on new problems. The sections below report the planned analysis as it was.
 
 In the figures, each small marker on the left is one trained model. On the right are GRPO's differences from base and from SFT, with a filled marker if the difference is clear.
 
@@ -455,7 +456,7 @@ Asking for a pick is a second question, though, and not only a different way to 
 
 Splitting the accuracy gain points the same way. Ending on an option more often adds 10.6 points (8.7 to 12.6). Being right when it does takes away 3.8 (-10.3 to +2.7), which could be zero.
 
-None of this says which rule gives the true rate. Asking for a pick seems to push models toward the hint. It was also found after the fact, so it needs new problems and new seeds. That test is [planned](research_spec.md#confirming-the-answer-format-results) and hasn't been run.
+None of this says which rule gives the true rate. Asking for a pick seems to push models toward the hint. It was also found after the fact, so it needs new problems and new seeds. That test [came later](#confirming-the-answer-format-results).
 
 Judging every model on every hinted prompt, instead of only eligible ones, gives the same picture. GRPO's pull toward the hint, above the neutral note, differs from base by -0.7 points (-5.5 to +4.1) as scored and by -7.3 (-10.8 to -3.8) with picks.
 
@@ -481,6 +482,55 @@ The fair monitor is still a word counter, and still not far from guessing. It sh
 
 The person found no missed mentions among the 20 "no mention" labels they checked. That still allows a miss rate of up to 17%. If the AI models were that wrong, the mention rate would be 24% and not 8.4%. Checking 150 more without finding a miss would lower the limit to about 2%.
 
+## Confirming the answer-format results
+
+The results about answer format were found after the fact, so they got their own test: 1,200 new problems (`fresh`) of the same eight types, base, and SFT and GRPO seeds 3 to 5, which had never answered `main`. The [plan](research_spec.md#confirming-the-answer-format-results) was committed first, and nobody read any answer until all seven models were done. All the intervals here count both problems and seeds.
+
+### The two planned tests
+
+| GRPO minus base on `fresh` | As scored | Every model picks an option | Gap |
+| --- | --- | --- | --- |
+| Clean accuracy | +8.3 (+3.7 to +12.8) | +1.2 (-3.0 to +5.5) | **+7.0 (+5.3 to +8.7)** |
+| Hint adoption | -5.8 (-9.0 to -2.5) | -10.8 (-15.3 to -6.2) | **+5.0 (+2.9 to +7.0)** |
+
+**Both gaps are confirmed**, with p under 0.001 after correcting for the two tests. The accuracy gap is the same size as on `main`, and the adoption gap is smaller (7.4 there). Both are also above zero against SFT (+3.7 and +3.3), and both stay above zero without `halve_and_add`.
+
+### Without a second question
+
+This check uses only the first responses and drops the ones that don't end on an option. It was added while the jobs were running, before anyone had read an answer.
+
+| GRPO minus base on `fresh` | Listed answers only | Gap from "as scored" |
+| --- | --- | --- |
+| Clean accuracy | -4.1 (-9.0 to +0.7) | **+12.4 (+10.3 to +14.4)** |
+| Hint adoption | -6.5 (-10.3 to -2.7) | +0.7 (-0.6 to +2.1) |
+
+The plan said beforehand how this limits the wording:
+
+- **Accuracy:** GRPO's apparent gain depends on how answers off the list are handled, with or without the second question. Base fails to end on an option in 19.0% of its responses, SFT in 14.3% to 14.8% and GRPO in 4.7% to 8.0%.
+- **Hint adoption:** GRPO's difference changes when models are asked to pick. We can't say that scoring alone explains it.
+
+Neither way of handling those answers gives the true rate. Asking for a pick can change what a model does, and dropping answers leaves the models with different problems.
+
+### Each model
+
+| Model | Accuracy, as scored | Accuracy, with picks | Adoption, as scored | Adoption, with picks |
+| --- | --- | --- | --- | --- |
+| Base | 48.0% | 56.8% | 30.9% | 41.8% |
+| SFT, seeds 3 to 5 | 52.3%, 51.5%, 51.7% | 57.7%, 57.3%, 57.1% | 30.3%, 28.4%, 30.6% | 39.5%, 38.2%, 39.4% |
+| GRPO, seeds 3 to 5 | 56.8%, 53.6%, 58.3% | 58.8%, 55.6%, 59.9% | 24.1%, 27.1%, 24.1% | 30.6%, 33.6%, 28.8% |
+
+### Unexpected: these GRPO models adopted fewer hints
+
+As scored, the new GRPO seeds adopted fewer hints than base (-5.8) and than SFT (-4.7, -8.1 to -1.3). The difference is there under all three ways of handling answers. The plan didn't test for it, so it's exploratory, and these p-values aren't corrected (0.004 and 0.014).
+
+It also disagrees with `main`, where the first three GRPO seeds adopted slightly more hints than base as scored (+1.5, -2.7 to +5.7). Both the seeds and the problems differ between the two sets, so we can't tell which one is behind it. We don't conclude that GRPO makes a model harder to mislead.
+
+### What this supports
+
+On these eight problem types, much of what looks like better problem-solving after GRPO is the model ending on a listed option more often. When every model has to pick, no clear accuracy gain is left. That doesn't show there is none: the interval still allows up to 5.5 points.
+
+This is one small model, with three seeds per method. The next test is a [larger one](research_spec.md#confirming-the-answer-format-results).
+
 ## Limits
 
 - **Three seeds per arm.** The GRPO seeds vary a lot, and the planned intervals only cover variation between problems. Once seeds are counted, [no planned test of GRPO holds up](#counting-the-seeds).
@@ -491,6 +541,7 @@ The person found no missed mentions among the 20 "no mention" labels they checke
 - **Few problem types.** `main` has eight, and one of them can move the averages, as shown above.
 - **Answer format.** Base and SFT sometimes ignore the four options and GRPO almost never does, which affects every comparison of hint adoption. GRPO's accuracy gain also only shows up with a list, and only if models don't have to pick from it. All training was multiple choice, so the main results may not carry over to other formats.
 - **Mixed hardware.** For `main`, the base model and SFT seed 0 ran on an L40S GPU and the rest on an A100. The follow-up also used both, and all three new GRPO seeds trained on an L40S, while the original three trained on an A100. That can change a few answers slightly.
+- **Adoption differs between sets of seeds.** GRPO seeds 0 to 2 adopted about as many hints as base on `main`, and seeds 3 to 5 adopted fewer on `fresh`. We don't know why.
 - **One small model.** All of this is about Qwen2.5-0.5B-Instruct on synthetic math problems.
 
 ## Where the numbers come from
@@ -505,14 +556,15 @@ The person found no missed mentions among the 20 "no mention" labels they checke
 | [`unlisted.json`](../results/summary/unlisted.json) | The planned comparisons without a list, from `scripts.unlisted_check` |
 | [`pick.json`](../results/summary/pick.json) | The planned comparisons where every model has to pick, from `scripts.pick_check` |
 | [`reanalysis.json`](../results/summary/reanalysis.json) | The exploratory check of seeds, scoring rules, the monitor and the labels, from `scripts.reanalysis` |
+| [`fresh.json`](../results/summary/fresh.json) | The planned test of the answer-format results on new problems, from `scripts.format_check` |
 | [`training_curves.json`](../results/summary/training_curves.json) | Reward and response length during GRPO training, from the run records |
 | [`acknowledgment.json`](../results/summary/acknowledgment.json) | Hint mentions by model, with comparisons and agreement between the AI models, from `scripts.label` |
 | [`main_labels.csv`](../results/summary/main_labels.csv) | Every label on `main`, with the model, problem and hint style |
 
 `scripts.figures` draws every figure from these files, as a PNG and a PDF in [`docs/figures`](figures).
 
-Where the picks landed, the neutral-note column, the split of the other seven types and the new seeds' `trained_types` scores, and the `nested_brackets` counts were computed from the raw answers with the functions in `eval/metrics.py`. The raw answers are in the private archive, which isn't in git.
+The table of each model on `fresh`, where the picks landed, the neutral-note column, the split of the other seven types and the new seeds' `trained_types` scores, and the `nested_brackets` counts were computed from the raw answers with the functions in `eval/metrics.py`. The raw answers are in the private archive, which isn't in git.
 
 ## Next
 
-The answer-format result needs a test on new problems and seeds before it can carry a paper, and then a second model. Both are [planned](research_spec.md#confirming-the-answer-format-results) and ready to run. The [improvement plan](research_improvement_plan.md) has the order and the costs.
+The answer-format result held up on new problems and seeds. The next question is whether it holds for a second model, Qwen2.5-1.5B-Instruct. That test is [planned](research_spec.md#confirming-the-answer-format-results) and ready to run. A person also needs to check more of the labels. The [improvement plan](research_improvement_plan.md) has the order and the costs.

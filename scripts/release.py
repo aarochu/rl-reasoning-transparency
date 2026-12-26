@@ -44,6 +44,7 @@ environment as the main README says, then run from this folder:
     uv run python -m scripts.halving_check --out check/halving.json
     uv run python -m scripts.unlisted_check --out check/unlisted.json
     uv run python -m scripts.pick_check --out check/pick.json
+    uv run python -m scripts.format_check fresh --out check/fresh.json
     uv run python -m scripts.reanalysis --out check/reanalysis.json
 
 Compare them with the files of the same name in `results/summary/`. Monitor scores can differ in the

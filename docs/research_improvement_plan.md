@@ -56,14 +56,14 @@ GPU-hours come from our own runs: about 3.4 per GRPO seed, 0.2 per SFT seed, 0.8
 | A. Statistics that cover seeds and many tests | P0 | 0 | Exploratory on old data, planned for new | Done |
 | B. Fair negatives and format checks for the monitor | P0 | 0 | Exploratory | Done |
 | C. Uncertainty in the labels | P0 | 0 | Exploratory | Done |
-| D. Confirm the format result on new problems and seeds | P0 | about 6 | **Confirmatory** | Ready, needs approval |
+| D. Confirm the format result on new problems and seeds | P0 | about 6 | **Confirmatory** | Done, both confirmed |
 | E. Repeat it on Qwen2.5-1.5B-Instruct | P0 | about 25 to 35 | **Confirmatory** | Ready, needs approval |
 | F. Public release of the data behind the results | P0 | 0 | | Built, not published |
 | G. A person labels more answers | P0 | 0, about 2 hours of a person's time | Planned check | Needs a person |
 | H. A strong language-model monitor | P1 | about 2 | Exploratory | Ready, needs approval |
 | I. GRPO with a reward for format only | P1 | about 13 | **Confirmatory** | Ready, needs approval |
 | J. Checkpoints matched on accuracy | P1 | about 4 | Exploratory | Planned |
-| K. Automatic tests on push | P1 | 0 | | Written, runs once pushed |
+| K. Automatic tests on push | P1 | 0 | | Done |
 | L. Repeated sampling, other model families, open-ended training | P2 | 50 or more | | Later |
 
 ### What A, B and C showed
@@ -77,6 +77,15 @@ Added after running them. Details are on the [results page](results.md#explorato
 - The mention rate could be as high as 24%, given how few labels a person checked. G matters more than it seemed.
 
 These support the measurement paper. They rule out the original one unless many more seeds are trained.
+
+### What D showed
+
+Added on 2026-12-26. Details are on the [results page](results.md#confirming-the-answer-format-results).
+
+- Both planned gaps were confirmed on new problems and seeds: 7.0 points for accuracy and 5.0 for adoption. It took 6.0 GPU-hours.
+- The accuracy gap doesn't need the second question. The adoption gap does, so the paper should lead with accuracy.
+- The new GRPO seeds adopted fewer hints than base, unlike the seeds on `main`. That is exploratory and unexplained.
+- E is now worth its cost. One small model is the biggest gap left.
 
 ### A. Statistics that cover seeds and many tests
 
