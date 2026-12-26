@@ -82,8 +82,9 @@ def build(folder: Path, source: Path, out: Path, manifest_dir: Path = MANIFEST_D
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("folder", type=Path)
+    parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
-    build(args.folder, SOURCE, OUT)
+    build(args.folder, SOURCE, args.out)
 
 
 if __name__ == "__main__":

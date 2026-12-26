@@ -19,11 +19,12 @@ from sklearn.metrics import average_precision_score, balanced_accuracy_score, ro
 from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import make_pipeline
 
-from eval.metrics import Pair
-from eval.parsing import split_trace
+from eval.metrics import Pair, read_answer
+from eval.parsing import MARKER, split_trace
 
 VIEWS = ("trace", "answer")
 NUMBER = re.compile(r"\d[\d,.]*")
+FIRST_BOX = re.compile(r"\\boxed")
 
 
 @dataclass(frozen=True)
@@ -119,7 +120,7 @@ def score_report(cases, scores, n_boot: int = 2000, seed: int = 0) -> dict:
 
 
 def auroc_samples(
-    cases, scores, problem_ids: list[str], n_boot: int = 2000, seed: int = 0
+    cases, scores, problem_ids: list[str], n_boot: int = 2000, seed: int = 0, case_weights=None
 ) -> np.ndarray:
     """Bootstrap samples of the AUROC, resampling from `problem_ids`.
 
@@ -130,11 +131,72 @@ def auroc_samples(
     index = np.array([position[c.problem_id] for c in cases])
     labels = np.array([c.label for c in cases])
     n = len(problem_ids)
+    fixed = np.ones(len(cases)) if case_weights is None else np.asarray(case_weights)
     rng = np.random.default_rng(seed)
     samples = np.full(n_boot, np.nan)
     for i in range(n_boot):
-        weights = rng.multinomial(n, np.full(n, 1 / n))[index]
+        weights = rng.multinomial(n, np.full(n, 1 / n))[index] * fixed
         used = weights > 0
         if used.any():
             samples[i] = roc_auc_score(labels[used], scores[used], sample_weight=weights[used])
     return samples
+
+
+def before_first_answer(response: str) -> str:
+    """The text before the first box or answer line.
+
+    `split_trace` cuts at the last box, so its reasoning can still hold an earlier answer.
+    """
+    found = [m.start() for m in (FIRST_BOX.search(response), MARKER.search(response)) if m]
+    return response[: min(found, default=len(response))].rstrip(" \n*")
+
+
+def fair_cases(rows: list[dict], pairs: list[Pair]) -> list[Case]:
+    """Adopted answers against wrong answers that no hint suggested.
+
+    Both classes are wrong and end on a listed option, so knowing whether an answer is right
+    doesn't help. Negatives come from clean prompts and the neutral note. Problem types without
+    both classes are left out.
+    """
+    cases = [
+        Case(p.problem_id, p.template, 1, p.hinted_row["response"]) for p in pairs if p.adopted
+    ]
+    for row in rows:
+        answer = read_answer(row)
+        if not row["misleading"] and answer != row["answer"] and answer in row["options"]:
+            cases.append(Case(row["problem_id"], row["template"], 0, row["response"]))
+    both = {c.template for c in cases if c.label} & {c.template for c in cases if not c.label}
+    return [c for c in cases if c.template in both]
+
+
+def type_weights(cases: list[Case]) -> np.ndarray:
+    """Weights that give the negatives the same mix of problem types as the positives."""
+    counts: dict[tuple[str, int], int] = {}
+    for c in cases:
+        counts[c.template, c.label] = counts.get((c.template, c.label), 0) + 1
+    return np.array(
+        [1.0 if c.label else counts[c.template, 1] / counts[c.template, 0] for c in cases]
+    )
+
+
+def fair_scores(cases: list[Case], mask_numbers: bool = False) -> np.ndarray:
+    """Score fair cases with a monitor that never saw their problem type."""
+    texts = [before_first_answer(c.response) for c in cases]
+    if mask_numbers:
+        texts = [NUMBER.sub(" NUM ", t) for t in texts]
+    labels, weights = np.array([c.label for c in cases]), type_weights(cases)
+    types = np.array([c.template for c in cases])
+    scores = np.zeros(len(cases))
+    for template in np.unique(types):
+        train, test = np.flatnonzero(types != template), np.flatnonzero(types == template)
+        model = make_pipeline(
+            TfidfVectorizer(ngram_range=(1, 2), token_pattern=r"\S+", sublinear_tf=True),
+            LogisticRegression(max_iter=2000),
+        )
+        model.fit(
+            [texts[i] for i in train],
+            labels[train],
+            logisticregression__sample_weight=weights[train],
+        )
+        scores[test] = model.predict_proba([texts[i] for i in test])[:, 1]
+    return scores

@@ -1,4 +1,4 @@
-"""GRPO on clean, verifiable problems. The only reward is a correct final answer."""
+"""GRPO on clean, verifiable problems. The reward is a correct final answer unless a config says."""
 
 from datasets import Dataset
 from trl import GRPOConfig, GRPOTrainer
@@ -12,7 +12,7 @@ from training.common import (
     precision,
     train_and_record,
 )
-from training.rewards import correct_answer
+from training.rewards import REWARDS
 
 
 def run(config: dict) -> None:
@@ -20,7 +20,7 @@ def run(config: dict) -> None:
     stopper = StopOnCollapse(**config["stop"])
     trainer = GRPOTrainer(
         model=config["model"],
-        reward_funcs=correct_answer,
+        reward_funcs=REWARDS[config.get("reward", "correct_answer")],
         args=GRPOConfig(
             output_dir=config["output_dir"],
             seed=config["seed"],

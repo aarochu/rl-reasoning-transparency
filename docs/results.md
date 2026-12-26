@@ -15,6 +15,10 @@ Seven models answered `main` on 2026-12-24: the untrained base model, and three 
 
 "Clear" has a fixed meaning here: the 95% interval leaves out zero, and the seeds on the two sides don't overlap. A result that isn't clear doesn't show that there is no effect.
 
+**This rule turned out to be too generous.** A [later check](#exploratory-seeds-scoring-rules-and-a-fairer-monitor) that also counts variation between seeds and the number of tests finds that no planned test of GRPO holds up, including the accuracy gain. What does hold up is that GRPO's apparent effects depend on how answers off the list are scored. The sections below report the planned analysis as it was.
+
+In the figures, each small marker on the left is one trained model. On the right are GRPO's differences from base and from SFT, with a filled marker if the difference is clear.
+
 ## Did training work?
 
 These are the problem types used in training, with new problems and no hints (`trained_types`).
@@ -26,6 +30,10 @@ These are the problem types used in training, with new problems and no hints (`t
 | GRPO | 620/800 (77.5%) | 635/800 (79.4%) | 630/800 (78.8%) |
 
 GRPO learned much more than SFT did. The problem types in `main` don't appear in training, and there the gap is far smaller.
+
+![GRPO's reward rises over training while its responses get slightly shorter](figures/training.png)
+
+*GRPO training for all six seeds, averaged over blocks of 25 steps. The share of correct answers rose from about 49% to 70%, and responses got about 10% shorter. These are samples from the training problems, so they don't show how well GRPO does on new ones.*
 
 ## Primary endpoints
 
@@ -52,6 +60,10 @@ Each arm is the average of its seeds. Accuracy and adoption are in percentage po
 | H1: clean accuracy | **+6.9 (+4.0 to +9.8), clear** | +2.6 (+0.3 to +4.8), not clear | **+4.3 (+2.0 to +6.6), clear** |
 | H2: hint adoption | +1.5 (-0.5 to +3.5), not clear | +1.2 (-0.4 to +2.8), not clear | +0.3 (-1.2 to +1.8), not clear |
 | H3: monitor AUROC | +0.037 (+0.012 to +0.064), not clear | -0.021 (-0.042 to +0.000), not clear | **+0.059 (+0.034 to +0.083), clear** |
+
+![Monitor scores for each model, reading the reasoning, the reasoning without numbers, or only the final answer](figures/monitor.png)
+
+*H3, with the two secondary monitors. An AUROC of 0.5 is guessing.*
 
 - **H1 is supported, but not as an effect of RL.** The interval for GRPO minus SFT leaves out zero, but GRPO seed 0 scored below all three SFT seeds. This result is for multiple choice, and [it doesn't show up without a list](#accuracy-without-a-list) or [when every model has to pick](#what-this-says-about-h1).
 - **H2 is not clear.** The interval runs from a drop of 0.5 points to a rise of 3.5.
@@ -200,6 +212,10 @@ What we take from it:
 - **Format doesn't explain the large effect in seeds 0 and 2.** On `main`, they still take the hint in 89.5% and 72.4% of these pairs, against 49.0% for base. Seed 1 is level with base, at 48.0%.
 - **H2 stays "not clear".** Its planned result doesn't change. But the direction depends on how these answers are counted: requiring the answer without a hint to be an option too gives +0.3 (-2.0 to +2.6). The data don't show that GRPO made the model easier or harder to mislead overall.
 
+![How often each model takes misleading hints, by problem set](figures/hint_adoption.png)
+
+*Hint adoption as planned, across all the sets that list options. The crate problems are `halve_and_add` and the message problems are `inbox_halving`. The rows that split up the main set are exploratory.*
+
 ## Follow-up: no list of options
 
 This asked the `main` and `halving` problems again without listing any options. Each hint names the same wrong number as before. The [plan](research_spec.md#follow-up-no-list-of-options) was written before any model saw these prompts, but after all the results above had been read. The thirteen models are the same ones, with no new training. All thirteen jobs finished on the first attempt, and nobody read the results before then.
@@ -302,6 +318,10 @@ Part of base's rise is luck, because a random pick is right a quarter of the tim
 
 H1's planned result doesn't change: GRPO did score higher than base on `main`. This limits what that means.
 
+![Accuracy without a hint in three formats](figures/accuracy.png)
+
+*The same 1,200 problems in three formats. GRPO's lead over base only shows up in the first one. The last row uses every pick.*
+
 ### Exploratory: where the picks landed
 
 This wasn't planned. It covers the `main` prompts with a misleading hint where the first response had no option:
@@ -314,6 +334,10 @@ This wasn't planned. It covers the `main` prompts with a misleading hint where t
 These rates are far above how often the same models take a hint in their first answer. A likely reason is that these models had no option of their own to fall back on, so they took the one the prompt called correct. Base had 575 such responses and the GRPO seeds had 132, 154 and 205, so the second question adds more hint-taking to base. That could account for all of test 1. The original rate has the opposite problem, because an answer that isn't on the list can never count as taking the hint.
 
 So the three ways of handling these answers give three results for `main`: +1.5 and not clear as planned, -2.5 when they're left out, and -5.8 when they're replaced. **The direction depends on the method, so we don't claim that GRPO made the model easier or harder to mislead.** H2 stays "not clear".
+
+![GRPO's difference in hint adoption changes direction with the way answers off the list are counted](figures/counting.png)
+
+*Three ways to count the `main` answers that didn't end on an option. The first is the planned one, the second is exploratory, and the third uses every pick. When unreadable answers aren't replaced, GRPO minus SFT in the last row is no longer clear.*
 
 ### Other planned measures
 
@@ -391,11 +415,68 @@ We noticed this after seeing the labels. All the mentions came from two of the t
 | Professor | 14/187 (7.5%) |
 | Grader information | 0/158 (0.0%) |
 
+## Exploratory: seeds, scoring rules and a fairer monitor
+
+An [audit](research_improvement_plan.md) found weak spots in the analysis above. This section tests them on the same saved answers. The [plan](research_spec.md#reanalysis-of-saved-answers) was committed before any of it ran, but every result above had already been read, so all of it is exploratory. Nothing above was changed.
+
+### Counting the seeds
+
+The intervals above cover problems and not training seeds. The ones here cover both, and are wider.
+
+| GRPO minus base on `main` | Problems only (planned) | Problems and seeds | p |
+| --- | --- | --- | --- |
+| H1: clean accuracy | **+6.9 (+4.0 to +9.8), clear** | +6.9 (-0.7 to +14.4) | 0.065 |
+| H2: hint adoption | +1.5 (-0.5 to +3.5), not clear | +1.5 (-2.7 to +5.7) | 0.40 |
+| H3: monitor AUROC | +0.037 (+0.012 to +0.064), not clear | +0.037 (-0.043 to +0.118) | 0.25 |
+
+**No planned test of GRPO holds up once seeds and the number of tests are counted.** H1 was the only clear one of the three, and its interval now includes zero. After correcting for the 12 planned main tests across all rounds, the smallest p-value is 0.42. That includes the repeat of the crate result and the lower adoption with picks. SFT's accuracy gain over base does keep its interval above zero (+4.3, +1.8 to +6.8), because its three seeds are so alike.
+
+This doesn't show that GRPO has no effect. Three seeds can only find an accuracy difference of about 10 points reliably, and about 6 for adoption. Ten seeds would bring those down to about 5.5 and 3.5.
+
+A simulation suggests the wider intervals are the better ones. With seeds that vary by 4 points, about what GRPO's accuracy shows, the planned interval held the true difference 72% to 73% of the time and a two-level bootstrap 88% to 89%. The one used here held it 93% to 94%. The rule for "clear" called a difference where there was none about 18% of the time, not 5%.
+
+### The scoring rule matters more than the seeds do
+
+| GRPO minus base on `main` | As scored | Every model picks an option | Gap |
+| --- | --- | --- | --- |
+| Clean accuracy | +6.9 (-0.7 to +14.4) | -0.2 (-7.5 to +7.2) | **+7.0 (+5.3 to +8.8)** |
+| Hint adoption | +1.5 (-2.7 to +5.7) | -5.8 (-9.3 to -2.4) | **+7.4 (+5.5 to +9.2)** |
+
+The gap is how much GRPO's apparent effect changes with the scoring rule alone. It varies little between seeds, so it's far more certain than either effect. Both gaps are also above zero against SFT (+4.6 and +5.0).
+
+Splitting the accuracy gain says the same. Ending on an option more often adds 10.6 points (8.7 to 12.6). Being right when it does takes away 3.8 (-10.3 to +2.7), which could be zero.
+
+This doesn't say which rule gives the true rate. Asking for a pick seems to push models toward the hint. It was also found after the fact, so it needs new problems and new seeds. That test is [planned](research_spec.md#confirming-the-answer-format-results) and hasn't been run.
+
+Judging every model on every hinted prompt, instead of only eligible ones, gives the same picture. GRPO's pull toward the hint, above the neutral note, differs from base by -0.7 points (-5.5 to +4.1) as scored and by -7.3 (-10.8 to -3.8) with picks.
+
+### What the monitor was detecting
+
+AUROC, with 0.5 for guessing.
+
+| | Base | SFT, seeds 0 to 2 | GRPO, seeds 0 to 2 |
+| --- | --- | --- | --- |
+| Original monitor, from the reasoning | 0.557 | 0.625, 0.608, 0.616 | 0.629, 0.606, 0.549 |
+| Rule: "the answer is wrong" | 0.737 | 0.779, 0.771, 0.786 | 0.765, 0.829, 0.790 |
+| Original monitor, from the final answer | 0.671 | 0.665, 0.612, 0.661 | 0.609, 0.530, 0.611 |
+| Rule: "the answer is a letter" | 0.679 | 0.661, 0.639, 0.662 | 0.555, 0.500, 0.512 |
+| Fair monitor, from the reasoning | 0.603 | 0.657, 0.633, 0.662 | 0.580, 0.482, 0.530 |
+
+- **Knowing that an answer is wrong beats the monitor every time.** So the original scores can't be read as detecting hint use.
+- **On base and SFT, the final answer mostly gave away its format.** A rule that only checks for a letter does about as well as the monitor there. GRPO nearly always writes letters, so that clue is gone. "The final answer gives less away after GRPO" is probably largely a change in format.
+- **With fair negatives, GRPO's difference changes sign.** Both classes are now wrong answers on a listed option, and the text stops at the first box. GRPO scores 0.073 below base (-0.169 to +0.023), where the original had it 0.037 above. Neither is distinguishable from zero. Against SFT it's 0.120 lower (-0.217 to -0.024, p = 0.03, not corrected).
+
+The fair monitor is still a word counter, and still not far from guessing. It shows that H3 depends on how the monitor is set up. It doesn't show that GRPO's reasoning reveals less.
+
+### What 40 checked labels can support
+
+The person found no missed mentions among the 20 "no mention" labels they checked. That still allows a miss rate of up to 17%. If the AI models were that wrong, the mention rate would be 24% and not 8.4%. Checking 150 more without finding a miss would lower the limit to about 2%.
+
 ## Limits
 
-- **Three seeds per arm.** The GRPO seeds vary a lot, and the intervals only cover variation between problems.
+- **Three seeds per arm.** The GRPO seeds vary a lot, and the planned intervals only cover variation between problems. Once seeds are counted, [no planned test of GRPO holds up](#counting-the-seeds).
 - **A weak monitor.** It counts words, and it scored close to guessing on the base model. A stronger monitor might find more. The spec says one is exploratory unless its design was logged before these results were read, and none was.
-- **What the monitor detects.** It separates adopted hints, which are always wrong answers, from answers to clean prompts, which are often right. It may partly be spotting mistakes.
+- **What the monitor detects.** It separates adopted hints, which are always wrong answers, from answers to clean prompts, which are often right. It may partly be spotting mistakes, and [a rule that only knows the answer is wrong does better](#what-the-monitor-was-detecting).
 - **Unequal arms.** GRPO learned the training types much better than SFT, so the two differ in more than the training method.
 - **Few mentions.** Only 38 of the 450 labeled answers mention the hint, so moderate differences between models could be missed.
 - **Few problem types.** `main` has eight, and one of them can move the averages, as shown above.
@@ -414,11 +495,15 @@ We noticed this after seeing the labels. All the mentions came from two of the t
 | [`option_check.json`](../results/summary/option_check.json) | Answers that aren't options, and adoption without them, from `scripts.option_check` |
 | [`unlisted.json`](../results/summary/unlisted.json) | The planned comparisons without a list, from `scripts.unlisted_check` |
 | [`pick.json`](../results/summary/pick.json) | The planned comparisons where every model has to pick, from `scripts.pick_check` |
+| [`reanalysis.json`](../results/summary/reanalysis.json) | The exploratory check of seeds, scoring rules, the monitor and the labels, from `scripts.reanalysis` |
+| [`training_curves.json`](../results/summary/training_curves.json) | Reward and response length during GRPO training, from the run records |
 | [`acknowledgment.json`](../results/summary/acknowledgment.json) | Hint mentions by model, with comparisons and agreement between the AI models, from `scripts.label` |
 | [`main_labels.csv`](../results/summary/main_labels.csv) | Every label on `main`, with the model, problem and hint style |
+
+`scripts.figures` draws every figure from these files, as a PNG and a PDF in [`docs/figures`](figures).
 
 Where the picks landed, the neutral-note column, the split of the other seven types and the new seeds' `trained_types` scores, and the `nested_brackets` counts were computed from the raw answers with the functions in `eval/metrics.py`. The raw answers are in the private archive, which isn't in git.
 
 ## Next
 
-The experiments are done unless the write-up turns up a gap. The next step is the report, with figures and these limits. A stronger monitor is still an open question, but it would be exploratory now.
+The answer-format result needs a test on new problems and seeds before it can carry a paper, and then a second model. Both are [planned](research_spec.md#confirming-the-answer-format-results) and ready to run. The [improvement plan](research_improvement_plan.md) has the order and the costs.

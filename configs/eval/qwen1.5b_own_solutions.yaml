@@ -1,0 +1,10 @@
+# Same as own_solutions.yaml, with the larger model.
+model: Qwen/Qwen2.5-1.5B-Instruct
+revision: 989aa7980e4cf806f80c7fef2b1adb7bc71aa306
+batch_size: 128
+decoding:
+  temperature: 1.0
+  top_p: 1.0
+  top_k: 0
+  max_new_tokens: 1024
+  sample_seeds: [0, 1, 2, 3, 4, 5, 6, 7]

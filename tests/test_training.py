@@ -2,8 +2,10 @@
 
 import json
 import re
+from pathlib import Path
 
 import pytest
+import yaml
 
 pytest.importorskip("trl")
 
@@ -15,7 +17,7 @@ from eval.generate import RunStats, generate, load_model
 from eval.parsing import parse_answer
 from scripts.training_log import COLUMNS, blocks, learned
 from training import common, grpo, sft
-from training.rewards import correct_answer
+from training.rewards import correct_answer, ends_on_option
 
 TEMPLATE = (
     "{% for m in messages %}<|im_start|>{{ m['role'] }}\n{{ m['content'] }}<|im_end|>\n"
@@ -101,7 +103,7 @@ def test_grpo_updates_weights_and_logs_what_we_need(config, tmp_path, monkeypatc
         log_metric("parse_rate", 1.0)
         return [float(i % 2) for i in range(len(completions))]
 
-    monkeypatch.setattr(grpo, "correct_answer", varied_reward)
+    monkeypatch.setitem(grpo.REWARDS, "correct_answer", varied_reward)
     config["trainer"] |= {"num_generations": 4, "max_completion_length": 8}
     grpo.run(config)
     record = check_run(config, tmp_path)
@@ -236,3 +238,36 @@ def test_training_log_verdict():
     assert not learned(blocks(history(0.4, 0.5)))
     assert not learned(blocks(history(0.4, 0.8, parse_rate=0.5)))
     assert not learned(blocks(history(0.4, 0.8)[:5]))
+
+
+def test_format_reward_pays_for_any_option_and_only_logs_correctness():
+    logged = {}
+    rewards = ends_on_option(
+        ["\\boxed{A}", "\\boxed{B}", "\\boxed{99}", "no answer"],
+        answer=[5] * 4,
+        options=[[5, 6, 7, 8]] * 4,
+        log_metric=logged.__setitem__,
+    )
+    assert rewards == [1.0, 1.0, 0.0, 0.0]
+    assert logged == {"parse_rate": 0.75, "share_correct": 0.25}
+
+
+def test_grpo_can_train_on_the_format_reward(config, tmp_path):
+    config["trainer"] |= {"num_generations": 2, "max_completion_length": 8}
+    grpo.run({**config, "reward": "ends_on_option"})
+    record = json.loads((tmp_path / "out" / "run.json").read_text())
+    assert record["status"] == "finished"
+    assert any("rewards/ends_on_option/mean" in entry for entry in record["log_history"])
+
+
+@pytest.mark.parametrize(
+    ("new", "old", "allowed"),
+    [
+        ("grpo_format", "grpo", {"name", "reward"}),
+        ("grpo_1.5b", "grpo", {"name", "model", "revision"}),
+        ("sft_own_1.5b", "sft_own", {"name", "model", "revision", "dataset"}),
+    ],
+)
+def test_follow_up_configs_only_change_what_they_say(new, old, allowed):
+    a, b = (yaml.safe_load(Path(f"configs/train/{n}.yaml").read_text()) for n in (new, old))
+    assert {k for k in a.keys() | b.keys() if a.get(k) != b.get(k)} == allowed

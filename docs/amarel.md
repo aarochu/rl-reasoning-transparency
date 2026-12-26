@@ -194,6 +194,28 @@ Finished parts are skipped, so if the job runs out of time, submit it again. Don
 uv run --frozen python -m scripts.pick_check --out results/summary/pick.json
 ```
 
+### Confirming the answer-format results
+
+None of this has been run. The [plan is in the spec](research_spec.md#confirming-the-answer-format-results), and the [improvement plan](research_improvement_plan.md) has the order and the costs. Build the new problems first:
+
+```bash
+uv run --frozen python -m scripts.build_dataset configs/data/fresh.yaml
+```
+
+This scores and asks for picks from seven models that already exist, for about 6 GPU-hours:
+
+```bash
+sbatch scripts/slurm/fresh.sbatch
+```
+
+Don't read any `fresh` results until all seven are done. Then run the test:
+
+```bash
+uv run --frozen python -m scripts.format_check fresh --out results/summary/fresh.json
+```
+
+The other jobs are `llm_monitor.sbatch`, `qwen1.5b_prep.sbatch` followed by `qwen1.5b.sbatch`, and `format_reward.sbatch`. Each says at the top how to start it, what it costs and what to check first.
+
 ## Limits and updates
 
 The time and memory limits in the job files are guesses until we have real measurements. Every run writes its runtime, GPU-hours and peak memory to `run.json`, so use those to adjust them.

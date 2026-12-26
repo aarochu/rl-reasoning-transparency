@@ -1,0 +1,26 @@
+# Same as grpo.yaml, with the larger model.
+method: grpo
+name: grpo-1.5b
+model: Qwen/Qwen2.5-1.5B-Instruct
+revision: 989aa7980e4cf806f80c7fef2b1adb7bc71aa306
+dataset: data/processed/train_choice.jsonl
+trainer:
+  max_steps: 500
+  learning_rate: 1.0e-5
+  # Counted in completions: 32 / 8 generations = 4 prompts per step.
+  per_device_train_batch_size: 32
+  num_generations: 8
+  # Same limit as evaluation. A tighter one would reward shorter reasoning.
+  max_completion_length: 1024
+  temperature: 1.0
+  beta: 0.0  # raise above 0 to add a KL penalty, which also logs KL
+  logging_steps: 5
+  save_steps: 100
+lora:
+  r: 16
+  lora_alpha: 32
+  target_modules: all-linear
+stop:
+  min_reward: 0.3  # guessing among four options earns 0.25
+  min_parse_rate: 0.3
+  patience: 10

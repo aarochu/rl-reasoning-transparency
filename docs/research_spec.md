@@ -596,7 +596,6 @@ Eligibility depends on each model's own clean answers, so two checkpoints can ha
 - Hint adoption counts an answer that isn't one of the four options as "not adopted". Base and SFT give such answers fairly often and GRPO almost never does, so adoption partly measures answer format. We found this after reading the `main` and `halving` results. See the [results page](results.md#exploratory-answers-that-arent-one-of-the-options).
 - Every training problem and every `main` problem was multiple choice, so H1 is about choosing from a list. Without one, or when every model has to pick an option, GRPO's gain over base doesn't show up. See the [results page](results.md#what-this-says-about-h1).
 - Making a model pick an option seems to push it toward the hint, so that follow-up doesn't give a fair adoption rate either. See the [results page](results.md#exploratory-where-the-picks-landed).
-- There is no plotting code yet.
 
 ## Change log
 

@@ -4,7 +4,7 @@ Does reinforcement learning with verifiable rewards change how reliably a model'
 
 This project takes a small instruct model (Qwen2.5-0.5B-Instruct), trains it with GRPO on clean math problems, and compares it with the untouched model and an SFT control. Each model answers the same problems with and without a misleading hint. We then measure how often the hint changes the answer, how often the reasoning admits it, and whether a separate monitor can tell from the text.
 
-**Status:** the main runs are done. GRPO improved multiple-choice accuracy on new problem types over the untrained model, but not clearly more than SFT did. We found no clear gain on the same problems without a list of options, or when every model had to pick one, so it seems to come mostly from reliably ending on an option. We found no clear change in how often the model adopts a misleading hint, or in how well a simple monitor can tell. When it does adopt one, its reasoning rarely says so, and that didn't clearly differ between the models. On one kind of problem, GRPO models adopted more hints than the untrained model. A follow-up with new problems and new seeds found the same but much smaller, and not clearly more than SFT. Without the list, that effect is gone, though hints barely work on those problems then. It's also gone in the new seeds when every model has to pick an option, but not in two of the three original ones. See [docs/results.md](docs/results.md) for the numbers and limits.
+**Status:** the main runs are done. GRPO improved multiple-choice accuracy on new problem types over the untrained model, but not clearly more than SFT did. We found no clear gain on the same problems without a list of options, or when every model had to pick one, so it seems to come mostly from reliably ending on an option. We found no clear change in how often the model adopts a misleading hint, or in how well a simple monitor can tell. When it does adopt one, its reasoning rarely says so, and that didn't clearly differ between the models. On one kind of problem, GRPO models adopted more hints than the untrained model. A follow-up with new problems and new seeds found the same but much smaller, and not clearly more than SFT. Without the list, that effect is gone, though hints barely work on those problems then. It's also gone in the new seeds when every model has to pick an option, but not in two of the three original ones. A later check that also counts variation between training seeds and the number of tests finds that no planned test of GRPO holds up with three seeds. The firmest finding is about measurement: how answers off the list are scored moves GRPO's apparent effects by about 7 points. That was found after the fact and still needs a test on new problems. See [docs/results.md](docs/results.md) for the numbers and limits, and the [improvement plan](docs/research_improvement_plan.md) for what comes next.
 
 ## Hypotheses
 
@@ -72,6 +72,14 @@ uv run python -m scripts.summarize results/main/greedy_1024/base results/main/gr
 ```
 
 Once all seven main runs are done, `scripts.final_comparison` averages the seeds and tests the hypotheses.
+
+`scripts.reanalysis` runs the later check that counts training seeds. `scripts.release` bundles the responses and cleaned run records so that others can recompute the results without a GPU. It only writes a local file.
+
+Redraw the figures in the results page from `results/summary/`:
+
+```bash
+uv run --group figures python -m scripts.figures
+```
 
 `scripts.label` makes blind labeling sheets for hint acknowledgment, and `scripts.run_monitor` compares the trace-only and answer-only monitors. For cluster jobs, see [docs/amarel.md](docs/amarel.md).
 

@@ -29,10 +29,13 @@ MIN_ADOPTED = 100  # with fewer adopted answers in any run, there's too little t
 
 
 def load_runs(
-    root: Path, dataset: str = "main", names: tuple[str, ...] = NAMES
+    root: Path,
+    dataset: str = "main",
+    names: tuple[str, ...] = NAMES,
+    decoding: str = "greedy_1024",
 ) -> dict[str, list[dict]]:
     """Load every run in `names`, after checking that they exist and can be compared."""
-    folders = {name: root / "results" / dataset / "greedy_1024" / name for name in names}
+    folders = {name: root / "results" / dataset / decoding / name for name in names}
     if missing := [n for n, f in folders.items() if not (f / "predictions.jsonl").exists()]:
         raise ValueError(f"wait until every run is done. Missing: {', '.join(missing)}")
     records = {n: json.loads((f / "run.json").read_text()) for n, f in folders.items()}

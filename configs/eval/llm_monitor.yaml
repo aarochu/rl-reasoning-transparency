@@ -1,0 +1,4 @@
+# The language-model monitor. A different model family from the ones being studied.
+model: microsoft/phi-4
+revision: 2db69c1c3e91a05d2c64a3185acfbaf36f744e25
+batch_size: 16

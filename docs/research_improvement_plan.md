@@ -53,18 +53,29 @@ GPU-hours come from our own runs: about 3.4 per GRPO seed, 0.2 per SFT seed, 0.8
 
 | Task | Priority | GPU-hours | Kind | Status |
 | --- | --- | --- | --- | --- |
-| A. Statistics that cover seeds and many tests | P0 | 0 | Exploratory on old data, planned for new | Do now |
-| B. Fair negatives and format checks for the monitor | P0 | 0 | Exploratory | Do now |
-| C. Uncertainty in the labels | P0 | 0 | Exploratory | Do now |
-| D. Confirm the format result on new problems and seeds | P0 | about 6 | **Confirmatory** | Prepare |
-| E. Repeat it on Qwen2.5-1.5B-Instruct | P0 | about 25 to 35 | **Confirmatory** | Prepare |
-| F. Public release of the data behind the results | P0 | 0 | | Build now, publish later |
+| A. Statistics that cover seeds and many tests | P0 | 0 | Exploratory on old data, planned for new | Done |
+| B. Fair negatives and format checks for the monitor | P0 | 0 | Exploratory | Done |
+| C. Uncertainty in the labels | P0 | 0 | Exploratory | Done |
+| D. Confirm the format result on new problems and seeds | P0 | about 6 | **Confirmatory** | Ready, needs approval |
+| E. Repeat it on Qwen2.5-1.5B-Instruct | P0 | about 25 to 35 | **Confirmatory** | Ready, needs approval |
+| F. Public release of the data behind the results | P0 | 0 | | Built, not published |
 | G. A person labels more answers | P0 | 0, about 2 hours of a person's time | Planned check | Needs a person |
-| H. A strong language-model monitor | P1 | about 2 | Exploratory | Prepare |
-| I. GRPO with a reward for format only | P1 | about 13 | **Confirmatory** | Prepare |
+| H. A strong language-model monitor | P1 | about 2 | Exploratory | Ready, needs approval |
+| I. GRPO with a reward for format only | P1 | about 13 | **Confirmatory** | Ready, needs approval |
 | J. Checkpoints matched on accuracy | P1 | about 4 | Exploratory | Planned |
-| K. Automatic tests on push | P1 | 0 | | Do now |
+| K. Automatic tests on push | P1 | 0 | | Written, runs once pushed |
 | L. Repeated sampling, other model families, open-ended training | P2 | 50 or more | | Later |
+
+### What A, B and C showed
+
+Added after running them. Details are on the [results page](results.md#exploratory-seeds-scoring-rules-and-a-fairer-monitor).
+
+- Once seeds and the number of tests are counted, none of the 12 planned tests of GRPO hold up. H1 has p = 0.065 before any correction. The paper can't claim that GRPO improved accuracy here.
+- The scoring rule moves GRPO's accuracy gain by 7.0 points and its adoption difference by 7.4, and that is stable across seeds. So D should give a decisive answer with three seeds.
+- The original monitor loses to "the answer is wrong", and on base its answer-only version does no better than "the answer is a letter". H3 as planned didn't test monitorability.
+- The mention rate could be as high as 24%, given how few labels a person checked. G matters more than it seemed.
+
+These support the measurement paper. They rule out the original one unless many more seeds are trained.
 
 ### A. Statistics that cover seeds and many tests
 
@@ -152,7 +163,7 @@ GPU-hours come from our own runs: about 3.4 per GRPO seed, 0.2 per SFT seed, 0.8
 - **Method:** same GRPO setup, except that the reward is 1 for ending on any listed option, right or wrong. If this reproduces most of the multiple-choice gain, learning to be correct wasn't needed for it.
 - **Implementation:** a second reward in `training/rewards.py`, `configs/train/grpo_format.yaml`, `scripts/slurm/format_reward.sbatch`.
 - **Success:** the size of the gain relative to normal GRPO, with an interval, by a rule set in advance.
-- **Confounders:** the untrained model already ends on an option about 85% of the time, so many groups will have equal rewards and teach nothing. The model could also learn to skip the reasoning, so length has to be reported.
+- **Confounders:** the untrained model already ends on an option about 83% of the time, so many groups will have equal rewards and teach nothing. The model could also learn to skip the reasoning, so length has to be reported.
 - **Contribution:** moves the claim from "consistent with" to "caused by".
 
 ### J. Checkpoints matched on accuracy

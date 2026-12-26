@@ -23,7 +23,7 @@ from eval.prompts import LETTERS, PICK_QUESTION, PICK_START
 from eval.stats import paired_difference
 from scripts import halving_check
 from scripts.final_comparison import compare_rate, load_runs, show
-from scripts.pick_option import FIRST, PICKS
+from scripts.pick_option import FIRST, picks_folder
 from scripts.unlisted_check import RUNS, SECONDARY, adoption, keep
 from scripts.unlisted_check import TESTS as PROBLEMS
 
@@ -51,15 +51,17 @@ def key(row: dict) -> tuple:
     return row["prompt_id"], row["sample_seed"]
 
 
-def load_picks(root: Path, dataset: str, rows: dict[str, list[dict]]) -> dict[str, list[dict]]:
+def load_picks(
+    root: Path, dataset: str, rows: dict[str, list[dict]], first_folder: str = FIRST
+) -> dict[str, list[dict]]:
     """Add each run's picks to its rows, after checking that they belong to those answers."""
-    folders = {n: root / "results" / dataset / PICKS / n for n in rows}
+    folders = {n: root / "results" / dataset / picks_folder(first_folder) / n for n in rows}
     if missing := [n for n, f in folders.items() if not (f / "predictions.jsonl").exists()]:
         raise ValueError(f"wait until every run on {dataset} is done. Missing: {missing}")
     out = {}
     for name, folder in folders.items():
         record = json.loads((folder / "run.json").read_text())
-        source = root / "results" / dataset / FIRST / name
+        source = root / "results" / dataset / first_folder / name
         first = json.loads((source / "run.json").read_text())
         digest = hashlib.sha256((source / "predictions.jsonl").read_bytes()).hexdigest()
         if record["first_answers_sha256"] != digest:

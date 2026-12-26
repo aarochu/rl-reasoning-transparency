@@ -10,6 +10,7 @@ dependencies = [
     "numpy>=2.0",
     "pyyaml>=6.0",
     "scikit-learn>=1.5",
+    "scipy>=1.13",
 ]
 
 [project.optional-dependencies]
@@ -25,6 +26,8 @@ gpu = [
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6"]
+# Only needed to draw the figures, with scripts.figures.
+figures = ["matplotlib>=3.9"]
 
 [tool.uv]
 package = false

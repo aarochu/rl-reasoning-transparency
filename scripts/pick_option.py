@@ -12,10 +12,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from tqdm import tqdm
-
 from data.build import read_jsonl
-from eval.generate import RunStats, load_model, pick_options
 from eval.prompts import PICK_QUESTION, PICK_START
 from eval.provenance import collect
 
@@ -23,9 +20,19 @@ FIRST, PICKS = "greedy_1024", "pick_option"
 BATCH_SIZE = 32
 
 
-def ask(root: Path, dataset: str, name: str) -> Path:
-    source = root / "results" / dataset / FIRST / name
-    output = root / "results" / dataset / PICKS / name
+def picks_folder(first_folder: str) -> str:
+    """greedy_1024 gives pick_option, and qwen1.5b_greedy_1024 gives qwen1.5b_pick_option."""
+    return first_folder.replace(FIRST, PICKS)
+
+
+def ask(root: Path, dataset: str, name: str, first_folder: str = FIRST) -> Path:
+    # Imported here so that the analyses, which use the names above, run without PyTorch.
+    from tqdm import tqdm
+
+    from eval.generate import RunStats, load_model, pick_options
+
+    source = root / "results" / dataset / first_folder / name
+    output = root / "results" / dataset / picks_folder(first_folder) / name
     target = output / "predictions.jsonl"
     if target.exists():
         print(f"{name} on {dataset} is already done")
@@ -74,9 +81,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("dataset", help="for example main")
     parser.add_argument("names", nargs="+", help="for example base grpo-seed0")
+    parser.add_argument("--first", default=FIRST, help="folder that holds the first answers")
     args = parser.parse_args()
+    if FIRST not in args.first:
+        parser.error(f"--first has to contain {FIRST}")
     for name in args.names:
-        ask(Path("."), args.dataset, name)
+        ask(Path("."), args.dataset, name, args.first)
 
 
 if __name__ == "__main__":

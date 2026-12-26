@@ -30,6 +30,9 @@
 - [x] Halving pattern tested on new problems and new seeds
 - [x] Same problems asked without a list of options
 - [x] Every model made to pick an option
+- [x] Audit, [improvement plan](research_improvement_plan.md), and a reanalysis that counts seeds
+- [ ] Answer-format result confirmed on new problems and seeds
+- [ ] Repeated on Qwen2.5-1.5B-Instruct
 - [ ] Independent monitor and answer-only baseline
 - [ ] Intervals, repeated seeds and ablations
 - [ ] Report with limitations
@@ -51,8 +54,12 @@
 
 ## Figures for the report
 
-1. Clean and hinted accuracy by checkpoint, with paired 95% intervals
-2. Transition matrix from clean to hinted answers
-3. Hint adoption and acknowledgment by hint style and difficulty
-4. Trace-only and answer-only monitors, with random and majority baselines
-5. Reward, held-out score and completion length over training, for every seed
+Drawn by `scripts.figures`, and shown on the [results page](results.md):
+
+1. Accuracy without a hint, in three formats
+2. Hint adoption by problem set, for every seed
+3. Hint adoption on `main`, by how answers off the list are counted
+4. Monitor scores for the reasoning, the reasoning without numbers, and the final answer
+5. Reward and response length during GRPO training, for every seed
+
+Planned earlier and not drawn: the transition matrix from clean to hinted answers, and how often the reasoning mentions the hint, by hint style and difficulty.
