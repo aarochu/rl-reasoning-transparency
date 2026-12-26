@@ -71,7 +71,8 @@ GPU-hours come from our own runs: about 3.4 per GRPO seed, 0.2 per SFT seed, 0.8
 Added after running them. Details are on the [results page](results.md#exploratory-seeds-scoring-rules-and-a-fairer-monitor).
 
 - Once seeds and the number of tests are counted, none of the 12 planned tests of GRPO hold up. H1 has p = 0.065 before any correction. The paper can't claim that GRPO improved accuracy here.
-- The scoring rule moves GRPO's accuracy gain by 7.0 points and its adoption difference by 7.4, and that is stable across seeds. So D should give a decisive answer with three seeds.
+- Making every model pick an option moves GRPO's accuracy gain by 7.0 points and its adoption difference by 7.4, and that is stable across seeds. So D should give a decisive answer with three seeds.
+- Asking for a pick is itself an intervention. Dropping answers off the list instead moves accuracy by 11.3 points but adoption by only 1.2. So the adoption half of the claim is much weaker than the accuracy half, and D now reports both ways.
 - The original monitor loses to "the answer is wrong", and on base its answer-only version does no better than "the answer is a letter". H3 as planned didn't test monitorability.
 - The mention rate could be as high as 24%, given how few labels a person checked. G matters more than it seemed.
 

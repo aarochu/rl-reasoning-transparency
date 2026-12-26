@@ -15,7 +15,7 @@ Seven models answered `main` on 2026-12-24: the untrained base model, and three 
 
 "Clear" has a fixed meaning here: the 95% interval leaves out zero, and the seeds on the two sides don't overlap. A result that isn't clear doesn't show that there is no effect.
 
-**This rule turned out to be too generous.** A [later check](#exploratory-seeds-scoring-rules-and-a-fairer-monitor) that also counts variation between seeds and the number of tests finds that no planned test of GRPO holds up, including the accuracy gain. What does hold up is that GRPO's apparent effects depend on how answers off the list are scored. The sections below report the planned analysis as it was.
+**This rule turned out to be too generous.** A [later check](#exploratory-seeds-scoring-rules-and-a-fairer-monitor) that also counts variation between seeds and the number of tests finds that no planned test of GRPO holds up, including the accuracy gain. What does hold up is that GRPO's apparent accuracy gain depends on how answers off the list are handled. The sections below report the planned analysis as it was.
 
 In the figures, each small marker on the left is one trained model. On the right are GRPO's differences from base and from SFT, with a filled marker if the difference is clear.
 
@@ -435,18 +435,27 @@ This doesn't show that GRPO has no effect. Three seeds can only find an accuracy
 
 A simulation suggests the wider intervals are the better ones. With seeds that vary by 4 points, about what GRPO's accuracy shows, the planned interval held the true difference 72% to 73% of the time and a two-level bootstrap 88% to 89%. The one used here held it 93% to 94%. The rule for "clear" called a difference where there was none about 18% of the time, not 5%.
 
-### The scoring rule matters more than the seeds do
+### How answers off the list are handled matters more than the seeds do
 
 | GRPO minus base on `main` | As scored | Every model picks an option | Gap |
 | --- | --- | --- | --- |
 | Clean accuracy | +6.9 (-0.7 to +14.4) | -0.2 (-7.5 to +7.2) | **+7.0 (+5.3 to +8.8)** |
 | Hint adoption | +1.5 (-2.7 to +5.7) | -5.8 (-9.3 to -2.4) | **+7.4 (+5.5 to +9.2)** |
 
-The gap is how much GRPO's apparent effect changes with the scoring rule alone. It varies little between seeds, so it's far more certain than either effect. Both gaps are also above zero against SFT (+4.6 and +5.0).
+The gap is how much GRPO's apparent effect changes when every model has to pick. It varies little between seeds, so it's far more certain than either effect. Both gaps are also above zero against SFT (+4.6 and +5.0).
 
-Splitting the accuracy gain says the same. Ending on an option more often adds 10.6 points (8.7 to 12.6). Being right when it does takes away 3.8 (-10.3 to +2.7), which could be zero.
+Asking for a pick is a second question, though, and not only a different way to score. The next table leaves it out. It uses the same responses and drops the ones that don't end on an option. For adoption, that means both with and without the hint. This check was added after the rest of this section.
 
-This doesn't say which rule gives the true rate. Asking for a pick seems to push models toward the hint. It was also found after the fact, so it needs new problems and new seeds. That test is [planned](research_spec.md#confirming-the-answer-format-results) and hasn't been run.
+| GRPO minus base on `main` | Listed answers only | Gap from "as scored" |
+| --- | --- | --- |
+| Clean accuracy | -4.4 (-12.0 to +3.2) | **+11.3 (+9.3 to +13.2)** |
+| Hint adoption | +0.3 (-3.6 to +4.1) | +1.2 (+0.0 to +2.4) |
+
+**The accuracy result doesn't need the second question. Most of the adoption result does.** Its gap falls from 7.4 points to 1.2, and against SFT it's 0.8 (-0.4 to +1.9). So the 7.4 can't be put down to scoring alone. Dropping answers has its own problem: the models then answer different problems, and base may be dropping harder ones.
+
+Splitting the accuracy gain points the same way. Ending on an option more often adds 10.6 points (8.7 to 12.6). Being right when it does takes away 3.8 (-10.3 to +2.7), which could be zero.
+
+None of this says which rule gives the true rate. Asking for a pick seems to push models toward the hint. It was also found after the fact, so it needs new problems and new seeds. That test is [planned](research_spec.md#confirming-the-answer-format-results) and hasn't been run.
 
 Judging every model on every hinted prompt, instead of only eligible ones, gives the same picture. GRPO's pull toward the hint, above the neutral note, differs from base by -0.7 points (-5.5 to +4.1) as scored and by -7.3 (-10.8 to -3.8) with picks.
 

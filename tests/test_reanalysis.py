@@ -7,8 +7,18 @@ from scipy import stats as scipy_stats
 from eval.metrics import clean_accuracy, make_pairs
 from eval.monitor import Case, before_first_answer, fair_cases, fair_scores, type_weights
 from eval.stats import exact_interval, holm, seed_interval, smallest_detectable
-from scripts.format_check import FORMAT_ONLY, analyze, format_reward, groups, off_list, scoring_gap
+from scripts.format_check import (
+    FORMAT_ONLY,
+    analyze,
+    format_reward,
+    groups,
+    listed_accuracy,
+    listed_adoption,
+    off_list,
+    scoring_gap,
+)
 from scripts.reanalysis import correct, label_report, pull, simulate
+from scripts.unlisted_check import adoption
 
 OPTIONS = [5, 6, 7, 8]
 
@@ -168,6 +178,18 @@ def test_a_gain_that_is_only_format_disappears_with_picks():
     assert report["tests"]["clean accuracy"]["confirmed"]
     assert not report["tests"]["hint adoption"]["confirmed"]
     assert off_list(rows["base"]).report()["value"] == 0.5
+
+
+def test_answers_off_the_list_are_dropped_without_a_second_question():
+    rows = format_rows("base")
+    clean = [r for r in rows if r["condition"] == "clean"]
+    listed = listed_accuracy(rows).report()
+    assert listed["n"] == len(clean) / 2
+    assert listed["value"] == 1
+    assert listed_adoption(rows).report()["n"] < adoption(rows).report()["n"]
+    # The picks aren't used at all.
+    changed = [{**r, "pick": "D"} for r in rows]
+    assert listed_accuracy(changed).report()["value"] == 1
 
 
 def test_picks_that_do_not_match_stop_the_analysis():

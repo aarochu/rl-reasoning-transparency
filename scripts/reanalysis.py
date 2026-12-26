@@ -34,7 +34,15 @@ from eval.stats import (
     smallest_detectable,
 )
 from scripts.final_comparison import COMPARISONS, GROUPS, load_runs
-from scripts.format_check import all_picked, compare, line, rate, scoring_gap
+from scripts.format_check import (
+    MEASURES,
+    all_picked,
+    compare,
+    dropping_gap,
+    line,
+    rate,
+    scoring_gap,
+)
 from scripts.halving_check import SEED_SETS
 from scripts.halving_check import TESTS as HALVING
 from scripts.pick_check import TESTS as PICK_TESTS
@@ -336,6 +344,11 @@ def main():
         "smallest detectable difference": power,
         "format": {
             "split of the accuracy gain": format_split(main_rows),
+            "without a second question": {
+                f"{m}, grpo minus {arm}": dropping_gap(main_rows, (GROUPS[arm], GROUPS["grpo"]), m)
+                for arm in ("base", "sft-own")
+                for m in MEASURES
+            },
             **{
                 f"{measure}, grpo minus {other}": scoring_gap(
                     main_rows, (GROUPS[other], GROUPS["grpo"]), function

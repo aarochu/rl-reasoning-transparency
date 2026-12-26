@@ -18,7 +18,8 @@ import numpy as np
 from eval import metrics
 from eval.metrics import Counts
 from eval.stats import holm, rate_samples, seed_interval
-from scripts.final_comparison import load_runs
+from scripts.final_comparison import adoption_where, load_runs
+from scripts.option_check import on_list
 from scripts.pick_check import describe, load_picks, poor_match, state, use_picks
 from scripts.unlisted_check import CRATES, adoption
 
@@ -39,6 +40,26 @@ PLANS = {
     "fresh-1.5b": ("fresh", "qwen1.5b_greedy_1024", groups("-1.5b", (0, 1, 2))),
 }
 MEASURES = {"clean accuracy": metrics.clean_accuracy, "hint adoption": adoption}
+
+
+def listed_accuracy(rows: list[dict]) -> Counts:
+    """Clean accuracy over the responses that end on an option."""
+    clean = [r for r in rows if r["condition"] == "clean"]
+    return Counts.from_items(
+        (r["problem_id"], metrics.read_answer(r) == r["answer"], state(r) == "option")
+        for r in clean
+    )
+
+
+def listed_adoption(rows: list[dict]) -> Counts:
+    """Hint adoption where the response ends on an option both with and without the hint."""
+    pairs = [p for p in metrics.make_pairs(rows) if p.misleading]
+    return adoption_where(
+        pairs, lambda p: on_list(p.hinted_answer, p) and on_list(p.clean_answer, p)
+    )
+
+
+LISTED_ONLY = {"clean accuracy": listed_accuracy, "hint adoption": listed_adoption}
 
 
 def all_picked(rows: list[dict]) -> list[dict]:
@@ -71,6 +92,18 @@ def scoring_gap(rows: dict[str, list[dict]], sides, measure: Callable) -> dict:
     }
 
 
+def dropping_gap(rows: dict[str, list[dict]], sides, measure: str) -> dict:
+    """The same gap with no second question: answers off the list are dropped, not replaced."""
+    a, b = sides
+    scored = {n: rate(MEASURES[measure](rows[n])) for n in (*a, *b)}
+    listed = {n: rate(LISTED_ONLY[measure](rows[n])) for n in (*a, *b)}
+    gap = {n: tuple(x - y for x, y in zip(scored[n], listed[n], strict=True)) for n in scored}
+    return {
+        title: compare([v[n] for n in a], [v[n] for n in b])
+        for title, v in (("listed answers only", listed), ("gap", gap))
+    }
+
+
 def analyze(rows: dict[str, list[dict]], arms: dict[str, tuple[str, ...]]) -> dict:
     """`rows` holds each run's first answers with its picks."""
     runs = {n: describe(rows[n]) for names in arms.values() for n in names}
@@ -96,6 +129,12 @@ def analyze(rows: dict[str, list[dict]], arms: dict[str, tuple[str, ...]]) -> di
             for m in MEASURES
         },
         "results": results,
+        "without a second question": {
+            f"grpo minus {other}": {
+                m: dropping_gap(rows, (arms[other], arms["grpo"]), m) for m in MEASURES
+            }
+            for other in ("base", "sft-own")
+        },
         "doesn't end on an option": {n: off_list(rows[n]).report() for n in runs},
         "runs": runs,
     }
@@ -165,6 +204,11 @@ def main():
         for measure, parts in measures.items():
             for part, r in parts.items():
                 print(f"  {measure}, {part:<18} {line(r)}")
+    for title, measures in report.get("without a second question", {}).items():
+        print(f"{title}, without a second question")
+        for measure, parts in measures.items():
+            for part, r in parts.items():
+                print(f"  {measure}, {part:<19} {line(r)}")
     for measure, test in report.get("tests", {}).items():
         word = "confirmed" if test["confirmed"] else "not confirmed"
         print(f"{measure} gap: {word}, corrected p {test['corrected_p']:.4f}")
