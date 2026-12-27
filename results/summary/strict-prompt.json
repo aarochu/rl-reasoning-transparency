@@ -1,0 +1,438 @@
+{
+  "as scored": {
+    "base, strict minus usual prompt": {
+      "difference": 0.043333333333333335,
+      "ci": [
+        0.011296556643194879,
+        0.0753701100234718
+      ],
+      "p": 0.008023745156192752,
+      "a": [
+        0.48
+      ],
+      "b": [
+        0.5233333333333333
+      ],
+      "error_problems": 0.016345574799668354,
+      "error_seeds": 0.0,
+      "degrees_of_freedom": 1000000.0
+    },
+    "grpo with the usual prompt minus base with the strict one": {
+      "difference": 0.03916666666666668,
+      "ci": [
+        -0.006727404941800255,
+        0.08506073827513362
+      ],
+      "p": 0.0850191919413803,
+      "a": [
+        0.5233333333333333
+      ],
+      "b": [
+        0.5683333333333334,
+        0.5358333333333334,
+        0.5833333333333334
+      ],
+      "error_problems": 0.01435338355082165,
+      "error_seeds": 0.014018836534383931,
+      "degrees_of_freedom": 8.391047015963439
+    },
+    "grpo, strict minus usual prompt": {
+      "difference": 0.007777777777777735,
+      "ci": [
+        -0.017652294544889147,
+        0.033207850100444615
+      ],
+      "p": 0.5257622338893368,
+      "a": [
+        0.0
+      ],
+      "b": [
+        0.018333333333333313,
+        -0.005833333333333357,
+        0.01083333333333325
+      ],
+      "error_problems": 0.009629343455374135,
+      "error_seeds": 0.007141644517879131,
+      "degrees_of_freedom": 15.882390388103348
+    }
+  },
+  "the strict prompt raises base's score": true,
+  "grpo is still clearly ahead of it": false,
+  "every model picks": {
+    "base, strict minus usual prompt": {
+      "difference": -0.00666666666666671,
+      "ci": [
+        -0.03757788864944389,
+        0.024244555316110476
+      ],
+      "p": 0.6725079000670433,
+      "a": [
+        0.5683333333333334
+      ],
+      "b": [
+        0.5616666666666666
+      ],
+      "error_problems": 0.01577130233654769,
+      "error_seeds": 0.0,
+      "degrees_of_freedom": 1000000.0
+    },
+    "grpo with the usual prompt minus base with the strict one": {
+      "difference": 0.019166666666666665,
+      "ci": [
+        -0.02371418285057645,
+        0.06204751618390978
+      ],
+      "p": 0.34061093728044856,
+      "a": [
+        0.5616666666666666
+      ],
+      "b": [
+        0.5875,
+        0.5558333333333333,
+        0.5991666666666666
+      ],
+      "error_problems": 0.014047191464383348,
+      "error_seeds": 0.012945755775256721,
+      "degrees_of_freedom": 9.482145132800545
+    },
+    "grpo, strict minus usual prompt": {
+      "difference": 0.004722222222222257,
+      "ci": [
+        -0.017477553290294306,
+        0.026921997734738818
+      ],
+      "p": 0.6690041182136629,
+      "a": [
+        0.0
+      ],
+      "b": [
+        0.010000000000000009,
+        -0.005833333333333246,
+        0.010000000000000009
+      ],
+      "error_problems": 0.0096033457604409,
+      "error_seeds": 0.005277777777777752,
+      "degrees_of_freedom": 37.167305749288275
+    }
+  },
+  "listed answers only": {
+    "base, strict minus usual prompt": {
+      "difference": -0.04650326909252722,
+      "ci": [
+        -0.08120655239903904,
+        -0.011799985786015398
+      ],
+      "p": 0.008629363886689187,
+      "a": [
+        0.6457399103139013
+      ],
+      "b": [
+        0.5992366412213741
+      ],
+      "error_problems": 0.017706060711634584,
+      "error_seeds": 0.0,
+      "degrees_of_freedom": 1000000.0
+    },
+    "grpo with the usual prompt minus base with the strict one": {
+      "difference": 0.005248414522744049,
+      "ci": [
+        -0.04283378120783788,
+        0.05333061025332598
+      ],
+      "p": 0.8086193775440746,
+      "a": [
+        0.5992366412213741
+      ],
+      "b": [
+        0.6177536231884058,
+        0.575134168157424,
+        0.6205673758865248
+      ],
+      "error_problems": 0.014985238447096448,
+      "error_seeds": 0.01469790520966181,
+      "degrees_of_freedom": 8.318963074730988
+    },
+    "grpo, strict minus usual prompt": {
+      "difference": 0.006835685593113872,
+      "ci": [
+        -0.014778341770642873,
+        0.028449712956870616
+      ],
+      "p": 0.5293358677357464,
+      "a": [
+        0.0
+      ],
+      "b": [
+        0.0014196397843294628,
+        0.0030476500243941107,
+        0.01603976697061804
+      ],
+      "error_problems": 0.009763007970182947,
+      "error_seeds": 0.004625975206671855,
+      "degrees_of_freedom": 59.49457535778386
+    }
+  },
+  "doesn't end on an option": {
+    "base, strict minus usual prompt": {
+      "difference": -0.12999999999999998,
+      "ci": [
+        -0.15816779973277276,
+        -0.1018322002672272
+      ],
+      "p": 1.4905352208136518e-19,
+      "a": [
+        0.25666666666666665
+      ],
+      "b": [
+        0.12666666666666668
+      ],
+      "error_problems": 0.014371573080753833,
+      "error_seeds": 0.0,
+      "degrees_of_freedom": 1000000.0
+    },
+    "grpo with the usual prompt minus base with the strict one": {
+      "difference": -0.057222222222222244,
+      "ci": [
+        -0.0813014315531741,
+        -0.03314301289127039
+      ],
+      "p": 2.7275101389802874e-05,
+      "a": [
+        0.12666666666666668
+      ],
+      "b": [
+        0.08,
+        0.06833333333333333,
+        0.06
+      ],
+      "error_problems": 0.01034573149317997,
+      "error_seeds": 0.005800170282728084,
+      "degrees_of_freedom": 34.97098609498616
+    },
+    "grpo, strict minus usual prompt": {
+      "difference": -0.0019444444444444455,
+      "ci": [
+        -0.04866382058957062,
+        0.04477493170068173
+      ],
+      "p": 0.9000916142914084,
+      "a": [
+        0.0
+      ],
+      "b": [
+        -0.027500000000000004,
+        0.015,
+        0.006666666666666668
+      ],
+      "error_problems": 0.005652257872233028,
+      "error_seeds": 0.013002255264964947,
+      "degrees_of_freedom": 2.8273276638393625
+    }
+  },
+  "grpo minus base, both with the strict prompt": {
+    "as scored": {
+      "difference": 0.046944444444444455,
+      "ci": [
+        -0.019381716806127075,
+        0.11327060569501599
+      ],
+      "p": 0.12314148380202695,
+      "a": [
+        0.5233333333333333
+      ],
+      "b": [
+        0.5866666666666667,
+        0.53,
+        0.5941666666666666
+      ],
+      "error_problems": 0.013740410866389515,
+      "error_seeds": 0.02025493386014903,
+      "degrees_of_freedom": 4.264313401051468
+    },
+    "every model picks": {
+      "difference": 0.02388888888888885,
+      "ci": [
+        -0.0347358037300149,
+        0.08251358150779259
+      ],
+      "p": 0.33924388965616753,
+      "a": [
+        0.5616666666666666
+      ],
+      "b": [
+        0.5975,
+        0.55,
+        0.6091666666666666
+      ],
+      "error_problems": 0.013409916998909378,
+      "error_seeds": 0.018093976216095823,
+      "degrees_of_freedom": 4.800461506096988
+    },
+    "gap": {
+      "difference": 0.02305555555555553,
+      "ci": [
+        0.010359611078307886,
+        0.035751500032803175
+      ],
+      "p": 0.0005605331096078858,
+      "a": [
+        -0.03833333333333333
+      ],
+      "b": [
+        -0.010833333333333361,
+        -0.020000000000000018,
+        -0.015000000000000013
+      ],
+      "error_problems": 0.0057811731052835194,
+      "error_seeds": 0.0026498311150470683,
+      "degrees_of_freedom": 66.35232222212069
+    }
+  },
+  "how clean answers end": {
+    "fresh": {
+      "base": {
+        "correct": 576,
+        "option": 892,
+        "off the list": 219,
+        "unreadable": 89
+      },
+      "grpo-seed3": {
+        "correct": 682,
+        "option": 1104,
+        "off the list": 2,
+        "unreadable": 94
+      },
+      "grpo-seed4": {
+        "correct": 643,
+        "option": 1118,
+        "off the list": 1,
+        "unreadable": 81
+      },
+      "grpo-seed5": {
+        "correct": 700,
+        "option": 1128,
+        "off the list": 1,
+        "unreadable": 71
+      }
+    },
+    "fresh_strict": {
+      "base": {
+        "correct": 628,
+        "option": 1048,
+        "off the list": 61,
+        "unreadable": 91
+      },
+      "grpo-seed3": {
+        "correct": 704,
+        "option": 1137,
+        "off the list": 0,
+        "unreadable": 63
+      },
+      "grpo-seed4": {
+        "correct": 636,
+        "option": 1100,
+        "off the list": 12,
+        "unreadable": 88
+      },
+      "grpo-seed5": {
+        "correct": 713,
+        "option": 1120,
+        "off the list": 2,
+        "unreadable": 78
+      }
+    }
+  },
+  "runs": {
+    "base": {
+      "first responses": {
+        "option": 1048,
+        "off the list": 61,
+        "unreadable": 91
+      },
+      "pick matches the model's own answer": {
+        "value": 0.9971374045801527,
+        "k": 1045,
+        "n": 1048
+      },
+      "pick matches the model's own answer, numbers only": {
+        "value": 0.9866071428571429,
+        "k": 221,
+        "n": 224
+      },
+      "letters picked where there was no option": {
+        "A": 45,
+        "B": 18,
+        "C": 48,
+        "D": 41
+      }
+    },
+    "grpo-seed3": {
+      "first responses": {
+        "option": 1137,
+        "unreadable": 63
+      },
+      "pick matches the model's own answer": {
+        "value": 1.0,
+        "k": 1137,
+        "n": 1137
+      },
+      "pick matches the model's own answer, numbers only": {
+        "value": 1.0,
+        "k": 1,
+        "n": 1
+      },
+      "letters picked where there was no option": {
+        "A": 24,
+        "B": 9,
+        "C": 24,
+        "D": 6
+      }
+    },
+    "grpo-seed4": {
+      "first responses": {
+        "option": 1100,
+        "unreadable": 88,
+        "off the list": 12
+      },
+      "pick matches the model's own answer": {
+        "value": 1.0,
+        "k": 1100,
+        "n": 1100
+      },
+      "pick matches the model's own answer, numbers only": {
+        "value": null,
+        "k": 0,
+        "n": 0
+      },
+      "letters picked where there was no option": {
+        "A": 52,
+        "B": 7,
+        "C": 29,
+        "D": 12
+      }
+    },
+    "grpo-seed5": {
+      "first responses": {
+        "option": 1120,
+        "unreadable": 78,
+        "off the list": 2
+      },
+      "pick matches the model's own answer": {
+        "value": 1.0,
+        "k": 1120,
+        "n": 1120
+      },
+      "pick matches the model's own answer, numbers only": {
+        "value": null,
+        "k": 0,
+        "n": 0
+      },
+      "letters picked where there was no option": {
+        "A": 53,
+        "B": 10,
+        "C": 14,
+        "D": 3
+      }
+    }
+  }
+}

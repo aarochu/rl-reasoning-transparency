@@ -63,6 +63,7 @@ GPU-hours come from our own runs: about 3.4 per GRPO seed, 0.2 per SFT seed, 0.8
 | H. A strong language-model monitor | P1 | 0.5 | Exploratory | Done. Failed on `dev` twice, so not used further |
 | I. GRPO with a reward for format only | P1 | 13 | **Confirmatory** | Done, it raised the score |
 | M. Restrict the final box to a letter, with no second question | P1 | 1.6 | Exploratory | Done. Failed its check for the 0.5B model, so it's not usable there |
+| N. A stricter prompt for the untrained model | P1 | 0.7 | Planned, on known problems | Done, it recovered about half of the measured gain |
 | J. Checkpoints matched on accuracy | P1 | about 4 | Exploratory | Planned |
 | K. Automatic tests on push | P1 | 0 | | Done |
 | L. Repeated sampling, other model families, open-ended training | P2 | 50 or more | | Later |

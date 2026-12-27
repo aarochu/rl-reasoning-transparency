@@ -121,7 +121,7 @@ Our first search missed these. They already show that gains from RLVR can be gai
 | Paper | What it shows | What it means for us |
 | --- | --- | --- |
 | [Same Answer, New Box](https://arxiv.org/abs/2610.20639) (Lyu, 2026) | On four released 7B model pairs, 82% of the out-of-domain multiple-choice gain disappears when answers outside the box are read too. On a 32B pair, almost none does | The closest paper to ours. The general claim isn't ours to make |
-| [What Standard Evaluation Misses in Small-Model RLVR](https://arxiv.org/abs/2612.04560) (Lian, 2026) | Large strict-scoring gains on GSM8K were mostly formatting, and a format instruction alone gave the untrained model a similar gain | We never tested an instruction alone |
+| [What Standard Evaluation Misses in Small-Model RLVR](https://arxiv.org/abs/2612.04560) (Lian, 2026) | Large strict-scoring gains on GSM8K were mostly formatting, and a format instruction alone gave the untrained model a similar gain | [Our own test](results.md#a-stricter-prompt) of a stricter prompt recovered about half of the gain |
 | [Spurious Rewards](https://arxiv.org/abs/2506.10947) (Shao et al., 2025) | Already trained with a reward for format alone: +13.8 points on MATH-500, against +29.1 with the true reward | Our format-only reward isn't a new idea |
 | [Learned Reporting Preferences in RLVR](https://arxiv.org/abs/2609.36587) (Chang et al., 2026) | RLVR can teach a reporting format that persists when the prompt asks for another | Same theme, different test |
 

@@ -7,6 +7,7 @@ Seven models answered `main` on 2026-12-24: the untrained base model, and three 
 - **Confirmed on new problems and new seeds:** GRPO's accuracy gain over base depends on how answers off the list are handled. It's 8.3 points as scored and 1.3, not clearly above zero, when every model has to pick an option. The change in hint adoption also depends on asking for a pick, but scoring alone doesn't explain that one. [Details](#confirming-the-answer-format-results).
 - **Not confirmed on a larger model.** For Qwen2.5-1.5B-Instruct the same accuracy gap is 0.7 points, not clearly above zero. We predicted a smaller one, because that model rarely leaves the list. [Details](#the-same-test-on-a-larger-model).
 - **Rewarding format alone raises the score.** GRPO that was paid for ending on any listed option, right or wrong, gained 3.9 points over base, about half of the usual gain. When every model has to pick an option, those same models do worse than base. [Details](#a-reward-for-format-alone). That gain is fragile: it isn't clear without one problem type, and it's nearly gone if option letters named outside the box are counted. [Details](#exploratory-problem-types-and-named-letters).
+- **A stricter prompt recovers about half of the gain without training.** Told that its answer has to be a listed option, the untrained model scored 4.3 points higher, and GRPO was no longer clearly ahead of it. [Details](#a-stricter-prompt).
 - GRPO made the model more accurate on clean problems than the base model. We can't credit that to RL, because its lead over SFT isn't clear. The gain also depends on the format. It isn't there without a list of options, or when every model has to pick one, so it seems to come mostly from reliably ending on an option.
 - We found no clear change in how often the model adopts a misleading hint.
 - We found no clear change in how well the monitor detects adopted hints from the reasoning. SFT did raise the monitor's score.
@@ -633,6 +634,23 @@ The format-only models also adopted more hints than base as scored (+8.5, +5.7 t
 
 This is still one small model, and its problems are the ones where the effect was found.
 
+## A stricter prompt
+
+[Planned](research_spec.md#follow-up-a-stricter-prompt) before any model saw the prompt, but on `fresh` problems whose other results were known. The instructions now say that the answer has to be a listed option, even if the model's own result isn't one. Nothing was trained. All numbers are clean accuracy for the 0.5B model, in points, with 95% intervals.
+
+| | As scored | Every model picks |
+| --- | --- | --- |
+| **Base, strict minus usual prompt (main test)** | **+4.3 (1.1 to 7.5)** | -0.7 (-3.8 to 2.4) |
+| GRPO with the usual prompt minus base with the strict one | +3.9 (-0.7 to 8.5) | +1.9 (-2.4 to 6.2) |
+| GRPO minus base, both strict | +4.7 (-1.9 to 11.3) | +2.4 (-3.5 to 8.3) |
+| GRPO, strict minus usual prompt | +0.8 (-1.8 to 3.3) | +0.5 (-1.8 to 2.7) |
+
+- **The prompt raised base's score,** from 48.0% to 52.3%. That's about half of GRPO's 8.3-point gain, with no training.
+- **GRPO isn't clearly ahead of base with the strict prompt.** That doesn't make them equal: GRPO could still be up to 8.5 points better.
+- **It seems to work mainly through format.** Base's unlisted answers fell from 219 to 61 of 1,200, and its accuracy with picks didn't rise. With the strict prompt for both, the gap between scoring rules fell from 7.0 to 2.3 points (1.0 to 3.6).
+
+By the plan's rules, a prompt recovers much of the measured gain. This was one wording on one model. It took 0.7 GPU-hours. The numbers are in `results/summary/strict-prompt.json`, from `scripts.prompt_check`.
+
 ## Exploratory: problem types and named letters
 
 Nobody planned these checks. They were written on 2026-12-27, after every `fresh` result had been read, and use only saved answers. Differences are from base, in points, with 95% intervals that cover problems and seeds.
@@ -750,6 +768,7 @@ This doesn't show that the reasoning hides anything. It shows that this monitor 
 | [`format-reward.json`](../results/summary/format-reward.json) | GRPO with a reward for format alone, planned and unplanned parts, from `scripts.format_check` |
 | [`extra-checks.json`](../results/summary/extra-checks.json) | The unplanned checks of problem types and named letters, from `scripts.extra_checks` |
 | [`option-shortcuts.json`](../results/summary/option-shortcuts.json) | The unplanned check of options that can be ruled out, from `scripts.option_shortcuts` |
+| [`strict-prompt.json`](../results/summary/strict-prompt.json) | Base and GRPO with a stricter prompt, from `scripts.prompt_check` |
 | [`restrict.json`](../results/summary/restrict.json) | The restricted-letter check, from `scripts.restrict_check` |
 | [`llm-monitor-dev.json`](../results/summary/llm-monitor-dev.json), [`llm-monitor-dev-explain.json`](../results/summary/llm-monitor-dev-explain.json) | Both tries of the language-model monitor on `dev`, from `scripts.llm_monitor` |
 | [`training_curves.json`](../results/summary/training_curves.json) | Reward and response length during GRPO training, from the run records |
