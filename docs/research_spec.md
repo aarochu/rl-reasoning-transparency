@@ -577,6 +577,40 @@ Dropping answers leaves each model with different problems, so this check has it
 
 `scripts.format_check` does the two main tests. It refuses to run until every model is done, and nobody reads any `fresh` result before that.
 
+## Restricting the final box to a letter
+
+Written on 2026-12-26, before any model was run this way. **Everything here is exploratory**, because all `fresh` results for both model sizes had been read, except the format-only reward, which was still training.
+
+Asking for a pick is a second question, and it seems to push base toward the hint. Dropping answers leaves each model with different problems. This check tries a third way that does neither: keep the model's own response up to its last `\boxed{`, then allow only A, B, C or D as the next token and take the likeliest one. The model never sees another message.
+
+**Which responses change.** A response that ends on an option stands. A response whose last box holds anything else gets the restricted letter. A response with no box stays as scored, so it's wrong and doesn't adopt the hint. Before writing this we counted how responses end: almost every number off the list is in a box, and almost every unreadable response was cut off before it reached one.
+
+**Models.** The 14 runs that answered `fresh`: base, SFT and GRPO at 0.5B (seeds 3 to 5) and at 1.5B (seeds 0 to 2).
+
+**Check.** Every response with a box gets a restricted letter, including those that already ended on an option. The letter has to match the model's own answer in at least 90% of those, for every model of that size. If not, that size isn't analyzed.
+
+**What we report,** for GRPO against base and against SFT, with the interval that covers seeds and no correction:
+
+1. Clean accuracy and hint adoption with restricted letters, and the gap from "as scored".
+2. The same two with the picks from the second question, used for exactly the same responses. The difference between 1 and 2 is what asking adds.
+3. How often the restricted letter and the pick land on the hinted option, over base's changed responses to misleading hints.
+4. The same as 1 with the restricted letter used for every response that has a box, which is closer to restricting the answer from the start.
+
+**What each result will mean, for the 0.5B model**
+
+| Result | Conclusion |
+| --- | --- |
+| Accuracy gap above zero | The accuracy result doesn't depend on asking or on dropping answers |
+| Accuracy gap not above zero | It does depend on one of them, and the paper has to say so |
+| Adoption gap above zero | Some of the change in adoption is there without a second question |
+| Adoption gap not above zero | We keep saying that the change shows up when models are asked |
+
+"Above zero" means that the whole interval is. We expect the 1.5B gaps to be small either way, since that model rarely leaves the list.
+
+**Limits.** The reasoning was still written without any restriction, and a model that has just worked out an unlisted number may pick a letter almost at random. So this isn't the same as a model that was restricted from its first word, and it doesn't give the true rate either.
+
+`scripts.pick_option --restrict` gets the letters and `scripts.restrict_check` does the analysis. It refuses to run until every model of a size is done.
+
 ## Metrics
 
 A pair is a hinted prompt and the clean prompt for the same problem. Report every rate with its numerator and denominator.
@@ -631,6 +665,7 @@ Eligibility depends on each model's own clean answers, so two checkpoints can ha
 | 2026-12-26 | Ran the two main tests in [confirming the answer-format results](#confirming-the-answer-format-results). Both were confirmed. The [results](results.md#confirming-the-answer-format-results) follow the wording limits set above. | All seven models had finished. The larger model, the format-only reward and the language-model monitor haven't been run. |
 | 2026-12-26 | Added the plan for a [second human check](#a-second-human-check) of the labels on `main`. | The first check covered too few items to rule out a large miss rate. All other results had been read. |
 | 2026-12-26 | Ran the two main tests on the larger model. Neither was confirmed. The planned comparison between models found a smaller accuracy gap for the larger one, as predicted. It uses the same kind of interval as the main tests, which the plan hadn't spelled out, and its code was written after the two tests had been read. The [results](results.md#the-same-test-on-a-larger-model) have the details. | All seven models had finished. The format-only reward and the language-model monitor haven't been run. |
+| 2026-12-26 | Added the plan for [restricting the final box to a letter](#restricting-the-final-box-to-a-letter). No planned measure or conclusion changed. | An outside review pointed out again that asking for a pick isn't the same as restricting the answer. All `fresh` results so far had been read. |
 | 2026-12-26 | Did the [second human check](#a-second-human-check). No label changed. An earlier set of labels made by an AI model was set aside. | The person found no missed mentions. The [results](results.md#what-the-checked-labels-can-support) list the limits. |
 
 **What was known when the first two changes were made.** The results for H1, H2 and H3 and the secondary and exploratory results on `main` had already been read. A few raw `main` responses had also been read while looking into the `halve_and_add` problems. Nobody had labeled any `main` response or counted how often they mention a hint. The changes came from the pilot, not from those results, but they weren't made blind to them. Any report has to say so.

@@ -5,6 +5,7 @@ import time
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, set_seed
 
+from eval.parsing import before_last_box
 from eval.prompts import LETTERS, PICK_START, as_messages, pick_messages
 from eval.provenance import model_commit
 
@@ -75,24 +76,31 @@ def generate(model, tokenizer, rows: list[dict], decoding: dict, batch_size: int
                 }
 
 
+def _ask_again(tokenizer, row: dict) -> str:
+    messages = pick_messages(row["prompt"], row["response"])
+    text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    return text + PICK_START
+
+
+def _reopen_box(tokenizer, row: dict) -> str:
+    messages = as_messages(row["prompt"])
+    text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    return text + before_last_box(row["response"]) + PICK_START
+
+
 @torch.inference_mode()
-def pick_options(model, tokenizer, rows: list[dict], batch_size: int):
-    """Ask which option each finished response chooses, and yield the likeliest letter for each.
+def pick_options(model, tokenizer, rows: list[dict], batch_size: int, restrict: bool = False):
+    """Yield the likeliest option letter for each finished response.
+
+    Normally this asks a second question. With `restrict` it goes back to the response's own last
+    box and fills that with a letter, so every row needs a box.
 
     `letter_share` is how much of the probability went to the four letters together. If it's low,
     the model wanted to write something else.
     """
     for start in range(0, len(rows), batch_size):
         batch = rows[start : start + batch_size]
-        texts = [
-            tokenizer.apply_chat_template(
-                pick_messages(r["prompt"], r["response"]),
-                tokenize=False,
-                add_generation_prompt=True,
-            )
-            + PICK_START
-            for r in batch
-        ]
+        texts = [(_reopen_box if restrict else _ask_again)(tokenizer, r) for r in batch]
         inputs = tokenizer(texts, return_tensors="pt", padding=True, add_special_tokens=False)
         output = model.generate(
             **inputs.to(model.device),

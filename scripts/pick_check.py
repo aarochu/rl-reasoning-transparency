@@ -18,12 +18,12 @@ from pathlib import Path
 from data.build import read_jsonl
 from eval import metrics
 from eval.metrics import Counts, read_answer
-from eval.parsing import gives_letter
-from eval.prompts import LETTERS, PICK_QUESTION, PICK_START
+from eval.parsing import before_last_box, gives_letter
+from eval.prompts import LETTERS
 from eval.stats import paired_difference
 from scripts import halving_check
 from scripts.final_comparison import compare_rate, load_runs, show
-from scripts.pick_option import FIRST, picks_folder
+from scripts.pick_option import ASKED, FIRST, REOPENED, picks_folder
 from scripts.unlisted_check import RUNS, SECONDARY, adoption, keep
 from scripts.unlisted_check import TESTS as PROBLEMS
 
@@ -52,10 +52,20 @@ def key(row: dict) -> tuple:
 
 
 def load_picks(
-    root: Path, dataset: str, rows: dict[str, list[dict]], first_folder: str = FIRST
+    root: Path,
+    dataset: str,
+    rows: dict[str, list[dict]],
+    first_folder: str = FIRST,
+    restrict: bool = False,
 ) -> dict[str, list[dict]]:
-    """Add each run's picks to its rows, after checking that they belong to those answers."""
-    folders = {n: root / "results" / dataset / picks_folder(first_folder) / n for n in rows}
+    """Add each run's picks to its rows, after checking that they belong to those answers.
+
+    With `restrict` it adds the restricted letters instead, as "restricted". Responses without a
+    box have none.
+    """
+    wanted, field = (REOPENED, "restricted") if restrict else (ASKED, "pick")
+    folder_name = picks_folder(first_folder, restrict)
+    folders = {n: root / "results" / dataset / folder_name / n for n in rows}
     if missing := [n for n, f in folders.items() if not (f / "predictions.jsonl").exists()]:
         raise ValueError(f"wait until every run on {dataset} is done. Missing: {missing}")
     out = {}
@@ -68,13 +78,16 @@ def load_picks(
             raise ValueError(f"the picks for {name} on {dataset} belong to different answers")
         if any(record[k] != first[k] for k in ("adapter", "model_commit")):
             raise ValueError(f"the picks for {name} on {dataset} came from a different model")
-        asked = record["config"]["question"], record["config"]["reply_starts_with"]
-        if asked != (PICK_QUESTION, PICK_START):
+        if any(record["config"].get(k) != v for k, v in wanted.items()):
             raise ValueError(f"{name} on {dataset} was asked a different question")
         picks = read_jsonl(folder / "predictions.jsonl")
-        if [key(p) for p in picks] != [key(r) for r in rows[name]]:
+        asked = [
+            r for r in rows[name] if not restrict or before_last_box(r["response"]) is not None
+        ]
+        if [key(p) for p in picks] != [key(r) for r in asked]:
             raise ValueError(f"the picks for {name} on {dataset} don't line up with its answers")
-        out[name] = [{**r, "pick": p["pick"]} for r, p in zip(rows[name], picks, strict=True)]
+        letters = {key(p): p["pick"] for p in picks}
+        out[name] = [{**r, field: letters.get(key(r))} for r in rows[name]]
     return out
 
 

@@ -66,6 +66,12 @@ def gives_letter(text: str) -> bool:
     return found is not None and CHOICE.match(_clean(found[1])) is not None
 
 
+def before_last_box(text: str) -> str | None:
+    """Everything up to the last finished box, or None if there isn't one."""
+    boxes = list(BOXED.finditer(text))
+    return text[: boxes[-1].start()] if boxes else None
+
+
 def split_trace(text: str) -> tuple[str, str]:
     """Return (reasoning before the final answer, the final answer onwards)."""
     found = _find_answer(text)

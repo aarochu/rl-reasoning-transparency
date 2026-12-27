@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 
@@ -11,8 +12,9 @@ import torch
 
 from data.build import build_rows, read_jsonl
 from eval.generate import _letter_ids, load_model, pick_options
-from eval.prompts import LETTERS, PICK_QUESTION, PICK_START, pick_messages
+from eval.prompts import LETTERS, PICK_QUESTION, PICK_START, as_messages, pick_messages
 from scripts import pick_option
+from scripts.pick_check import load_picks
 from tests.test_training import tiny_model  # noqa: F401
 
 DATA = {"split": "dev", "n_problems": 3, "seed": 0, "answer_format": "choice"}
@@ -42,6 +44,38 @@ def test_picks_match_the_model_run_on_one_conversation_at_a_time(tiny_model):  #
         letters = [shares[tokenizer.encode(x, add_special_tokens=False)[0]].item() for x in LETTERS]
         assert pick["pick"] == LETTERS[letters.index(max(letters))]
         assert pick["letter_share"] == pytest.approx(sum(letters), abs=2e-4)
+
+
+def test_restricting_reopens_the_last_box_without_a_question(tiny_model):  # noqa: F811
+    model, tokenizer, _ = load_model(tiny_model)
+    rows = [{**r, "response": f"\\boxed{{1}} no, {r['response']} done."} for r in answered()]
+    picks = list(pick_options(model, tokenizer, rows, batch_size=8, restrict=True))
+    for row, pick in zip(rows, picks, strict=True):
+        messages = as_messages(row["prompt"])
+        text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        text += row["response"].removesuffix("7} done.")
+        assert text.endswith(PICK_START)
+        ids = tokenizer(text, return_tensors="pt", add_special_tokens=False)
+        with torch.inference_mode():
+            shares = model(**ids).logits[0, -1].softmax(-1)
+        letters = [shares[tokenizer.encode(x, add_special_tokens=False)[0]].item() for x in LETTERS]
+        assert pick["pick"] == LETTERS[letters.index(max(letters))]
+
+
+def test_restricting_skips_responses_without_a_box(tiny_model, tmp_path):  # noqa: F811
+    folder, rows = first_run(tmp_path, tiny_model)
+    rows[0]["response"] = "cut off before \\boxed{"
+    (folder / "predictions.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    target = pick_option.ask(tmp_path, "dev", "base", restrict=True)
+    assert target.parent == tmp_path / "results/dev/restrict_option/base"
+    assert [p["prompt_id"] for p in read_jsonl(target)] == [r["prompt_id"] for r in rows[1:]]
+    loaded = load_picks(tmp_path, "dev", {"base": rows}, restrict=True)["base"]
+    assert loaded[0]["restricted"] is None
+    assert all(r["restricted"] in LETTERS for r in loaded[1:])
+    # Restricted letters can't be mistaken for answers to the second question.
+    Path(tmp_path / "results/dev/restrict_option").rename(tmp_path / "results/dev/pick_option")
+    with pytest.raises(ValueError, match="different question"):
+        load_picks(tmp_path, "dev", {"base": rows})
 
 
 def test_the_question_does_not_bring_up_the_hint():
