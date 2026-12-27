@@ -114,7 +114,18 @@ A second search, made during the [audit](research_improvement_plan.md). We read 
 | [Spurious Rewards](https://arxiv.org/abs/2506.10947) (Shao et al., 2025) | Random rewards gave Qwen2.5-Math-7B most of the gain from real ones. Often didn't carry over to other families. | Motivates a format-only reward, and a second model family |
 | [How Many Random Seeds?](https://arxiv.org/abs/1806.08295) (Colas et al., 2018), [Statistical Precipice](https://arxiv.org/abs/2108.13264) (Agarwal et al., 2021), [Adding Error Bars to Evals](https://arxiv.org/abs/2411.00640) (Miller, 2024) | Few seeds make RL comparisons unreliable. Evaluations need planned sample sizes and proper error bars. | Our intervals have to cover seeds |
 
-**Where that leaves us.** We found no paper showing that RLVR's effect on answer format changes the measured sign of its effect on hint adoption. That is the only finding here that may be new. Following hints, not mentioning them, and mixed effects of RLVR on monitorability were all known.
+### Closer work found on 2026-12-27
+
+Our first search missed these. They already show that gains from RLVR can be gains in answer format.
+
+| Paper | What it shows | What it means for us |
+| --- | --- | --- |
+| [Same Answer, New Box](https://arxiv.org/abs/2610.20639) (Lyu, 2026) | On four released 7B model pairs, 82% of the out-of-domain multiple-choice gain disappears when answers outside the box are read too. On a 32B pair, almost none does | The closest paper to ours. The general claim isn't ours to make |
+| [What Standard Evaluation Misses in Small-Model RLVR](https://arxiv.org/abs/2612.04560) (Lian, 2026) | Large strict-scoring gains on GSM8K were mostly formatting, and a format instruction alone gave the untrained model a similar gain | We never tested an instruction alone |
+| [Spurious Rewards](https://arxiv.org/abs/2506.10947) (Shao et al., 2025) | Already trained with a reward for format alone: +13.8 points on MATH-500, against +29.1 with the true reward | Our format-only reward isn't a new idea |
+| [Learned Reporting Preferences in RLVR](https://arxiv.org/abs/2609.36587) (Chang et al., 2026) | RLVR can teach a reporting format that persists when the prompt asks for another | Same theme, different test |
+
+**Where that leaves us.** Following hints, not mentioning them, mixed effects of RLVR on monitorability, format gains from RLVR and format-only rewards were all known. What we add is narrower: a gap predicted and then confirmed on new problems, a matched reward for ending on an option scored under several rules, and a larger model where the gap wasn't confirmed. We found no paper on how answer format affects measured hint adoption, but our own result there may come from asking a second question.
 
 ## Testable gaps
 

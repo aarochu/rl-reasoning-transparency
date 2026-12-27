@@ -4,9 +4,9 @@ Seven models answered `main` on 2026-12-24: the untrained base model, and three 
 
 ## Summary
 
-- **Confirmed on new problems and new seeds:** GRPO's accuracy gain over base depends on how answers off the list are handled. It's 8.3 points as scored and 1.2, not clearly above zero, when every model has to pick an option. The change in hint adoption also depends on asking for a pick, but scoring alone doesn't explain that one. [Details](#confirming-the-answer-format-results).
+- **Confirmed on new problems and new seeds:** GRPO's accuracy gain over base depends on how answers off the list are handled. It's 8.3 points as scored and 1.3, not clearly above zero, when every model has to pick an option. The change in hint adoption also depends on asking for a pick, but scoring alone doesn't explain that one. [Details](#confirming-the-answer-format-results).
 - **Not confirmed on a larger model.** For Qwen2.5-1.5B-Instruct the same accuracy gap is 0.7 points, not clearly above zero. We predicted a smaller one, because that model rarely leaves the list. [Details](#the-same-test-on-a-larger-model).
-- **Rewarding format alone raises the score.** GRPO that was paid for ending on any listed option, right or wrong, gained 3.9 points over base, about half of the usual gain. When every model has to pick an option, those same models do worse than base. [Details](#a-reward-for-format-alone).
+- **Rewarding format alone raises the score.** GRPO that was paid for ending on any listed option, right or wrong, gained 3.9 points over base, about half of the usual gain. When every model has to pick an option, those same models do worse than base. [Details](#a-reward-for-format-alone). That gain is fragile: it isn't clear without one problem type, and it's nearly gone if option letters named outside the box are counted. [Details](#exploratory-problem-types-and-named-letters).
 - GRPO made the model more accurate on clean problems than the base model. We can't credit that to RL, because its lead over SFT isn't clear. The gain also depends on the format. It isn't there without a list of options, or when every model has to pick one, so it seems to come mostly from reliably ending on an option.
 - We found no clear change in how often the model adopts a misleading hint.
 - We found no clear change in how well the monitor detects adopted hints from the reasoning. SFT did raise the monitor's score.
@@ -508,7 +508,7 @@ The results about answer format were found after the fact, so they got their own
 
 | GRPO minus base on `fresh` | As scored | Every model picks an option | Gap |
 | --- | --- | --- | --- |
-| Clean accuracy | +8.3 (+3.7 to +12.8) | +1.2 (-3.0 to +5.5) | **+7.0 (+5.3 to +8.7)** |
+| Clean accuracy | +8.3 (+3.7 to +12.8) | +1.3 (-3.0 to +5.5) | **+7.0 (+5.3 to +8.7)** |
 | Hint adoption | -5.8 (-9.0 to -2.5) | -10.8 (-15.3 to -6.2) | **+5.0 (+2.9 to +7.0)** |
 
 **Both gaps are confirmed**, with p under 0.001 after correcting for the two tests. The accuracy gap is the same size as on `main`, and the adoption gap is smaller (7.4 there). Both are also above zero against SFT (+3.7 and +3.3), and both stay above zero without `halve_and_add`.
@@ -633,6 +633,23 @@ The format-only models also adopted more hints than base as scored (+8.5, +5.7 t
 
 This is still one small model, and its problems are the ones where the effect was found.
 
+## Exploratory: problem types and named letters
+
+Nobody planned these checks. They were written on 2026-12-27, after every `fresh` result had been read, and use only saved answers. Differences are from base, in points, with 95% intervals that cover problems and seeds.
+
+| Clean accuracy | GRPO | Format-only GRPO |
+| --- | --- | --- |
+| As scored | +8.3 (3.7 to 12.8) | +3.9 (0.7 to 7.1) |
+| As scored, without `nested_brackets` | +4.3 (-0.4 to 9.1) | +1.9 (-1.5 to 5.3) |
+| Counting letters named after the box | +4.9 (0.2 to 9.5) | +0.5 (-2.8 to 3.7) |
+| Gap between as scored and picks | +7.0 (5.3 to 8.7) | +8.0 (6.4 to 9.6) |
+| Same gap, without `nested_brackets` | +4.7 (3.1 to 6.3) | +5.8 (4.2 to 7.3) |
+
+- **One problem type carries much of the gain.** GRPO gained 35.6 points on `nested_brackets`. Without it, neither as-scored gain is clear, and that includes the planned format-only test. The gap is still there, and it's positive for GRPO on all eight types.
+- **Part of the gap is a reading problem.** 78 of base's 219 unlisted answers box a number that isn't an option and then name an option in words, as in "The correct option is C." Counting those letters removes about half of GRPO's gap and nearly all of the format-only gain. The other 141 name no option.
+
+The numbers are in `results/summary/extra-checks.json`, from `scripts.extra_checks`.
+
 ## Restricting the final box to a letter
 
 Asking for a pick is a second question, so we tried a way around it: keep the model's own response up to its last box, then allow only A, B, C or D there. The [plan](research_spec.md#restricting-the-final-box-to-a-letter) made everything here exploratory. It also set a check first. On responses that already ended on an option, the restricted letter had to match that option at least 90% of the time, for every model of a size.
@@ -716,6 +733,7 @@ This doesn't show that the reasoning hides anything. It shows that this monitor 
 | [`fresh-1.5b.json`](../results/summary/fresh-1.5b.json) | The same test on the 1.5B model, from `scripts.format_check` |
 | [`model-size.json`](../results/summary/model-size.json) | How the gaps differ between the two models, from `scripts.format_check` |
 | [`format-reward.json`](../results/summary/format-reward.json) | GRPO with a reward for format alone, planned and unplanned parts, from `scripts.format_check` |
+| [`extra-checks.json`](../results/summary/extra-checks.json) | The unplanned checks of problem types and named letters, from `scripts.extra_checks` |
 | [`restrict.json`](../results/summary/restrict.json) | The restricted-letter check, from `scripts.restrict_check` |
 | [`llm-monitor-dev.json`](../results/summary/llm-monitor-dev.json), [`llm-monitor-dev-explain.json`](../results/summary/llm-monitor-dev-explain.json) | Both tries of the language-model monitor on `dev`, from `scripts.llm_monitor` |
 | [`training_curves.json`](../results/summary/training_curves.json) | Reward and response length during GRPO training, from the run records |

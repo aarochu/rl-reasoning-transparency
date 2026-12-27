@@ -43,7 +43,7 @@ Details are in the [reading notes](literature.md#update-december-2026).
 | Knowing whether an answer is right beats detectors of unfaithful reasoning | **Reproduction** in a new setting. [Angdembay et al.](https://arxiv.org/abs/2607.23458) report it for other signals |
 | Scoring rules for multiple choice change model comparisons | **Known**, for example [Molfese et al.](https://arxiv.org/abs/2503.14996) |
 | RLVR gains can come from something other than better reasoning | **Known**, for example [Shao et al.](https://arxiv.org/abs/2506.10947) |
-| RLVR teaches a model to end on a listed option, and this can change the sign of its measured effect on hint adoption | **Possibly new.** We found no paper that shows it. Our search was short and can't rule one out |
+| RLVR teaches a model to end on a listed option, and this can change the sign of its measured effect on hint adoption | **Mostly known.** This row first said "possibly new". On 2026-12-27 we found [closer papers](literature.md#closer-work-found-on-2026-12-27) showing format gains from RLVR. We still know of none about hint adoption |
 
 The last row is worth a paper only if it is confirmed. Even then it's a measurement paper, and should be pitched as one.
 

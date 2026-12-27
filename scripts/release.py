@@ -53,6 +53,7 @@ environment as the main README says, then run from this folder:
         --out check/llm-monitor-dev.json
     uv run python -m scripts.llm_monitor report dev base sft-own-seed101 grpo-seed100 \\
         --explain --out check/llm-monitor-dev-explain.json
+    uv run python -m scripts.extra_checks --out check/extra-checks.json
     uv run python -m scripts.reanalysis --out check/reanalysis.json
 
 Compare them with the files of the same name in `results/summary/`. Scores of the
