@@ -19,7 +19,8 @@ def source(tmp_path):
 
 
 def test_records_are_cleaned_and_logs_left_out(source, tmp_path):
-    files = collect_files(tmp_path, source, [])
+    files = collect_files(tmp_path, source, [], "abc123")
+    assert b"from commit abc123 of" in files["DATA.md"]
     assert json.loads(files["results/main/greedy_1024/base/run.json"]) == {
         "name": "base",
         "adapter": None,

@@ -60,7 +60,8 @@ environment as the main README says, then run from this folder:
 
 Compare them with the files of the same name in `results/summary/`. Scores of the
 word-counting monitor can differ by up to 0.0001 between machines. Everything else should match.
-`SHA256SUMS` covers every file.
+`SHA256SUMS` covers every file. The code is from commit {commit} of
+https://github.com/aarochu/rl-reasoning-transparency.
 
 Run records are shortened. They leave out fields that aren't needed, and model weights and job logs
 aren't included. The responses come from fine-tuned versions of Qwen2.5-0.5B-Instruct and
@@ -83,7 +84,20 @@ def clean_record(data: bytes) -> bytes:
     return (json.dumps({k: info[k] for k in RUN_FIELDS if k in info}, indent=2) + "\n").encode()
 
 
-def collect_files(repo: Path, source: Path, tracked: list[str]) -> dict[str, bytes]:
+def current_commit() -> str:
+    """The commit being released. Refuses if tracked files have changes that aren't in it."""
+
+    def git(*args):
+        return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+
+    if changed := git("status", "--porcelain").strip():
+        raise ValueError(f"commit these first, so the bundle matches a commit:\n{changed}")
+    return git("rev-parse", "HEAD").strip()
+
+
+def collect_files(
+    repo: Path, source: Path, tracked: list[str], commit: str = "unknown"
+) -> dict[str, bytes]:
     files = {n: (repo / n).read_bytes() for n in tracked if (repo / n).is_file()}
     for pattern in RAW:
         # Datasets and labels were made on this side, not on the cluster.
@@ -95,7 +109,7 @@ def collect_files(repo: Path, source: Path, tracked: list[str]) -> dict[str, byt
     for pattern in RECORDS:
         for path in source.glob(pattern):
             files[path.relative_to(source).as_posix()] = clean_record(path.read_bytes())
-    files["DATA.md"] = README.encode()
+    files["DATA.md"] = README.replace("{commit}", commit).encode()
     return files
 
 
@@ -120,9 +134,9 @@ def main():
     repo = Path(".")
     command = ["git", "ls-files", "--cached", "--others", "--exclude-standard"]
     listed = subprocess.run(command, capture_output=True, text=True, check=True)
-    files = collect_files(repo, args.source, listed.stdout.splitlines())
     target = repo / "archive" / f"release-{datetime.now().strftime('%Y%m%d-%H%M%S')}.tar.gz"
     try:
+        files = collect_files(repo, args.source, listed.stdout.splitlines(), current_commit())
         write_release(files, target, tuple(args.word))
     except ValueError as error:
         parser.error(str(error))

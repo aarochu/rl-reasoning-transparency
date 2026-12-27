@@ -58,7 +58,7 @@ GPU-hours come from our own runs: about 3.4 per GRPO seed, 0.2 per SFT seed, 0.8
 | C. Uncertainty in the labels | P0 | 0 | Exploratory | Done |
 | D. Confirm the format result on new problems and seeds | P0 | about 6 | **Confirmatory** | Done, both confirmed |
 | E. Repeat it on Qwen2.5-1.5B-Instruct | P0 | 19.5 | **Confirmatory** | Done, neither gap confirmed |
-| F. Public release of the data behind the results | P0 | 0 | | Built, not published |
+| F. Public release of the data behind the results | P0 | 0 | | Archived on Zenodo |
 | G. A person labels more answers | P0 | 0, about 2 hours of a person's time | Planned check | Done, no misses in 170 |
 | H. A strong language-model monitor | P1 | 0.5 | Exploratory | Done. Failed on `dev` twice, so not used further |
 | I. GRPO with a reward for format only | P1 | 13 | **Confirmatory** | Done, it raised the score |
