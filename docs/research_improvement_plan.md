@@ -49,7 +49,7 @@ The last row is worth a paper only if it is confirmed. Even then it's a measurem
 
 ## Plan
 
-GPU-hours come from our own runs: about 3.4 per GRPO seed, 0.2 per SFT seed, 0.8 to score one trained model on 6,000 prompts and 0.1 for its picks. The project has used about 83 so far.
+GPU-hours come from our own runs: about 3.4 per GRPO seed, 0.2 per SFT seed, 0.8 to score one trained model on 6,000 prompts and 0.1 for its picks. The project has used about 85 so far.
 
 | Task | Priority | GPU-hours | Kind | Status |
 | --- | --- | --- | --- | --- |
@@ -62,7 +62,7 @@ GPU-hours come from our own runs: about 3.4 per GRPO seed, 0.2 per SFT seed, 0.8
 | G. A person labels more answers | P0 | 0, about 2 hours of a person's time | Planned check | Done, no misses in 170 |
 | H. A strong language-model monitor | P1 | about 2 | Exploratory | Ready, needs approval |
 | I. GRPO with a reward for format only | P1 | 13 | **Confirmatory** | Done, it raised the score |
-| M. Restrict the final box to a letter, with no second question | P1 | about 2.5 | Exploratory | Running |
+| M. Restrict the final box to a letter, with no second question | P1 | 1.6 | Exploratory | Done. Failed its check for the 0.5B model, so it's not usable there |
 | J. Checkpoints matched on accuracy | P1 | about 4 | Exploratory | Planned |
 | K. Automatic tests on push | P1 | 0 | | Done |
 | L. Repeated sampling, other model families, open-ended training | P2 | 50 or more | | Later |

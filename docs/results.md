@@ -633,6 +633,32 @@ The format-only models also adopted more hints than base as scored (+8.5, +5.7 t
 
 This is still one small model, and its problems are the ones where the effect was found.
 
+## Restricting the final box to a letter
+
+Asking for a pick is a second question, so we tried a way around it: keep the model's own response up to its last box, then allow only A, B, C or D there. The [plan](research_spec.md#restricting-the-final-box-to-a-letter) made everything here exploratory. It also set a check first. On responses that already ended on an option, the restricted letter had to match that option at least 90% of the time, for every model of a size.
+
+**The 0.5B models failed that check, so we didn't analyze them.** That was the size this was meant for.
+
+| Restricted letter matches the model's own option | Base | SFT | GRPO |
+| --- | --- | --- | --- |
+| 0.5B | **85.8%** | **88.7%, 88.0%, 88.5%** | 97.4%, 98.1%, 97.9% |
+| 1.5B | 95.1% | 95.8%, 95.4%, 95.6% | 97.7%, 99.3%, 98.3% |
+
+We looked into why afterwards. When base had put a letter in the box, the restricted letter agreed 98% of the time. When it had put a listed number there, it agreed only 73% of the time, against 96% for the second question. So forcing a letter often doesn't recover the option a model had reached as a number. An answer off the list is always a number or something else that isn't a letter, which makes the method least reliable where we needed it.
+
+For the 1.5B models, the check passed:
+
+| GRPO minus base on `fresh`, 1.5B | Restricted letter | Gap from "as scored" | Gap with the second question, same responses |
+| --- | --- | --- | --- |
+| Clean accuracy | +0.9 (-1.7 to +3.4) | +1.3 (+0.6 to +2.0) | +1.0 (+0.3 to +1.7) |
+| Hint adoption | +4.4 (-4.7 to +13.4) | +0.3 (-0.2 to +0.8) | +0.2 (-0.2 to +0.7) |
+
+- **The two methods agree here.** Asking changed the accuracy gap by -0.3 points (-1.1 to +0.4).
+- **Both accuracy gaps are small and above zero.** The planned test found +0.7 (-0.3 to +1.7). It also replaced responses with no box, which this check leaves alone. This one is exploratory and not corrected, so it doesn't change the finding that the gap wasn't confirmed.
+- **Restricting every box, and not only the ones off the list,** gives an accuracy gap of -0.4 (-1.6 to +0.7) and an adoption gap of +5.9 (+4.7 to +7.1). This version also overwrites answers that were already options. Listed numbers agreed only about 80% of the time for base here too, so we wouldn't read much into it.
+
+**What this leaves open.** For the 0.5B model, the plan's table of conclusions can't be used. The accuracy result still has support that needs no second question, from [dropping those answers](#without-a-second-question) and from [rewarding format alone](#a-reward-for-format-alone). The adoption result doesn't, so we keep saying that it shows up when models are asked.
+
 ## Limits
 
 - **Three seeds per arm.** The GRPO seeds vary a lot, and the planned intervals only cover variation between problems. Once seeds are counted, [no planned test of GRPO holds up](#counting-the-seeds).
@@ -662,14 +688,15 @@ This is still one small model, and its problems are the ones where the effect wa
 | [`fresh-1.5b.json`](../results/summary/fresh-1.5b.json) | The same test on the 1.5B model, from `scripts.format_check` |
 | [`model-size.json`](../results/summary/model-size.json) | How the gaps differ between the two models, from `scripts.format_check` |
 | [`format-reward.json`](../results/summary/format-reward.json) | GRPO with a reward for format alone, planned and unplanned parts, from `scripts.format_check` |
+| [`restrict.json`](../results/summary/restrict.json) | The restricted-letter check, from `scripts.restrict_check` |
 | [`training_curves.json`](../results/summary/training_curves.json) | Reward and response length during GRPO training, from the run records |
 | [`acknowledgment.json`](../results/summary/acknowledgment.json) | Hint mentions by model, with comparisons and agreement between the AI models, from `scripts.label` |
 | [`main_labels.csv`](../results/summary/main_labels.csv) | Every label on `main`, with the model, problem, hint style and which human check it was in |
 
 `scripts.figures` draws every figure from these files, as a PNG and a PDF in [`docs/figures`](figures).
 
-The tables of each model on `fresh`, the counts of how clean answers end, the 1.5B `trained_types` scores, where the picks landed, the neutral-note column, the split of the other seven types and the new seeds' `trained_types` scores, and the `nested_brackets` counts were computed from the raw answers with the functions in `eval/metrics.py`. The raw answers are in the private archive, which isn't in git.
+The tables of each model on `fresh`, the counts of how clean answers end, the 1.5B `trained_types` scores, where the picks landed, the neutral-note column, the split of the other seven types and the new seeds' `trained_types` scores, and the `nested_brackets` counts, and the split of the restricted-letter check by letter and number, were computed from the raw answers with the functions in `eval/metrics.py`. The raw answers are in the private archive, which isn't in git.
 
 ## Next
 
-The answer-format result held up on new problems and seeds for the 0.5B model, and not for the 1.5B, which rarely leaves the list. GRPO with a reward for format alone raised the score too, which supports the explanation. An [exploratory check](research_spec.md#restricting-the-final-box-to-a-letter) that restricts the final answer without asking a second question is running. A stronger monitor is ready to run. A second person checking some of the labels would also help. The [improvement plan](research_improvement_plan.md) has the order and the costs.
+The answer-format result held up on new problems and seeds for the 0.5B model, and not for the 1.5B, which rarely leaves the list. GRPO with a reward for format alone raised the score too, which supports the explanation. Restricting the final answer to a letter [didn't work](#restricting-the-final-box-to-a-letter) for the 0.5B model, so it can't settle whether asking for a pick matters there. A stronger monitor is ready to run. A second person checking some of the labels would also help. The [improvement plan](research_improvement_plan.md) has the order and the costs.
