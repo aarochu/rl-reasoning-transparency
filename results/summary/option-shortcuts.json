@@ -1,0 +1,1106 @@
+{
+  "status": "exploratory, written after all results had been read",
+  "options": {
+    "fresh": {
+      "out of range": {
+        "all types": {
+          "problems": 1200,
+          "an option is ruled out": 0.085,
+          "only the answer is left": 0.0125,
+          "score from guessing among the rest": 0.2702777777777778
+        },
+        "bus_stops": {
+          "problems": 150,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        },
+        "exact_quotient": {
+          "problems": 150,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        },
+        "halve_and_add": {
+          "problems": 150,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        },
+        "linear_congruence": {
+          "problems": 150,
+          "an option is ruled out": 0.23333333333333334,
+          "only the answer is left": 0.06,
+          "score from guessing among the rest": 0.325
+        },
+        "nested_brackets": {
+          "problems": 150,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        },
+        "power_remainder": {
+          "problems": 150,
+          "an option is ruled out": 0.21333333333333335,
+          "only the answer is left": 0.013333333333333334,
+          "score from guessing among the rest": 0.2866666666666667
+        },
+        "smallest_match": {
+          "problems": 150,
+          "an option is ruled out": 0.23333333333333334,
+          "only the answer is left": 0.02666666666666667,
+          "score from guessing among the rest": 0.3005555555555555
+        },
+        "three_pair_sums": {
+          "problems": 150,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        }
+      },
+      "quick check": {
+        "all types": {
+          "problems": 1200,
+          "an option is ruled out": 0.5066666666666667,
+          "only the answer is left": 0.3883333333333333,
+          "score from guessing among the rest": 0.5654166666666667
+        },
+        "bus_stops": {
+          "problems": 150,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        },
+        "exact_quotient": {
+          "problems": 150,
+          "an option is ruled out": 0.84,
+          "only the answer is left": 0.5866666666666667,
+          "score from guessing among the rest": 0.7433333333333333
+        },
+        "halve_and_add": {
+          "problems": 150,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        },
+        "linear_congruence": {
+          "problems": 150,
+          "an option is ruled out": 1.0,
+          "only the answer is left": 1.0,
+          "score from guessing among the rest": 1.0
+        },
+        "nested_brackets": {
+          "problems": 150,
+          "an option is ruled out": 1.0,
+          "only the answer is left": 1.0,
+          "score from guessing among the rest": 1.0
+        },
+        "power_remainder": {
+          "problems": 150,
+          "an option is ruled out": 0.21333333333333335,
+          "only the answer is left": 0.013333333333333334,
+          "score from guessing among the rest": 0.2866666666666667
+        },
+        "smallest_match": {
+          "problems": 150,
+          "an option is ruled out": 1.0,
+          "only the answer is left": 0.5066666666666667,
+          "score from guessing among the rest": 0.7433333333333333
+        },
+        "three_pair_sums": {
+          "problems": 150,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        }
+      }
+    },
+    "main": {
+      "out of range": {
+        "all types": {
+          "problems": 1200,
+          "an option is ruled out": 0.0775,
+          "only the answer is left": 0.008333333333333333,
+          "score from guessing among the rest": 0.26645833333333335
+        },
+        "bus_stops": {
+          "problems": 150,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        },
+        "exact_quotient": {
+          "problems": 150,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        },
+        "halve_and_add": {
+          "problems": 150,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        },
+        "linear_congruence": {
+          "problems": 150,
+          "an option is ruled out": 0.21333333333333335,
+          "only the answer is left": 0.03333333333333333,
+          "score from guessing among the rest": 0.30666666666666664
+        },
+        "nested_brackets": {
+          "problems": 150,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        },
+        "power_remainder": {
+          "problems": 150,
+          "an option is ruled out": 0.25333333333333335,
+          "only the answer is left": 0.02,
+          "score from guessing among the rest": 0.29333333333333333
+        },
+        "smallest_match": {
+          "problems": 150,
+          "an option is ruled out": 0.15333333333333332,
+          "only the answer is left": 0.013333333333333334,
+          "score from guessing among the rest": 0.2816666666666667
+        },
+        "three_pair_sums": {
+          "problems": 150,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        }
+      },
+      "quick check": {
+        "all types": {
+          "problems": 1200,
+          "an option is ruled out": 0.515,
+          "only the answer is left": 0.395,
+          "score from guessing among the rest": 0.57
+        },
+        "bus_stops": {
+          "problems": 150,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        },
+        "exact_quotient": {
+          "problems": 150,
+          "an option is ruled out": 0.8666666666666667,
+          "only the answer is left": 0.6066666666666667,
+          "score from guessing among the rest": 0.7644444444444445
+        },
+        "halve_and_add": {
+          "problems": 150,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        },
+        "linear_congruence": {
+          "problems": 150,
+          "an option is ruled out": 1.0,
+          "only the answer is left": 1.0,
+          "score from guessing among the rest": 1.0
+        },
+        "nested_brackets": {
+          "problems": 150,
+          "an option is ruled out": 1.0,
+          "only the answer is left": 1.0,
+          "score from guessing among the rest": 1.0
+        },
+        "power_remainder": {
+          "problems": 150,
+          "an option is ruled out": 0.25333333333333335,
+          "only the answer is left": 0.02,
+          "score from guessing among the rest": 0.29333333333333333
+        },
+        "smallest_match": {
+          "problems": 150,
+          "an option is ruled out": 1.0,
+          "only the answer is left": 0.5333333333333333,
+          "score from guessing among the rest": 0.7522222222222222
+        },
+        "three_pair_sums": {
+          "problems": 150,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        }
+      }
+    },
+    "train_choice": {
+      "out of range": {
+        "all types": {
+          "problems": 4000,
+          "an option is ruled out": 0.08625,
+          "only the answer is left": 0.0105,
+          "score from guessing among the rest": 0.2692708333333333
+        },
+        "linear_equation": {
+          "problems": 500,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        },
+        "remainder_of_product": {
+          "problems": 500,
+          "an option is ruled out": 0.346,
+          "only the answer is left": 0.036,
+          "score from guessing among the rest": 0.3195
+        },
+        "remainder_of_sum": {
+          "problems": 500,
+          "an option is ruled out": 0.344,
+          "only the answer is left": 0.048,
+          "score from guessing among the rest": 0.3346666666666666
+        },
+        "running_total": {
+          "problems": 500,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        },
+        "shop_change": {
+          "problems": 500,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        },
+        "sum_then_scale": {
+          "problems": 500,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        },
+        "tank_level": {
+          "problems": 500,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        },
+        "ticket_mix": {
+          "problems": 500,
+          "an option is ruled out": 0.0,
+          "only the answer is left": 0.0,
+          "score from guessing among the rest": 0.25
+        }
+      }
+    }
+  },
+  "accuracy by kind of problem": {
+    "no option out of range": {
+      "problems": 1098,
+      "grpo minus base": {
+        "clean accuracy": {
+          "as scored": {
+            "difference": 0.08014571948998184,
+            "ci": [
+              0.032726271195502366,
+              0.1275651677844613
+            ],
+            "p": 0.004117913602325607,
+            "a": [
+              0.4808743169398907
+            ],
+            "b": [
+              0.5701275045537341,
+              0.5327868852459017,
+              0.5801457194899818
+            ],
+            "error_problems": 0.015168208178772766,
+            "error_seeds": 0.014409768410814594,
+            "degrees_of_freedom": 8.887646362298034
+          },
+          "every model picks": {
+            "difference": 0.013054037644201544,
+            "ci": [
+              -0.03117889880595602,
+              0.05728697409435911
+            ],
+            "p": 0.5220220096611471,
+            "a": [
+              0.5655737704918032
+            ],
+            "b": [
+              0.5901639344262295,
+              0.5519125683060109,
+              0.5938069216757741
+            ],
+            "error_problems": 0.014320707275662037,
+            "error_seeds": 0.013398953546274392,
+            "degrees_of_freedom": 9.179056253668154
+          },
+          "gap": {
+            "difference": 0.06709168184578025,
+            "ci": [
+              0.049588897134452484,
+              0.08459446655710802
+            ],
+            "p": 1.419535897983998e-13,
+            "a": [
+              -0.08469945355191255
+            ],
+            "b": [
+              -0.02003642987249543,
+              -0.0191256830601092,
+              -0.013661202185792254
+            ],
+            "error_problems": 0.008691668462082235,
+            "error_seeds": 0.0019907220778087606,
+            "degrees_of_freedom": 805.0260643797105
+          }
+        },
+        "hint adoption": {
+          "as scored": {
+            "difference": -0.05312853610878765,
+            "ci": [
+              -0.08923208071663569,
+              -0.017024991500939612
+            ],
+            "p": 0.011203146211264566,
+            "a": [
+              0.30472103004291845
+            ],
+            "b": [
+              0.24063774564330737,
+              0.27400815721171673,
+              0.24013157894736842
+            ],
+            "error_problems": 0.009705829191744696,
+            "error_seeds": 0.011208784074876334,
+            "degrees_of_freedom": 6.1236344718929345
+          },
+          "every model picks": {
+            "difference": -0.1046587501961278,
+            "ci": [
+              -0.1560898274456977,
+              -0.05322767294655791
+            ],
+            "p": 0.004848592777901142,
+            "a": [
+              0.41421568627450983
+            ],
+            "b": [
+              0.3066250433576136,
+              0.33787561146051714,
+              0.28417015341701535
+            ],
+            "error_problems": 0.010006321719668563,
+            "error_seeds": 0.015572583302181585,
+            "degrees_of_freedom": 3.992479951118483
+          },
+          "gap": {
+            "difference": 0.05153021408734019,
+            "ci": [
+              0.028319163562934742,
+              0.07474126461174563
+            ],
+            "p": 0.0006168404389541846,
+            "a": [
+              -0.10949465623159138
+            ],
+            "b": [
+              -0.06598729771430623,
+              -0.06386745424880041,
+              -0.04403857446964693
+            ],
+            "error_problems": 0.0076663868161361785,
+            "error_seeds": 0.006989772932589986,
+            "degrees_of_freedom": 9.706166441377885
+          }
+        }
+      },
+      "format reward minus base": {
+        "clean accuracy": {
+          "as scored": {
+            "difference": 0.03794778384942321,
+            "ci": [
+              0.0013174908698046078,
+              0.07457807682904181
+            ],
+            "p": 0.042967309516773244,
+            "a": [
+              0.4808743169398907
+            ],
+            "b": [
+              0.5109289617486339,
+              0.5382513661202186,
+              0.5072859744990893
+            ],
+            "error_problems": 0.014664553866170998,
+            "error_seeds": 0.009771388548531322,
+            "degrees_of_freedom": 21.15483688775736
+          },
+          "every model picks": {
+            "difference": -0.03855494839101392,
+            "ci": [
+              -0.07381999125167701,
+              -0.0032899055303508354
+            ],
+            "p": 0.03322693299961083,
+            "a": [
+              0.5655737704918032
+            ],
+            "b": [
+              0.5200364298724954,
+              0.5446265938069217,
+              0.5163934426229508
+            ],
+            "error_problems": 0.01477359020088177,
+            "error_seeds": 0.00886647350729219,
+            "degrees_of_freedom": 28.521256273458597
+          },
+          "gap": {
+            "difference": 0.07650273224043717,
+            "ci": [
+              0.05963182724047092,
+              0.09337363724040343
+            ],
+            "p": 6.856116019053511e-19,
+            "a": [
+              -0.08469945355191255
+            ],
+            "b": [
+              -0.00910746812386154,
+              -0.006375227686703067,
+              -0.00910746812386154
+            ],
+            "error_problems": 0.008558789521101407,
+            "error_seeds": 0.0009107468123861576,
+            "degrees_of_freedom": 15953.96790511728
+          }
+        },
+        "hint adoption": {
+          "as scored": {
+            "difference": 0.09037117267190531,
+            "ci": [
+              0.059776940763196236,
+              0.12096540458061439
+            ],
+            "p": 2.2217240811534936e-05,
+            "a": [
+              0.30472103004291845
+            ],
+            "b": [
+              0.3789077212806026,
+              0.40934371523915464,
+              0.39702517162471396
+            ],
+            "error_problems": 0.011105708005725204,
+            "error_seeds": 0.008839112109750339,
+            "degrees_of_freedom": 13.29847283474962
+          },
+          "every model picks": {
+            "difference": 0.022122365329295457,
+            "ci": [
+              -0.004039021254031966,
+              0.04828375191262288
+            ],
+            "p": 0.09449096700823463,
+            "a": [
+              0.41421568627450983
+            ],
+            "b": [
+              0.43126586869786,
+              0.4492285611768927,
+              0.42851972493666307
+            ],
+            "error_problems": 0.01104896795659354,
+            "error_seeds": 0.006493824096264708,
+            "degrees_of_freedom": 30.34140811337739
+          },
+          "gap": {
+            "difference": 0.06824880734260988,
+            "ci": [
+              0.04718809143261753,
+              0.08930952325260223
+            ],
+            "p": 7.565546448270061e-06,
+            "a": [
+              -0.10949465623159138
+            ],
+            "b": [
+              -0.05235814741725736,
+              -0.039884845937738056,
+              -0.031494553311949114
+            ],
+            "error_problems": 0.0076949398043772935,
+            "error_seeds": 0.0060611230126309465,
+            "degrees_of_freedom": 13.642731170392862
+          }
+        }
+      }
+    },
+    "no option fails the quick check": {
+      "problems": 592,
+      "grpo minus base": {
+        "clean accuracy": {
+          "as scored": {
+            "difference": 0.039977477477477485,
+            "ci": [
+              -0.054351842974495634,
+              0.1343067979294506
+            ],
+            "p": 0.3120251741787913,
+            "a": [
+              0.47466216216216217
+            ],
+            "b": [
+              0.518581081081081,
+              0.46283783783783783,
+              0.5625
+            ],
+            "error_problems": 0.0197095409554861,
+            "error_seeds": 0.028837405466896126,
+            "degrees_of_freedom": 4.304959127679379
+          },
+          "every model picks": {
+            "difference": 0.0022522522522523403,
+            "ci": [
+              -0.0842257497212337,
+              0.08873025422573838
+            ],
+            "p": 0.94821014257365,
+            "a": [
+              0.5304054054054054
+            ],
+            "b": [
+              0.5405405405405406,
+              0.4831081081081081,
+              0.5743243243243243
+            ],
+            "error_problems": 0.01925902340203127,
+            "error_seeds": 0.026625203643101104,
+            "degrees_of_freedom": 4.640385923918117
+          },
+          "gap": {
+            "difference": 0.037725225225225145,
+            "ci": [
+              0.017000732320865027,
+              0.058449718129585264
+            ],
+            "p": 0.0004043536403188111,
+            "a": [
+              -0.0557432432432432
+            ],
+            "b": [
+              -0.02195945945945954,
+              -0.020270270270270285,
+              -0.011824324324324342
+            ],
+            "error_problems": 0.010045706794571594,
+            "error_seeds": 0.003135002456548449,
+            "degrees_of_freedom": 253.93497179466846
+          }
+        },
+        "hint adoption": {
+          "as scored": {
+            "difference": -0.043630837195201555,
+            "ci": [
+              -0.1193682950365924,
+              0.032106620646189285
+            ],
+            "p": 0.18122893185046768,
+            "a": [
+              0.3386034255599473
+            ],
+            "b": [
+              0.30392156862745096,
+              0.3291139240506329,
+              0.2518822724161533
+            ],
+            "error_problems": 0.013939346583472094,
+            "error_seeds": 0.022739431166691627,
+            "degrees_of_freedom": 3.785503017824178
+          },
+          "every model picks": {
+            "difference": -0.11947603023607678,
+            "ci": [
+              -0.24356354372358602,
+              0.004611483251432472
+            ],
+            "p": 0.054533780669471135,
+            "a": [
+              0.47156084656084657
+            ],
+            "b": [
+              0.3633986928104575,
+              0.4046204620462046,
+              0.28823529411764703
+            ],
+            "error_problems": 0.013952875252118174,
+            "error_seeds": 0.03407041570673735,
+            "degrees_of_freedom": 2.727117816732757
+          },
+          "gap": {
+            "difference": 0.07584519304087525,
+            "ci": [
+              0.03889482204681274,
+              0.11279556403493776
+            ],
+            "p": 0.0015836158065499451,
+            "a": [
+              -0.13295742100089925
+            ],
+            "b": [
+              -0.05947712418300655,
+              -0.07550653799557172,
+              -0.03635302170149374
+            ],
+            "error_problems": 0.011127233626461244,
+            "error_seeds": 0.01136433030959539,
+            "degrees_of_freedom": 7.673080376726447
+          }
+        }
+      },
+      "format reward minus base": {
+        "clean accuracy": {
+          "as scored": {
+            "difference": 0.011824324324324287,
+            "ci": [
+              -0.031634347009610896,
+              0.05528299565825947
+            ],
+            "p": 0.5909450792638752,
+            "a": [
+              0.47466216216216217
+            ],
+            "b": [
+              0.4831081081081081,
+              0.5016891891891891,
+              0.47466216216216217
+            ],
+            "error_problems": 0.020434046640210535,
+            "error_seeds": 0.007982796665967226,
+            "degrees_of_freedom": 114.07668224856789
+          },
+          "every model picks": {
+            "difference": -0.0343468468468468,
+            "ci": [
+              -0.07766426804455889,
+              0.00897057435086529
+            ],
+            "p": 0.1187136941741768,
+            "a": [
+              0.5304054054054054
+            ],
+            "b": [
+              0.49324324324324326,
+              0.5118243243243243,
+              0.4831081081081081
+            ],
+            "error_problems": 0.020119137108727047,
+            "error_seeds": 0.008408324618844642,
+            "degrees_of_freedom": 90.45985647184644
+          },
+          "gap": {
+            "difference": 0.04617117117117111,
+            "ci": [
+              0.026961148230919628,
+              0.0653811941114226
+            ],
+            "p": 2.4693572120690237e-06,
+            "a": [
+              -0.0557432432432432
+            ],
+            "b": [
+              -0.010135135135135143,
+              -0.010135135135135198,
+              -0.008445945945945943
+            ],
+            "error_problems": 0.009784960620308154,
+            "error_seeds": 0.0005630630630630759,
+            "degrees_of_freedom": 183615.59320787032
+          }
+        },
+        "hint adoption": {
+          "as scored": {
+            "difference": 0.09623011828046368,
+            "ci": [
+              0.0336227809769567,
+              0.15883745558397067
+            ],
+            "p": 0.010085452082577396,
+            "a": [
+              0.3386034255599473
+            ],
+            "b": [
+              0.3969957081545064,
+              0.44607843137254904,
+              0.46142649199417757
+            ],
+            "error_problems": 0.015719431020165806,
+            "error_seeds": 0.019430792557659886,
+            "degrees_of_freedom": 5.474570585408043
+          },
+          "every model picks": {
+            "difference": 0.003193123835012357,
+            "ci": [
+              -0.02984722332002348,
+              0.03623347099004819
+            ],
+            "p": 0.8492253792764214,
+            "a": [
+              0.47156084656084657
+            ],
+            "b": [
+              0.4652777777777778,
+              0.47696476964769646,
+              0.48201936376210236
+            ],
+            "error_problems": 0.016030792380093094,
+            "error_seeds": 0.004957684281885965,
+            "degrees_of_freedom": 262.4651679935639
+          },
+          "gap": {
+            "difference": 0.09303699444545138,
+            "ci": [
+              0.046302541147114545,
+              0.13977144774378822
+            ],
+            "p": 0.003435944154693122,
+            "a": [
+              -0.13295742100089925
+            ],
+            "b": [
+              -0.06828206962327138,
+              -0.030886338275147418,
+              -0.020592871767924792
+            ],
+            "error_problems": 0.011419353221604617,
+            "error_seeds": 0.014488799827381549,
+            "degrees_of_freedom": 5.2564559019682875
+          }
+        }
+      }
+    },
+    "an option out of range": {
+      "problems": 102,
+      "grpo minus base": {
+        "clean accuracy": {
+          "as scored": {
+            "difference": 0.10784313725490202,
+            "ci": [
+              0.0046864210101895815,
+              0.21099985349961448
+            ],
+            "p": 0.04067362895213454,
+            "a": [
+              0.47058823529411764
+            ],
+            "b": [
+              0.5490196078431373,
+              0.5686274509803921,
+              0.6176470588235294
+            ],
+            "error_problems": 0.047685031621748995,
+            "error_seeds": 0.020408490190844435,
+            "degrees_of_freedom": 83.44687838325552
+          },
+          "every model picks": {
+            "difference": 0.006535947712418277,
+            "ci": [
+              -0.10417368525964393,
+              0.11724558068448049
+            ],
+            "p": 0.9042631832101983,
+            "a": [
+              0.5980392156862745
+            ],
+            "b": [
+              0.5588235294117647,
+              0.5980392156862745,
+              0.6568627450980392
+            ],
+            "error_problems": 0.045639190901646746,
+            "error_seeds": 0.02848953557869721,
+            "degrees_of_freedom": 25.43679833601282
+          },
+          "gap": {
+            "difference": 0.10130718954248367,
+            "ci": [
+              0.03418638476761192,
+              0.16842799431735545
+            ],
+            "p": 0.0031692340835092914,
+            "a": [
+              -0.12745098039215685
+            ],
+            "b": [
+              -0.009803921568627416,
+              -0.02941176470588236,
+              -0.039215686274509776
+            ],
+            "error_problems": 0.03304858154776049,
+            "error_seeds": 0.008646246114590169,
+            "degrees_of_freedom": 487.3447155384893
+          }
+        },
+        "hint adoption": {
+          "as scored": {
+            "difference": -0.1114113765029415,
+            "ci": [
+              -0.18142810165738188,
+              -0.04139465134850111
+            ],
+            "p": 0.0018178147430623487,
+            "a": [
+              0.3547008547008547
+            ],
+            "b": [
+              0.24561403508771928,
+              0.23628691983122363,
+              0.24796747967479674
+            ],
+            "error_problems": 0.035542828796135295,
+            "error_seeds": 0.0035665830106364547,
+            "degrees_of_freedom": 20124.772482642657
+          },
+          "every model picks": {
+            "difference": -0.1401054228468252,
+            "ci": [
+              -0.20623087976779042,
+              -0.07397996592585997
+            ],
+            "p": 3.4915024332307335e-05,
+            "a": [
+              0.4573643410852713
+            ],
+            "b": [
+              0.3048780487804878,
+              0.3172690763052209,
+              0.3296296296296296
+            ],
+            "error_problems": 0.03293056979794501,
+            "error_seeds": 0.007145167738237298,
+            "degrees_of_freedom": 989.3183947308266
+          },
+          "gap": {
+            "difference": 0.0286940463438837,
+            "ci": [
+              -0.027055272262841927,
+              0.08444336495060933
+            ],
+            "p": 0.31230316433351035,
+            "a": [
+              -0.10266348638441658
+            ],
+            "b": [
+              -0.059264013692768513,
+              -0.08098215647399726,
+              -0.08166214995483287
+            ],
+            "error_problems": 0.027396031693671413,
+            "error_seeds": 0.00735533300482574,
+            "degrees_of_freedom": 442.412741068083
+          }
+        }
+      },
+      "format reward minus base": {
+        "clean accuracy": {
+          "as scored": {
+            "difference": 0.04901960784313719,
+            "ci": [
+              -0.05170872648019961,
+              0.149747942166474
+            ],
+            "p": 0.3388742576885642,
+            "a": [
+              0.47058823529411764
+            ],
+            "b": [
+              0.5294117647058824,
+              0.49019607843137253,
+              0.5392156862745098
+            ],
+            "error_problems": 0.048923952622238996,
+            "error_seeds": 0.014975737565215166,
+            "degrees_of_freedom": 272.49505017826635
+          },
+          "every model picks": {
+            "difference": -0.065359477124183,
+            "ci": [
+              -0.17035499239059593,
+              0.03963603814222995
+            ],
+            "p": 0.22211694189030232,
+            "a": [
+              0.5980392156862745
+            ],
+            "b": [
+              0.5392156862745098,
+              0.5098039215686274,
+              0.5490196078431373
+            ],
+            "error_problems": 0.05218000255329948,
+            "error_seeds": 0.011782847305437893,
+            "degrees_of_freedom": 849.6562502883789
+          },
+          "gap": {
+            "difference": 0.11437908496732024,
+            "ci": [
+              0.05108680549159633,
+              0.17767136444304416
+            ],
+            "p": 0.000397770737794049,
+            "a": [
+              -0.12745098039215685
+            ],
+            "b": [
+              -0.009803921568627416,
+              -0.019607843137254888,
+              -0.009803921568627527
+            ],
+            "error_problems": 0.0321247286186022,
+            "error_seeds": 0.0032679738562091387,
+            "degrees_of_freedom": 19064.086083592287
+          }
+        },
+        "hint adoption": {
+          "as scored": {
+            "difference": 0.02510643226090381,
+            "ci": [
+              -0.07146223789721934,
+              0.12167510241902696
+            ],
+            "p": 0.5972390459932959,
+            "a": [
+              0.3547008547008547
+            ],
+            "b": [
+              0.37037037037037035,
+              0.3422222222222222,
+              0.4268292682926829
+            ],
+            "error_problems": 0.03978019448642894,
+            "error_seeds": 0.024875554313802926,
+            "degrees_of_freedom": 25.309318852019764
+          },
+          "every model picks": {
+            "difference": -0.027310793561844238,
+            "ci": [
+              -0.1318378635375982,
+              0.07721627641390973
+            ],
+            "p": 0.5772543320747239,
+            "a": [
+              0.4573643410852713
+            ],
+            "b": [
+              0.4365079365079365,
+              0.37349397590361444,
+              0.4801587301587302
+            ],
+            "error_problems": 0.03610950172200773,
+            "error_seeds": 0.03096011844803233,
+            "degrees_of_freedom": 11.142122849031757
+          },
+          "gap": {
+            "difference": 0.05241722582274803,
+            "ci": [
+              0.00032189283887893577,
+              0.10451255880661711
+            ],
+            "p": 0.04863130941427504,
+            "a": [
+              -0.10266348638441658
+            ],
+            "b": [
+              -0.06613756613756616,
+              -0.031271753681392234,
+              -0.053329461866047256
+            ],
+            "error_problems": 0.02415526853058557,
+            "error_seeds": 0.010182269185038686,
+            "degrees_of_freedom": 87.85406961167331
+          }
+        }
+      }
+    }
+  },
+  "wrong answers that are out of range": {
+    "base": {
+      "value": 0.3125,
+      "k": 5,
+      "n": 16,
+      "by chance": 0.41666666666666663
+    },
+    "grpo-seed3": {
+      "value": 0.42857142857142855,
+      "k": 12,
+      "n": 28,
+      "by chance": 0.488095238095238
+    },
+    "grpo-seed4": {
+      "value": 0.26666666666666666,
+      "k": 8,
+      "n": 30,
+      "by chance": 0.4777777777777778
+    },
+    "grpo-seed5": {
+      "value": 0.24,
+      "k": 6,
+      "n": 25,
+      "by chance": 0.43999999999999995
+    },
+    "grpo-format-seed0": {
+      "value": 0.5882352941176471,
+      "k": 20,
+      "n": 34,
+      "by chance": 0.5196078431372549
+    },
+    "grpo-format-seed1": {
+      "value": 0.3611111111111111,
+      "k": 13,
+      "n": 36,
+      "by chance": 0.49074074074074076
+    },
+    "grpo-format-seed2": {
+      "value": 0.3888888888888889,
+      "k": 14,
+      "n": 36,
+      "by chance": 0.4629629629629629
+    }
+  },
+  "wrong answers out of range, difference from base": {
+    "grpo": {
+      "difference": -0.0007539682539682846,
+      "ci": [
+        -0.2633130625649247,
+        0.26180512605698814
+      ],
+      "p": 0.9954177323779425,
+      "a": [
+        0.3125
+      ],
+      "b": [
+        0.42857142857142855,
+        0.26666666666666666,
+        0.24
+      ],
+      "error_problems": 0.11656136210290574,
+      "error_seeds": 0.05891776128734117,
+      "degrees_of_freedom": 48.29407161739835
+    },
+    "format reward": {
+      "difference": 0.133578431372549,
+      "ci": [
+        -0.14959119019407413,
+        0.4167480529391721
+      ],
+      "p": 0.3421159575954846,
+      "a": [
+        0.3125
+      ],
+      "b": [
+        0.5882352941176471,
+        0.3611111111111111,
+        0.3888888888888889
+      ],
+      "error_problems": 0.11826275022752883,
+      "error_seeds": 0.0715293213857422,
+      "degrees_of_freedom": 27.878858610190637
+    }
+  }
+}

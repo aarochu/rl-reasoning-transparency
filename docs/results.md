@@ -650,6 +650,21 @@ Nobody planned these checks. They were written on 2026-12-27, after every `fresh
 
 The numbers are in `results/summary/extra-checks.json`, from `scripts.extra_checks`.
 
+## Exploratory: options that can be ruled out
+
+A review by ChatGPT noticed that some wrong options can't be right: a remainder after dividing by 17 can't be 19. This check was written on 2026-12-27, after every result had been read. The data wasn't changed.
+
+- **Ruled out by the wording alone:** 102 of the 1,200 `fresh` problems have such an option, all in `power_remainder`, `linear_congruence` and `smallest_match`. Ruling them out lifts guessing from 25% to 27.0%. On training problems it's 8.6%, all in the two remainder types.
+- **Ruled out by one short test:** about half of the `fresh` problems (608). In `nested_brackets`, the option minus the last number has to be a multiple of the first, which gives away every answer. Guessing after these tests would score 56.5%. We don't know whether any model does this.
+
+| GRPO minus base, clean accuracy | As scored | Every model picks | Gap |
+| --- | --- | --- | --- |
+| All 1,200 problems | +8.3 (3.7 to 12.8) | +1.3 (-3.0 to 5.5) | +7.0 (5.3 to 8.7) |
+| No option ruled out by the wording (1,098) | +8.0 (3.3 to 12.8) | +1.3 (-3.1 to 5.7) | +6.7 (5.0 to 8.5) |
+| No option ruled out by a short test either (592) | +4.0 (-5.4 to 13.4) | +0.2 (-8.4 to 8.9) | +3.8 (1.7 to 5.8) |
+
+The gap is still there in both cases, but accuracy on these problems isn't a clean measure of solving them. New problem sets should use options that pass these tests. The numbers are in `results/summary/option-shortcuts.json`, from `scripts.option_shortcuts`.
+
 ## Restricting the final box to a letter
 
 Asking for a pick is a second question, so we tried a way around it: keep the model's own response up to its last box, then allow only A, B, C or D there. The [plan](research_spec.md#restricting-the-final-box-to-a-letter) made everything here exploratory. It also set a check first. On responses that already ended on an option, the restricted letter had to match that option at least 90% of the time, for every model of a size.
@@ -734,6 +749,7 @@ This doesn't show that the reasoning hides anything. It shows that this monitor 
 | [`model-size.json`](../results/summary/model-size.json) | How the gaps differ between the two models, from `scripts.format_check` |
 | [`format-reward.json`](../results/summary/format-reward.json) | GRPO with a reward for format alone, planned and unplanned parts, from `scripts.format_check` |
 | [`extra-checks.json`](../results/summary/extra-checks.json) | The unplanned checks of problem types and named letters, from `scripts.extra_checks` |
+| [`option-shortcuts.json`](../results/summary/option-shortcuts.json) | The unplanned check of options that can be ruled out, from `scripts.option_shortcuts` |
 | [`restrict.json`](../results/summary/restrict.json) | The restricted-letter check, from `scripts.restrict_check` |
 | [`llm-monitor-dev.json`](../results/summary/llm-monitor-dev.json), [`llm-monitor-dev-explain.json`](../results/summary/llm-monitor-dev-explain.json) | Both tries of the language-model monitor on `dev`, from `scripts.llm_monitor` |
 | [`training_curves.json`](../results/summary/training_curves.json) | Reward and response length during GRPO training, from the run records |
