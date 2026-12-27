@@ -45,14 +45,16 @@ environment as the main README says, then run from this folder:
     uv run python -m scripts.unlisted_check --out check/unlisted.json
     uv run python -m scripts.pick_check --out check/pick.json
     uv run python -m scripts.format_check fresh --out check/fresh.json
+    uv run python -m scripts.format_check fresh-1.5b --out check/fresh-1.5b.json
+    uv run python -m scripts.format_check model-size --out check/model-size.json
     uv run python -m scripts.reanalysis --out check/reanalysis.json
 
 Compare them with the files of the same name in `results/summary/`. Monitor scores can differ in the
 sixth decimal between machines. Everything else should match. `SHA256SUMS` covers every file.
 
 Run records are shortened. They leave out fields that aren't needed, and model weights and job logs
-aren't included. The responses come from fine-tuned versions of Qwen2.5-0.5B-Instruct and contain
-many wrong answers on purpose.
+aren't included. The responses come from fine-tuned versions of Qwen2.5-0.5B-Instruct and
+Qwen2.5-1.5B-Instruct, and contain many wrong answers on purpose.
 """
 
 

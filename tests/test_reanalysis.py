@@ -14,6 +14,7 @@ from scripts.format_check import (
     groups,
     listed_accuracy,
     listed_adoption,
+    model_size,
     off_list,
     scoring_gap,
 )
@@ -178,6 +179,17 @@ def test_a_gain_that_is_only_format_disappears_with_picks():
     assert report["tests"]["clean accuracy"]["confirmed"]
     assert not report["tests"]["hint adoption"]["confirmed"]
     assert off_list(rows["base"]).report()["value"] == 0.5
+
+
+def test_model_size_compares_the_two_gaps():
+    arms = groups("", (3, 4, 5))
+    small = {n: format_rows(n.split("-seed")[0]) for g in arms.values() for n in g}
+    # The larger model never leaves the list, so its gap is zero.
+    large = {n: format_rows("grpo") for n in small}
+    report = model_size((small, arms), (large, arms))
+    assert report["clean accuracy"]["difference"] == pytest.approx(0.5)
+    assert report["clean accuracy"]["ci"][0] > 0
+    assert report["hint adoption"]["difference"] == pytest.approx(0)
 
 
 def test_answers_off_the_list_are_dropped_without_a_second_question():

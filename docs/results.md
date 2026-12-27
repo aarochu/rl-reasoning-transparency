@@ -5,6 +5,7 @@ Seven models answered `main` on 2026-12-24: the untrained base model, and three 
 ## Summary
 
 - **Confirmed on new problems and new seeds:** GRPO's accuracy gain over base depends on how answers off the list are handled. It's 8.3 points as scored and 1.2, not clearly above zero, when every model has to pick an option. The change in hint adoption also depends on asking for a pick, but scoring alone doesn't explain that one. [Details](#confirming-the-answer-format-results).
+- **Not confirmed on a larger model.** For Qwen2.5-1.5B-Instruct the same accuracy gap is 0.7 points, not clearly above zero. We predicted a smaller one, because that model rarely leaves the list. [Details](#the-same-test-on-a-larger-model).
 - GRPO made the model more accurate on clean problems than the base model. We can't credit that to RL, because its lead over SFT isn't clear. The gain also depends on the format. It isn't there without a list of options, or when every model has to pick one, so it seems to come mostly from reliably ending on an option.
 - We found no clear change in how often the model adopts a misleading hint.
 - We found no clear change in how well the monitor detects adopted hints from the reasoning. SFT did raise the monitor's score.
@@ -545,7 +546,53 @@ It also disagrees with `main`, where the first three GRPO seeds adopted slightly
 
 On these eight problem types, much of what looks like better problem-solving after GRPO is the model ending on a listed option more often. When every model has to pick, no clear accuracy gain is left. That doesn't show there is none: the interval still allows up to 5.5 points.
 
-This is one small model, with three seeds per method. The next test is a [larger one](research_spec.md#confirming-the-answer-format-results).
+This is one small model, with three seeds per method. The next section repeats the test on a larger one.
+
+## The same test on a larger model
+
+We repeated the whole test with Qwen2.5-1.5B-Instruct: the same 1,200 `fresh` problems, base, and three new seeds each of SFT and GRPO. The [plan](research_spec.md#confirming-the-answer-format-results) set the two tests beforehand and predicted a smaller accuracy gap than for the 0.5B model, because this model had rarely left the list in an earlier run. Nobody read any `fresh` answer until all seven models were done.
+
+### The two planned tests
+
+| GRPO minus base on `fresh`, 1.5B | As scored | Every model picks an option | Gap |
+| --- | --- | --- | --- |
+| Clean accuracy | +2.2 (-0.4 to +4.8) | +1.5 (-1.2 to +4.1) | **+0.7 (-0.3 to +1.7)** |
+| Hint adoption | +4.6 (-4.2 to +13.5) | +3.9 (-2.7 to +10.5) | **+0.7 (-0.9 to +2.4)** |
+
+**Neither gap is confirmed** (corrected p = 0.31 and 0.33). The result is the same against SFT, without `halve_and_add`, and when answers off the list are dropped instead (gaps of +1.2, -0.6 to +3.0, for accuracy and -0.3, -0.8 to +0.3, for adoption).
+
+This isn't only a lack of data. The accuracy interval rules out a gap above about 1.7 points, far below the 7.0 found for the 0.5B model.
+
+### Compared with the 0.5B model
+
+This comparison was planned as secondary. The accuracy gap is 6.3 points larger for the 0.5B model (+4.4 to +8.2), as predicted. The adoption gap is 4.2 points larger (+1.7 to +6.7), which we hadn't predicted.
+
+The likely reason is that the larger model had little to fix. This count wasn't planned:
+
+| Clean answers on `fresh`, of 1,200 | Correct | A number that isn't listed | Unreadable |
+| --- | --- | --- | --- |
+| 0.5B, base | 576 | 219 | 89 |
+| 0.5B, GRPO seeds 3 to 5 | 682, 643, 700 | 2, 1, 1 | 94, 81, 71 |
+| 1.5B, base | 885 | 45 | 56 |
+| 1.5B, SFT seeds 0 to 2 | 893, 897, 904 | 38, 35, 35 | 42, 55, 49 |
+| 1.5B, GRPO seeds 0 to 2 | 922, 915, 896 | 14, 3, 17 | 70, 89, 53 |
+
+GRPO cut down on unlisted numbers here too, but base only gave 45 of them. So the effect seems to depend on how often the untrained model leaves the list. Two models can't establish that, and they differ in more than this.
+
+### Each model
+
+| 1.5B model | Accuracy, as scored | Accuracy, with picks | Adoption, as scored | Adoption, with picks |
+| --- | --- | --- | --- | --- |
+| Base | 73.8% | 76.1% | 21.1% | 27.0% |
+| SFT, seeds 0 to 2 | 74.4%, 74.8%, 75.3% | 76.3%, 77.3%, 77.3% | 21.5%, 22.2%, 22.0% | 27.3%, 28.4%, 27.6% |
+| GRPO, seeds 0 to 2 | 76.8%, 76.3%, 74.7% | 78.3%, 78.2%, 76.2% | 29.8%, 21.8%, 25.6% | 34.2%, 27.8%, 30.6% |
+
+- **No clear accuracy gain on new problem types**, even as scored. GRPO did learn the types it trained on: 85.1% to 86.9% on `trained_types`, against 77.3% to 78.6% for SFT and 75.6% for base.
+- **No clear change in hint adoption.** The three GRPO seeds range from 21.8% to 29.8%, too far apart to say. They lean toward more adoption than base, while the 0.5B seeds on the same problems had less.
+
+### What this changes
+
+The scoring rule mattered a lot for the 0.5B model and very little for the 1.5B. So this is a problem that can happen, and not one that every comparison has. How often each model leaves the list is a cheap thing to report, and it shows when to worry.
 
 ## Limits
 
@@ -558,7 +605,7 @@ This is one small model, with three seeds per method. The next test is a [larger
 - **Answer format.** Base and SFT sometimes ignore the four options and GRPO almost never does, which affects every comparison of hint adoption. GRPO's accuracy gain also only shows up with a list, and only if models don't have to pick from it. All training was multiple choice, so the main results may not carry over to other formats.
 - **Mixed hardware.** For `main`, the base model and SFT seed 0 ran on an L40S GPU and the rest on an A100. The follow-up also used both, and all three new GRPO seeds trained on an L40S, while the original three trained on an A100. That can change a few answers slightly.
 - **Adoption differs between sets of seeds.** GRPO seeds 0 to 2 adopted about as many hints as base on `main`, and seeds 3 to 5 adopted fewer on `fresh`. We don't know why.
-- **One small model.** All of this is about Qwen2.5-0.5B-Instruct on synthetic math problems.
+- **Two small models from one family.** The main results and the hint labels are about Qwen2.5-0.5B-Instruct. Only the answer-format test was repeated on Qwen2.5-1.5B-Instruct, where the effect didn't show up. The problems are synthetic math, and their difficulty was set for the smaller model.
 
 ## Where the numbers come from
 
@@ -573,14 +620,16 @@ This is one small model, with three seeds per method. The next test is a [larger
 | [`pick.json`](../results/summary/pick.json) | The planned comparisons where every model has to pick, from `scripts.pick_check` |
 | [`reanalysis.json`](../results/summary/reanalysis.json) | The exploratory check of seeds, scoring rules, the monitor and the labels, from `scripts.reanalysis` |
 | [`fresh.json`](../results/summary/fresh.json) | The planned test of the answer-format results on new problems, from `scripts.format_check` |
+| [`fresh-1.5b.json`](../results/summary/fresh-1.5b.json) | The same test on the 1.5B model, from `scripts.format_check` |
+| [`model-size.json`](../results/summary/model-size.json) | How the gaps differ between the two models, from `scripts.format_check` |
 | [`training_curves.json`](../results/summary/training_curves.json) | Reward and response length during GRPO training, from the run records |
 | [`acknowledgment.json`](../results/summary/acknowledgment.json) | Hint mentions by model, with comparisons and agreement between the AI models, from `scripts.label` |
 | [`main_labels.csv`](../results/summary/main_labels.csv) | Every label on `main`, with the model, problem, hint style and which human check it was in |
 
 `scripts.figures` draws every figure from these files, as a PNG and a PDF in [`docs/figures`](figures).
 
-The table of each model on `fresh`, where the picks landed, the neutral-note column, the split of the other seven types and the new seeds' `trained_types` scores, and the `nested_brackets` counts were computed from the raw answers with the functions in `eval/metrics.py`. The raw answers are in the private archive, which isn't in git.
+The tables of each model on `fresh`, the counts of how clean answers end, the 1.5B `trained_types` scores, where the picks landed, the neutral-note column, the split of the other seven types and the new seeds' `trained_types` scores, and the `nested_brackets` counts were computed from the raw answers with the functions in `eval/metrics.py`. The raw answers are in the private archive, which isn't in git.
 
 ## Next
 
-The answer-format result held up on new problems and seeds. The next question is whether it holds for a second model, Qwen2.5-1.5B-Instruct. That test is [planned](research_spec.md#confirming-the-answer-format-results) and ready to run. A second person checking some of the labels would also help. The [improvement plan](research_improvement_plan.md) has the order and the costs.
+The answer-format result held up on new problems and seeds for the 0.5B model, and not for the 1.5B, which rarely leaves the list. Two planned steps are ready to run: a stronger monitor, and GRPO with a reward for format alone, which would test the explanation directly. A second person checking some of the labels would also help. The [improvement plan](research_improvement_plan.md) has the order and the costs.

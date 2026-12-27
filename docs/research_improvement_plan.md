@@ -49,7 +49,7 @@ The last row is worth a paper only if it is confirmed. Even then it's a measurem
 
 ## Plan
 
-GPU-hours come from our own runs: about 3.4 per GRPO seed, 0.2 per SFT seed, 0.8 to score one trained model on 6,000 prompts and 0.1 for its picks. The project has used about 45 so far.
+GPU-hours come from our own runs: about 3.4 per GRPO seed, 0.2 per SFT seed, 0.8 to score one trained model on 6,000 prompts and 0.1 for its picks. The project has used about 70 so far.
 
 | Task | Priority | GPU-hours | Kind | Status |
 | --- | --- | --- | --- | --- |
@@ -57,7 +57,7 @@ GPU-hours come from our own runs: about 3.4 per GRPO seed, 0.2 per SFT seed, 0.8
 | B. Fair negatives and format checks for the monitor | P0 | 0 | Exploratory | Done |
 | C. Uncertainty in the labels | P0 | 0 | Exploratory | Done |
 | D. Confirm the format result on new problems and seeds | P0 | about 6 | **Confirmatory** | Done, both confirmed |
-| E. Repeat it on Qwen2.5-1.5B-Instruct | P0 | about 25 to 35 | **Confirmatory** | Ready, needs approval |
+| E. Repeat it on Qwen2.5-1.5B-Instruct | P0 | 19.5 | **Confirmatory** | Done, neither gap confirmed |
 | F. Public release of the data behind the results | P0 | 0 | | Built, not published |
 | G. A person labels more answers | P0 | 0, about 2 hours of a person's time | Planned check | Done, no misses in 170 |
 | H. A strong language-model monitor | P1 | about 2 | Exploratory | Ready, needs approval |
@@ -136,6 +136,7 @@ Added on 2026-12-26. Details are on the [results page](results.md#confirming-the
 - **Success:** the smoke test passes, the untrained model scores between 40% and 85% on `dev`, and the planned tests are reported either way.
 - **Confounders:** same family. The problems were tuned for the smaller model, so there is less room to improve.
 - **Contribution:** the largest single gain in credibility, at the largest cost.
+- **Result:** the accuracy gap was 0.7 points (-0.3 to +1.7), against 7.0 for the 0.5B model. The untrained 1.5B model gave 45 unlisted numbers in 1,200 clean answers, against 219. The claim is now that the scoring rule can decide a comparison when a model often leaves the list, and not that it usually does. See the [results](results.md#the-same-test-on-a-larger-model).
 
 ### F. Public release
 

@@ -2,6 +2,7 @@
 
 python -m scripts.format_check fresh --out results/summary/fresh.json
 python -m scripts.format_check fresh-1.5b --out results/summary/fresh-1.5b.json
+python -m scripts.format_check model-size --out results/summary/model-size.json
 python -m scripts.format_check format-reward --out results/summary/format-reward.json
 
 Follows "Confirming the answer-format results" in docs/research_spec.md. Needs every run and its
@@ -92,6 +93,24 @@ def scoring_gap(rows: dict[str, list[dict]], sides, measure: Callable) -> dict:
     }
 
 
+def gap_over_base(rows: dict[str, list[dict]], arms: dict, measure: Callable) -> list[tuple]:
+    """Each GRPO seed's gap from the scoring rule, minus base's."""
+    gaps = {}
+    for n in (*arms["base"], *arms["grpo"]):
+        scored, picked = rate(measure(rows[n])), rate(measure(all_picked(rows[n])))
+        gaps[n] = tuple(x - y for x, y in zip(scored, picked, strict=True))
+    value, samples = gaps[arms["base"][0]]
+    return [(gaps[n][0] - value, gaps[n][1] - samples) for n in arms["grpo"]]
+
+
+def model_size(small: tuple, large: tuple) -> dict:
+    """How much bigger the gap is for the smaller model. Each side holds its rows and its arms."""
+    return {
+        m: compare(gap_over_base(*large, function), gap_over_base(*small, function))
+        for m, function in MEASURES.items()
+    }
+
+
 def dropping_gap(rows: dict[str, list[dict]], sides, measure: str) -> dict:
     """The same gap with no second question: answers off the list are dropped, not replaced."""
     a, b = sides
@@ -179,7 +198,7 @@ def write(path: Path, report: dict) -> None:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("plan", choices=[*PLANS, "format-reward"])
+    parser.add_argument("plan", choices=[*PLANS, "model-size", "format-reward"])
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
 
@@ -192,12 +211,23 @@ def main():
         write(args.out, format_reward(rows, normal))
         return
 
-    dataset, folder, arms = PLANS[args.plan]
-    names = tuple(n for group in arms.values() for n in group)
-    try:
-        rows = load_picks(Path("."), dataset, load_runs(Path("."), dataset, names, folder), folder)
-    except ValueError as error:
-        parser.error(str(error))
+    def load(plan: str) -> tuple[dict[str, list[dict]], dict]:
+        dataset, folder, arms = PLANS[plan]
+        names = tuple(n for group in arms.values() for n in group)
+        try:
+            first = load_runs(Path("."), dataset, names, folder)
+            return load_picks(Path("."), dataset, first, folder), arms
+        except ValueError as error:
+            parser.error(str(error))
+
+    if args.plan == "model-size":
+        report = model_size(load("fresh"), load("fresh-1.5b"))
+        for measure, r in report.items():
+            print(f"{measure} gap, 0.5B minus 1.5B  {line(r)}")
+        write(args.out, report)
+        return
+
+    rows, arms = load(args.plan)
     report = analyze(rows, arms)
     for title, measures in report.get("results", {}).items():
         print(title)
