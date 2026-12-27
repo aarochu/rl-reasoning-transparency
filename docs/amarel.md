@@ -214,7 +214,7 @@ Don't read any `fresh` results until all seven are done. Then run the test:
 uv run --frozen python -m scripts.format_check fresh --out results/summary/fresh.json
 ```
 
-The other jobs are `llm_monitor.sbatch`, `qwen1.5b_prep.sbatch` followed by `qwen1.5b.sbatch`, and `format_reward.sbatch`. Each says at the top how to start it, what it costs and what to check first.
+The other jobs are `strict_prompt.sbatch`, `llm_monitor.sbatch`, `qwen1.5b_prep.sbatch` followed by `qwen1.5b.sbatch`, and `format_reward.sbatch`. Each says at the top how to start it, what it costs and what to check first.
 
 ## Limits and updates
 

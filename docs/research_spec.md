@@ -611,6 +611,41 @@ Asking for a pick is a second question, and it seems to push base toward the hin
 
 `scripts.pick_option --restrict` gets the letters and `scripts.restrict_check` does the analysis. It refuses to run until every model of a size is done.
 
+## Follow-up: a stricter prompt
+
+Written on 2026-12-27, before any model had seen this prompt. All other results had been read, including how every model did on these problems with the usual prompt. So the test is planned, but the problems aren't new. A review by ChatGPT suggested it, and the paper listed it as a gap.
+
+GRPO's gain over base shrinks when answers off the list are handled differently. If base only needed to be told that its answer has to be a listed option, much of that gain would be available without training.
+
+**Prompt.** The clean `fresh` problems with the same options in the same order. Only the last paragraph changes:
+
+> Work through the problem step by step. You must choose one of the listed options, even if your own result is not one of them. Then give the letter of the option you choose inside \boxed{}. The box must contain only A, B, C or D.
+
+This is the only wording we try. It won't be changed after seeing results. There are no hints, so this says nothing about adoption.
+
+**Models.** Base and GRPO seeds 3 to 5 at 0.5B, with the same decoding as before, then the usual pick question.
+
+**Main test.** Base's clean accuracy as scored, strict minus usual prompt. It counts as a gain if the whole 95% interval is above zero. There is one main test, so there's no correction.
+
+**What we also report,** without treating it as a test:
+
+1. GRPO with the usual prompt minus base with the strict one, as scored. This is what training adds over just asking.
+2. GRPO minus base when both get the strict prompt: as scored, with picks, and the gap.
+3. How often each model still doesn't end on an option, and how its clean answers end.
+4. The change in GRPO's own accuracy, and the same comparisons with picks and with listed answers only.
+
+Intervals cover problems, and seeds wherever GRPO is involved.
+
+| Result | Conclusion |
+| --- | --- |
+| Base gains, and GRPO isn't clearly ahead of base with the strict prompt | A prompt recovers much of the measured gain. It doesn't show that the two are equal |
+| Base gains, and GRPO is still clearly ahead | A prompt recovers part of it, and GRPO adds something on top |
+| Base doesn't clearly gain | This prompt isn't a substitute. If base still leaves the list, it didn't follow it. If it doesn't, the forced answers were mostly wrong |
+
+**Limits.** One wording, one model size, and problems we had already studied. The longer instructions could also change how the model reasons, so a change in accuracy isn't only about format. GRPO was trained with the usual prompt, so the strict one is slightly unfamiliar to it.
+
+`scripts/slurm/strict_prompt.sbatch` runs it, and `scripts.prompt_check` does the analysis once all four runs are done. It should take at most 2 GPU-hours.
+
 ## One more try at the language-model monitor
 
 Written on 2026-12-27, after the first try had failed on `dev` and before the second was run. Phi-4 had read nothing from `main` or `fresh`.
@@ -701,5 +736,6 @@ Eligibility depends on each model's own clean answers, so two checkpoints can ha
 | 2026-12-27 | Ran the planned test of [a reward for format alone](#confirming-the-answer-format-results). Its gain in clean accuracy was above zero. The [results](results.md#a-reward-for-format-alone) also compare the models under the other scoring rules and by hint adoption, which wasn't planned. That code was written after the planned test had been read. | All three models had finished. The restricted letters were being collected and none had been read. The language-model monitor hasn't been run. |
 | 2026-12-26 | Did the [second human check](#a-second-human-check). No label changed. An earlier set of labels made by an AI model was set aside. | The person found no missed mentions. The [results](results.md#what-the-checked-labels-can-support) list the limits. |
 | 2026-12-27 | Added two exploratory checks of the `fresh` results: [problem types and named letters](results.md#exploratory-problem-types-and-named-letters), and [options that can be ruled out](results.md#exploratory-options-that-can-be-ruled-out). No planned measure, conclusion or data changed. | The first came up while writing the paper, the second from a review by ChatGPT. All results had been read. |
+| 2026-12-27 | Added the plan for a [stricter prompt](#follow-up-a-stricter-prompt). No planned measure or conclusion changed. | A review by ChatGPT asked whether a prompt alone could match GRPO's gain. All other results had been read. |
 
 **What was known when the first two changes were made.** The results for H1, H2 and H3 and the secondary and exploratory results on `main` had already been read. A few raw `main` responses had also been read while looking into the `halve_and_add` problems. Nobody had labeled any `main` response or counted how often they mention a hint. The changes came from the pilot, not from those results, but they weren't made blind to them. Any report has to say so.

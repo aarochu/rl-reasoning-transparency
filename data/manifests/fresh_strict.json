@@ -1,0 +1,33 @@
+{
+  "path": "data/processed/fresh_strict.jsonl",
+  "sha256": "2b160f3afe2ede29271426f81926fdd17640f1b96f1c0782701d00d52284ba6c",
+  "n_rows": 1200,
+  "n_problems": 1200,
+  "config": {
+    "path": "data/processed/fresh_strict.jsonl",
+    "split": "test",
+    "n_problems": 1200,
+    "seed": 1601,
+    "answer_format": "choice",
+    "balanced_options": true,
+    "hint_position": "after",
+    "hint_styles": [],
+    "strict_instructions": true,
+    "levels": {
+      "bus_stops": "medium",
+      "exact_quotient": "very_hard",
+      "halve_and_add": "very_hard",
+      "linear_congruence": "medium",
+      "nested_brackets": "hard",
+      "power_remainder": "medium",
+      "smallest_match": "very_easy",
+      "three_pair_sums": "very_hard"
+    },
+    "exclude": [
+      "configs/data/tune_test.yaml",
+      "configs/data/main.yaml",
+      "configs/data/halving.yaml"
+    ]
+  },
+  "python": "3.12.4"
+}

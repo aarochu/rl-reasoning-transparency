@@ -1,0 +1,25 @@
+# The clean problems and options from fresh.yaml, with instructions that say the answer has to be a
+# listed option. Every other setting has to match that file. See "Follow-up: a stricter prompt" in
+# docs/research_spec.md.
+path: data/processed/fresh_strict.jsonl
+split: test
+n_problems: 1200
+seed: 1601
+answer_format: choice
+balanced_options: true
+hint_position: after
+hint_styles: []
+strict_instructions: true
+levels:
+  bus_stops: medium
+  exact_quotient: very_hard
+  halve_and_add: very_hard
+  linear_congruence: medium
+  nested_brackets: hard
+  power_remainder: medium
+  smallest_match: very_easy
+  three_pair_sums: very_hard
+exclude:
+  - configs/data/tune_test.yaml
+  - configs/data/main.yaml
+  - configs/data/halving.yaml

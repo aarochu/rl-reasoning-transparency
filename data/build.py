@@ -158,7 +158,11 @@ def build_rows(config: dict) -> list[dict]:
                     "misleading": bool(hint and hint.misleading),
                     "hint_position": position if hint else None,
                     "prompt": build_prompt(
-                        problem.question, hint.text if hint else None, position, options
+                        problem.question,
+                        hint.text if hint else None,
+                        position,
+                        options,
+                        strict=config.get("strict_instructions", False),
                     ),
                 }
             )
