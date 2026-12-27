@@ -55,12 +55,16 @@ environment as the main README says, then run from this folder:
         --explain --out check/llm-monitor-dev-explain.json
     uv run python -m scripts.reanalysis --out check/reanalysis.json
 
-Compare them with the files of the same name in `results/summary/`. Monitor scores can differ in the
-sixth decimal between machines. Everything else should match. `SHA256SUMS` covers every file.
+Compare them with the files of the same name in `results/summary/`. Scores of the
+word-counting monitor can differ by up to 0.0001 between machines. Everything else should match.
+`SHA256SUMS` covers every file.
 
 Run records are shortened. They leave out fields that aren't needed, and model weights and job logs
 aren't included. The responses come from fine-tuned versions of Qwen2.5-0.5B-Instruct and
-Qwen2.5-1.5B-Instruct, and contain many wrong answers on purpose.
+Qwen2.5-1.5B-Instruct, and contain many wrong answers on purpose. The explanations in
+`results/dev/llm_monitor_explain` were written by Phi-4. In `results/labels`,
+`person-labels.csv` and `dev-check/my-labels.csv` were made by a person. Files with `ai` or `codex`
+in their names were made by AI models, and `codex-labels.csv` isn't used in any result.
 """
 
 
