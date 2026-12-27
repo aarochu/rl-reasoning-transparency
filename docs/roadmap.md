@@ -33,6 +33,7 @@
 - [x] Audit, [improvement plan](research_improvement_plan.md), and a reanalysis that counts seeds
 - [x] Answer-format result confirmed on new problems and seeds
 - [x] Repeated on Qwen2.5-1.5B-Instruct, where the answer-format gaps weren't confirmed
+- [x] GRPO with a reward for format alone, which raised the score
 - [ ] Independent monitor and answer-only baseline
 - [ ] Intervals, repeated seeds and ablations
 - [ ] Report with limitations

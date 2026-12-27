@@ -196,7 +196,7 @@ uv run --frozen python -m scripts.pick_check --out results/summary/pick.json
 
 ### Confirming the answer-format results
 
-The `fresh` job ran on 2026-12-26 and took 6.0 GPU-hours. The others haven't been run. The [plan is in the spec](research_spec.md#confirming-the-answer-format-results), and the [improvement plan](research_improvement_plan.md) has the order and the costs. Build the new problems first:
+The `fresh` job took 6.0 GPU-hours, the 1.5B jobs 19.5 and the format-only reward 13. The language-model monitor hasn't been run. The [plan is in the spec](research_spec.md#confirming-the-answer-format-results), and the [improvement plan](research_improvement_plan.md) has the order and the costs. Build the new problems first:
 
 ```bash
 uv run --frozen python -m scripts.build_dataset configs/data/fresh.yaml

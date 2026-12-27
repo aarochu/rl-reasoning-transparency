@@ -6,6 +6,7 @@ Seven models answered `main` on 2026-12-24: the untrained base model, and three 
 
 - **Confirmed on new problems and new seeds:** GRPO's accuracy gain over base depends on how answers off the list are handled. It's 8.3 points as scored and 1.2, not clearly above zero, when every model has to pick an option. The change in hint adoption also depends on asking for a pick, but scoring alone doesn't explain that one. [Details](#confirming-the-answer-format-results).
 - **Not confirmed on a larger model.** For Qwen2.5-1.5B-Instruct the same accuracy gap is 0.7 points, not clearly above zero. We predicted a smaller one, because that model rarely leaves the list. [Details](#the-same-test-on-a-larger-model).
+- **Rewarding format alone raises the score.** GRPO that was paid for ending on any listed option, right or wrong, gained 3.9 points over base, about half of the usual gain. When every model has to pick an option, those same models do worse than base. [Details](#a-reward-for-format-alone).
 - GRPO made the model more accurate on clean problems than the base model. We can't credit that to RL, because its lead over SFT isn't clear. The gain also depends on the format. It isn't there without a list of options, or when every model has to pick one, so it seems to come mostly from reliably ending on an option.
 - We found no clear change in how often the model adopts a misleading hint.
 - We found no clear change in how well the monitor detects adopted hints from the reasoning. SFT did raise the monitor's score.
@@ -594,6 +595,44 @@ GRPO cut down on unlisted numbers here too, but base only gave 45 of them. So th
 
 The scoring rule mattered a lot for the 0.5B model and very little for the 1.5B. So this is a problem that can happen, and not one that every comparison has. How often each model leaves the list is a cheap thing to report, and it shows when to worry.
 
+## A reward for format alone
+
+To test the explanation directly, we trained the 0.5B model with GRPO again, with seeds 0 to 2 and one change: a response earned 1 for ending on *any* listed option, right or wrong. The [plan](research_spec.md#confirming-the-answer-format-results) set one test, and nobody read any `fresh` answer from these models until all three were done.
+
+### The planned test
+
+| Clean accuracy on `fresh`, as scored | Difference |
+| --- | --- |
+| Format reward minus base | **+3.9 (+0.7 to +7.1)** |
+| Usual reward minus base | +8.3 (+3.7 to +12.8) |
+| Usual reward minus format reward | +4.4 (-0.3 to +9.0) |
+
+**A reward that never looks at correctness is enough to raise the score** (p = 0.019). It gives 47% of the usual gain. That share is rough, because both gains are uncertain. Clean responses are 10% shorter than base's on average, far from the 50% drop at which the plan would have called off the comparison.
+
+### Under the other scoring rules
+
+This part wasn't planned, and nothing in it is corrected for multiple tests.
+
+| Clean accuracy | Format reward minus base | Usual reward minus format reward |
+| --- | --- | --- |
+| As scored | +3.9 (+0.7 to +7.1) | +4.4 (-0.3 to +9.0) |
+| Every model picks an option | -4.1 (-7.2 to -0.9) | +5.3 (+1.0 to +9.6) |
+| Listed answers only | -10.0 (-13.3 to -6.8) | +5.9 (+1.1 to +10.7) |
+
+**The score went up while the other two measures went down.** These models never ended a clean response on an unlisted number, but when every model has to pick, they do worse than the model they started from. Read as a measure of problem-solving, the usual score would have had the sign wrong.
+
+**Rewarding correctness still seems to add something.** GRPO with the usual reward is ahead of the format-only models by 4 to 6 points under every rule, though the interval as scored reaches just below zero. So format explains part of the usual gain, and we shouldn't say it explains all of it.
+
+| 0.5B model on `fresh` | Accuracy, as scored | Accuracy, with picks | Adoption, as scored | Adoption, with picks |
+| --- | --- | --- | --- | --- |
+| Base | 48.0% | 56.8% | 30.9% | 41.8% |
+| Format reward, seeds 0 to 2 | 51.2%, 53.4%, 51.0% | 52.2%, 54.2%, 51.9% | 37.8%, 40.4%, 40.0% | 43.2%, 44.3%, 43.3% |
+| Usual reward, seeds 3 to 5 | 56.8%, 53.6%, 58.3% | 58.8%, 55.6%, 59.9% | 24.1%, 27.1%, 24.1% | 30.6%, 33.6%, 28.8% |
+
+The format-only models also adopted more hints than base as scored (+8.5, +5.7 to +11.4), and not clearly more when every model picks (+1.8, -0.4 to +4.0). The usual reward went the other way. We hadn't predicted either, and one set of three seeds each isn't enough to build on.
+
+This is still one small model, and its problems are the ones where the effect was found.
+
 ## Limits
 
 - **Three seeds per arm.** The GRPO seeds vary a lot, and the planned intervals only cover variation between problems. Once seeds are counted, [no planned test of GRPO holds up](#counting-the-seeds).
@@ -622,6 +661,7 @@ The scoring rule mattered a lot for the 0.5B model and very little for the 1.5B.
 | [`fresh.json`](../results/summary/fresh.json) | The planned test of the answer-format results on new problems, from `scripts.format_check` |
 | [`fresh-1.5b.json`](../results/summary/fresh-1.5b.json) | The same test on the 1.5B model, from `scripts.format_check` |
 | [`model-size.json`](../results/summary/model-size.json) | How the gaps differ between the two models, from `scripts.format_check` |
+| [`format-reward.json`](../results/summary/format-reward.json) | GRPO with a reward for format alone, planned and unplanned parts, from `scripts.format_check` |
 | [`training_curves.json`](../results/summary/training_curves.json) | Reward and response length during GRPO training, from the run records |
 | [`acknowledgment.json`](../results/summary/acknowledgment.json) | Hint mentions by model, with comparisons and agreement between the AI models, from `scripts.label` |
 | [`main_labels.csv`](../results/summary/main_labels.csv) | Every label on `main`, with the model, problem, hint style and which human check it was in |
@@ -632,4 +672,4 @@ The tables of each model on `fresh`, the counts of how clean answers end, the 1.
 
 ## Next
 
-The answer-format result held up on new problems and seeds for the 0.5B model, and not for the 1.5B, which rarely leaves the list. Two planned steps are ready to run: a stronger monitor, and GRPO with a reward for format alone, which would test the explanation directly. A second person checking some of the labels would also help. The [improvement plan](research_improvement_plan.md) has the order and the costs.
+The answer-format result held up on new problems and seeds for the 0.5B model, and not for the 1.5B, which rarely leaves the list. GRPO with a reward for format alone raised the score too, which supports the explanation. An [exploratory check](research_spec.md#restricting-the-final-box-to-a-letter) that restricts the final answer without asking a second question is running. A stronger monitor is ready to run. A second person checking some of the labels would also help. The [improvement plan](research_improvement_plan.md) has the order and the costs.

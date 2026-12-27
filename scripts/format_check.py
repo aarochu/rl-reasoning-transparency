@@ -185,6 +185,35 @@ def format_reward(rows: dict[str, list[dict]], normal: tuple[str, ...]) -> dict:
     }
 
 
+def format_reward_extra(rows: dict[str, list[dict]], normal: tuple[str, ...]) -> dict:
+    """The same models under the other scoring rules, and how they end. Not in the plan."""
+    sides = {
+        "format reward minus base": (("base",), FORMAT_ONLY),
+        "usual reward minus format reward": (FORMAT_ONLY, normal),
+    }
+
+    def endings(group):
+        clean = [r for r in group if r["condition"] == "clean"]
+        ends = [state(r) for r in clean]
+        return {
+            "correct": sum(metrics.read_answer(r) == r["answer"] for r in clean),
+            **{end: ends.count(end) for end in ("option", "off the list", "unreadable")},
+        }
+
+    return {
+        **{
+            title: {
+                m: scoring_gap(rows, pair, function)
+                | {f"dropped: {k}": v for k, v in dropping_gap(rows, pair, m).items()}
+                for m, function in MEASURES.items()
+            }
+            for title, pair in sides.items()
+        },
+        "how clean answers end": {n: endings(g) for n, g in rows.items()},
+        "runs": {n: describe(g) for n, g in rows.items()},
+    }
+
+
 def line(r: dict) -> str:
     low, high = r["ci"]
     return f"{r['difference']:+.3f} [{low:+.3f}, {high:+.3f}]  p {r['p']:.4f}"
@@ -206,9 +235,11 @@ def main():
         normal = PLANS["fresh"][2]["grpo"]
         try:
             rows = load_runs(Path("."), "fresh", ("base", *normal, *FORMAT_ONLY))
+            picked = load_picks(Path("."), "fresh", rows, "greedy_1024")
         except ValueError as error:
             parser.error(str(error))
-        write(args.out, format_reward(rows, normal))
+        report = format_reward(rows, normal)
+        write(args.out, report | {"not planned": format_reward_extra(picked, normal)})
         return
 
     def load(plan: str) -> tuple[dict[str, list[dict]], dict]:

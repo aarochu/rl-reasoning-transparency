@@ -11,6 +11,7 @@ from scripts.format_check import (
     FORMAT_ONLY,
     analyze,
     format_reward,
+    format_reward_extra,
     groups,
     listed_accuracy,
     listed_adoption,
@@ -248,3 +249,19 @@ def test_format_reward_report_compares_gains_and_length():
     assert report["share of the usual gain"] == pytest.approx(1)
     assert report["format reward is enough to raise the score"]
     assert not report["still reasons"]
+
+
+def test_format_reward_extra_uses_the_other_scoring_rules():
+    normal = groups("", (3, 4, 5))["grpo"]
+    rows = {"base": format_rows("base")} | {n: format_rows("grpo") for n in (*normal, *FORMAT_ONLY)}
+    report = format_reward_extra(rows, normal)
+    against_base = report["format reward minus base"]["clean accuracy"]
+    assert against_base == {
+        **scoring_gap(rows, (("base",), FORMAT_ONLY), clean_accuracy),
+        **{k: v for k, v in against_base.items() if k.startswith("dropped: ")},
+    }
+    same = report["usual reward minus format reward"]["clean accuracy"]["every model picks"]
+    assert same["difference"] == pytest.approx(0)
+    ends = report["how clean answers end"]["base"]
+    clean = [r for r in rows["base"] if r["condition"] == "clean"]
+    assert ends["option"] + ends["off the list"] + ends["unreadable"] == len(clean)

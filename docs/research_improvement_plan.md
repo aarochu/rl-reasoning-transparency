@@ -49,7 +49,7 @@ The last row is worth a paper only if it is confirmed. Even then it's a measurem
 
 ## Plan
 
-GPU-hours come from our own runs: about 3.4 per GRPO seed, 0.2 per SFT seed, 0.8 to score one trained model on 6,000 prompts and 0.1 for its picks. The project has used about 70 so far.
+GPU-hours come from our own runs: about 3.4 per GRPO seed, 0.2 per SFT seed, 0.8 to score one trained model on 6,000 prompts and 0.1 for its picks. The project has used about 83 so far.
 
 | Task | Priority | GPU-hours | Kind | Status |
 | --- | --- | --- | --- | --- |
@@ -61,8 +61,8 @@ GPU-hours come from our own runs: about 3.4 per GRPO seed, 0.2 per SFT seed, 0.8
 | F. Public release of the data behind the results | P0 | 0 | | Built, not published |
 | G. A person labels more answers | P0 | 0, about 2 hours of a person's time | Planned check | Done, no misses in 170 |
 | H. A strong language-model monitor | P1 | about 2 | Exploratory | Ready, needs approval |
-| I. GRPO with a reward for format only | P1 | about 13 | **Confirmatory** | Ready, needs approval |
-| M. Restrict the final box to a letter, with no second question | P1 | about 2.5 | Exploratory | Ready, needs approval |
+| I. GRPO with a reward for format only | P1 | 13 | **Confirmatory** | Done, it raised the score |
+| M. Restrict the final box to a letter, with no second question | P1 | about 2.5 | Exploratory | Running |
 | J. Checkpoints matched on accuracy | P1 | about 4 | Exploratory | Planned |
 | K. Automatic tests on push | P1 | 0 | | Done |
 | L. Repeated sampling, other model families, open-ended training | P2 | 50 or more | | Later |
@@ -177,6 +177,7 @@ Added on 2026-12-26. Details are on the [results page](results.md#confirming-the
 - **Success:** the size of the gain relative to normal GRPO, with an interval, by a rule set in advance.
 - **Confounders:** the untrained model already ends on an option about 83% of the time, so many groups will have equal rewards and teach nothing. The model could also learn to skip the reasoning, so length has to be reported.
 - **Contribution:** moves the claim from "consistent with" to "caused by".
+- **Result:** a gain of 3.9 points (+0.7 to +7.1), 47% of the usual one, with responses 10% shorter. When every model has to pick, these models do worse than base (-4.1, not planned). Format alone can raise the score, but the usual reward still does better, so it isn't the whole gain. See the [results](results.md#a-reward-for-format-alone).
 
 ### J. Checkpoints matched on accuracy
 
@@ -203,7 +204,7 @@ Repeated sampling with separate eligibility and measurement, a second model fami
 4. E, then I if D held.
 5. G at any point, and before writing the paper.
 
-D, E, H and I need approval first. Together they come to about 50 GPU-hours, roughly what the project has used so far.
+D, E, H and I needed approval first. Only H is left.
 
 ## The paper
 
