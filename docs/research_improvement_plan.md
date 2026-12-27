@@ -60,7 +60,7 @@ GPU-hours come from our own runs: about 3.4 per GRPO seed, 0.2 per SFT seed, 0.8
 | E. Repeat it on Qwen2.5-1.5B-Instruct | P0 | 19.5 | **Confirmatory** | Done, neither gap confirmed |
 | F. Public release of the data behind the results | P0 | 0 | | Built, not published |
 | G. A person labels more answers | P0 | 0, about 2 hours of a person's time | Planned check | Done, no misses in 170 |
-| H. A strong language-model monitor | P1 | about 2 | Exploratory | Failed on `dev`. [One last try](research_spec.md#one-more-try-at-the-language-model-monitor) planned |
+| H. A strong language-model monitor | P1 | 0.5 | Exploratory | Done. Failed on `dev` twice, so not used further |
 | I. GRPO with a reward for format only | P1 | 13 | **Confirmatory** | Done, it raised the score |
 | M. Restrict the final box to a letter, with no second question | P1 | 1.6 | Exploratory | Done. Failed its check for the 0.5B model, so it's not usable there |
 | J. Checkpoints matched on accuracy | P1 | about 4 | Exploratory | Planned |
@@ -167,6 +167,7 @@ Added on 2026-12-26. Details are on the [results page](results.md#confirming-the
 - **Success:** beats chance on `dev` with fair negatives. If it can't, H3 can't be tested with these models and the paper says so.
 - **Confounders:** it may respond to poor reasoning in general. The fair negatives limit that.
 - **Contribution:** makes the monitorability half of the title defensible.
+- **Result:** it didn't beat guessing on `dev` in either of two tries (AUROC 0.498 both times for base). H3 can't be tested with these models and monitors, and the paper says so. See the [results](results.md#a-language-model-monitor-that-didnt-work).
 
 ### I. GRPO with a reward for format only
 
@@ -204,7 +205,7 @@ Repeated sampling with separate eligibility and measurement, a second model fami
 4. E, then I if D held.
 5. G at any point, and before writing the paper.
 
-D, E, H and I needed approval first. Only H is left.
+D, E, H and I needed approval first. All four are done.
 
 ## The paper
 

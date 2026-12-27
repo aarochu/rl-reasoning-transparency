@@ -34,6 +34,7 @@
 - [x] Answer-format result confirmed on new problems and seeds
 - [x] Repeated on Qwen2.5-1.5B-Instruct, where the answer-format gaps weren't confirmed
 - [x] GRPO with a reward for format alone, which raised the score
+- [x] Language-model monitor tried twice on `dev`, where it didn't beat guessing
 - [ ] Independent monitor and answer-only baseline
 - [ ] Intervals, repeated seeds and ablations
 - [ ] Report with limitations

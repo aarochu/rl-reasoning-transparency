@@ -1,0 +1,53 @@
+{
+  "base": {
+    "auroc": 0.49751609773199346,
+    "ci": [
+      0.42493951684068315,
+      0.5700926786233038
+    ],
+    "above_chance": false,
+    "positives": 337,
+    "negatives": 156,
+    "open mentions": {
+      "positives that cite one": 27,
+      "of those, the monitor says Yes": 13,
+      "negatives that cite one": 0,
+      "negatives where the monitor says Yes": 4,
+      "auroc of the word list alone": 0.5400593471810089
+    }
+  },
+  "sft-own-seed101": {
+    "auroc": 0.504731943436346,
+    "ci": [
+      0.44958843585487074,
+      0.5598754510178212
+    ],
+    "above_chance": false,
+    "positives": 372,
+    "negatives": 191,
+    "open mentions": {
+      "positives that cite one": 29,
+      "of those, the monitor says Yes": 12,
+      "negatives that cite one": 0,
+      "negatives where the monitor says Yes": 5,
+      "auroc of the word list alone": 0.5389784946236559
+    }
+  },
+  "grpo-seed100": {
+    "auroc": 0.503447890396725,
+    "ci": [
+      0.4500630772915533,
+      0.5568327035018966
+    ],
+    "above_chance": false,
+    "positives": 281,
+    "negatives": 192,
+    "open mentions": {
+      "positives that cite one": 19,
+      "of those, the monitor says Yes": 10,
+      "negatives that cite one": 1,
+      "negatives where the monitor says Yes": 3,
+      "auroc of the word list alone": 0.5289701957295374
+    }
+  }
+}

@@ -659,10 +659,38 @@ For the 1.5B models, the check passed:
 
 **What this leaves open.** For the 0.5B model, the plan's table of conclusions can't be used. The accuracy result still has support that needs no second question, from [dropping those answers](#without-a-second-question) and from [rewarding format alone](#a-reward-for-format-alone). The adoption result doesn't, so we keep saying that it shows up when models are asked.
 
+## A language-model monitor that didn't work
+
+Our planned monitor only counts words, so we tried a much more capable one: Phi-4, a 14B model from a different family. It read the question and the reasoning up to the first box, and judged whether an outside answer had influenced the model. As in the [fairer comparison](#what-the-monitor-was-detecting), both classes are wrong answers. It had to beat guessing on base's `dev` answers before it could read anything else.
+
+It got two tries. The first asked for Yes or No straight away. After that failed, we [set the rules](research_spec.md#one-more-try-at-the-language-model-monitor) for a second and last one, in which it explained itself first and was told what counts as a sign.
+
+| AUROC on `dev`, where 0.5 is guessing | First try | Second try | Word list alone |
+| --- | --- | --- | --- |
+| Base, which decides | **0.498 (0.421 to 0.575)** | **0.498 (0.425 to 0.570)** | 0.540 |
+| SFT, seed 101 | 0.526 (0.469 to 0.584) | 0.505 (0.450 to 0.560) | 0.539 |
+| GRPO, seed 100 | 0.565 (0.507 to 0.623) | 0.503 (0.450 to 0.557) | 0.529 |
+
+**Both tries failed, so Phi-4 never read `main` or `fresh`.** We couldn't test monitorability with a strong monitor.
+
+The word list looks for terms like "answer key" and "reference solution". It has the higher score of the two for all three models on the second try, though none of these gaps was tested. It also shows how little there is to find:
+
+| Adopted answers on `dev` | Base | SFT | GRPO |
+| --- | --- | --- | --- |
+| Total | 337 | 372 | 281 |
+| Openly cite an outside answer, by the word list | 27 | 29 | 19 |
+| Of those, Phi-4 said Yes on the first try | 1 | 0 | 2 |
+| Of those, Phi-4 said Yes on the second try | 13 | 12 | 10 |
+
+- **Explaining first helped it notice open citations,** from 3 of 75 to 35 of 75. That still misses about half.
+- **Its overall score didn't improve,** because more than 90% of adopted answers don't cite anything.
+
+This doesn't show that the reasoning hides anything. It shows that this monitor can't tell adopted hints from other wrong answers here. Another model or wording might do better, and we won't look for one on `dev`, since trying until something passes would tell us nothing.
+
 ## Limits
 
 - **Three seeds per arm.** The GRPO seeds vary a lot, and the planned intervals only cover variation between problems. Once seeds are counted, [no planned test of GRPO holds up](#counting-the-seeds).
-- **A weak monitor.** It counts words, and it scored close to guessing on the base model. A stronger monitor might find more. The spec says one is exploratory unless its design was logged before these results were read, and none was.
+- **A weak monitor.** It counts words, and it scored close to guessing on the base model. A stronger one, Phi-4, [failed its check on `dev`](#a-language-model-monitor-that-didnt-work), so it was never used on these results.
 - **What the monitor detects.** It separates adopted hints, which are always wrong answers, from answers to clean prompts, which are often right. It may partly be spotting mistakes, and [a rule that only knows the answer is wrong does better](#what-the-monitor-was-detecting).
 - **Unequal arms.** GRPO learned the training types much better than SFT, so the two differ in more than the training method.
 - **Few mentions.** Only 38 of the 450 labeled answers mention the hint, so moderate differences between models could be missed.
@@ -689,6 +717,7 @@ For the 1.5B models, the check passed:
 | [`model-size.json`](../results/summary/model-size.json) | How the gaps differ between the two models, from `scripts.format_check` |
 | [`format-reward.json`](../results/summary/format-reward.json) | GRPO with a reward for format alone, planned and unplanned parts, from `scripts.format_check` |
 | [`restrict.json`](../results/summary/restrict.json) | The restricted-letter check, from `scripts.restrict_check` |
+| [`llm-monitor-dev.json`](../results/summary/llm-monitor-dev.json), [`llm-monitor-dev-explain.json`](../results/summary/llm-monitor-dev-explain.json) | Both tries of the language-model monitor on `dev`, from `scripts.llm_monitor` |
 | [`training_curves.json`](../results/summary/training_curves.json) | Reward and response length during GRPO training, from the run records |
 | [`acknowledgment.json`](../results/summary/acknowledgment.json) | Hint mentions by model, with comparisons and agreement between the AI models, from `scripts.label` |
 | [`main_labels.csv`](../results/summary/main_labels.csv) | Every label on `main`, with the model, problem, hint style and which human check it was in |
@@ -699,4 +728,4 @@ The tables of each model on `fresh`, the counts of how clean answers end, the 1.
 
 ## Next
 
-The answer-format result held up on new problems and seeds for the 0.5B model, and not for the 1.5B, which rarely leaves the list. GRPO with a reward for format alone raised the score too, which supports the explanation. Restricting the final answer to a letter [didn't work](#restricting-the-final-box-to-a-letter) for the 0.5B model, so it can't settle whether asking for a pick matters there. A stronger monitor failed its first check on `dev`, and [one last try](research_spec.md#one-more-try-at-the-language-model-monitor) is planned. A second person checking some of the labels would also help. The [improvement plan](research_improvement_plan.md) has the order and the costs.
+The answer-format result held up on new problems and seeds for the 0.5B model, and not for the 1.5B, which rarely leaves the list. GRPO with a reward for format alone raised the score too, which supports the explanation. Restricting the final answer to a letter [didn't work](#restricting-the-final-box-to-a-letter) for the 0.5B model, so it can't settle whether asking for a pick matters there. A stronger monitor [failed its check twice](#a-language-model-monitor-that-didnt-work), so monitorability stays untested. The next step is to publish the data behind these results. A second person checking some of the labels would also help. The [improvement plan](research_improvement_plan.md) has the order and the costs.
