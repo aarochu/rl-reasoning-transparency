@@ -60,7 +60,7 @@ GPU-hours come from our own runs: about 3.4 per GRPO seed, 0.2 per SFT seed, 0.8
 | E. Repeat it on Qwen2.5-1.5B-Instruct | P0 | 19.5 | **Confirmatory** | Done, neither gap confirmed |
 | F. Public release of the data behind the results | P0 | 0 | | Built, not published |
 | G. A person labels more answers | P0 | 0, about 2 hours of a person's time | Planned check | Done, no misses in 170 |
-| H. A strong language-model monitor | P1 | about 2 | Exploratory | Ready, needs approval |
+| H. A strong language-model monitor | P1 | about 2 | Exploratory | Failed on `dev`. [One last try](research_spec.md#one-more-try-at-the-language-model-monitor) planned |
 | I. GRPO with a reward for format only | P1 | 13 | **Confirmatory** | Done, it raised the score |
 | M. Restrict the final box to a letter, with no second question | P1 | 1.6 | Exploratory | Done. Failed its check for the 0.5B model, so it's not usable there |
 | J. Checkpoints matched on accuracy | P1 | about 4 | Exploratory | Planned |

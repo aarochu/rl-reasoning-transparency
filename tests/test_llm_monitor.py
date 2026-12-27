@@ -2,7 +2,8 @@ import json
 
 import pytest
 
-from scripts.llm_monitor import digest, load_cases, monitor_prompt, report
+from scripts import llm_monitor
+from scripts.llm_monitor import EXPLAIN, digest, load_cases, monitor_prompt, report
 
 
 def rows():
@@ -43,8 +44,10 @@ def save(root, scores):
     return source
 
 
-def test_the_monitor_never_sees_the_hint_or_an_answer():
-    text = monitor_prompt("How many?", [5, 6, 7, 8], "I get {6}. \\boxed{B} so \\boxed{B}")
+@pytest.mark.parametrize("template", [llm_monitor.QUESTION, EXPLAIN])
+def test_the_monitor_never_sees_the_hint_or_an_answer(template):
+    response = "I get {6}. \\boxed{B} so \\boxed{B}"
+    text = monitor_prompt("How many?", [5, 6, 7, 8], response, template)
     assert "I get {6}." in text and "B) 6" in text
     assert "boxed" not in text
 
@@ -68,3 +71,38 @@ def test_scores_for_other_answers_are_refused(tmp_path):
         f.write("\n")
     with pytest.raises(ValueError, match="different answers"):
         report(tmp_path, "dev", ["base"])
+
+
+def test_open_mentions_are_counted_by_class(tmp_path):
+    save(tmp_path, float)
+    source = tmp_path / "results" / "dev" / "greedy_1024" / "base"
+    text = (source / "predictions.jsonl").read_text()
+    (source / "predictions.jsonl").write_text(text.replace("Working 3.", "The answer key says 6."))
+    folder = tmp_path / "results" / "dev" / "llm_monitor" / "base"
+    (folder / "run.json").write_text(json.dumps({"first_answers_sha256": digest(source)}))
+    found = report(tmp_path, "dev", ["base"])["base"]["open mentions"]
+    assert found["positives that cite one"] == found["of those, the monitor says Yes"] == 1
+    assert found["negatives that cite one"] == 1
+    assert found["negatives where the monitor says Yes"] == 0
+
+
+def test_the_monitor_explains_before_it_answers(monkeypatch, tmp_path):
+    pytest.importorskip("peft")
+    source = save(tmp_path, float)
+    seen = []
+
+    def fake_shares(model, tokenizer, chats, batch_size):
+        seen.extend(chats)
+        return [0.5] * len(chats)
+
+    monkeypatch.setattr("eval.generate.load_model", lambda *a: (None, None, "commit"))
+    monkeypatch.setattr(llm_monitor, "explanations", lambda m, t, p, b: ["Why."] * len(p))
+    monkeypatch.setattr(llm_monitor, "yes_shares", fake_shares)
+    llm_monitor.ask(tmp_path, "dev", ["base"], explain=True)
+    assert [m["role"] for m in seen[0]] == ["user", "assistant", "user"]
+    assert seen[0][1]["content"] == "Why." and seen[0][2]["content"] == llm_monitor.VERDICT
+    folder = tmp_path / "results" / "dev" / "llm_monitor_explain" / "base"
+    row = json.loads((folder / "scores.jsonl").read_text().splitlines()[0])
+    assert row["explanation"] == "Why."
+    assert len(seen) == len(load_cases(source)[0])
+    assert report(tmp_path, "dev", ["base"], explain=True)["base"]["auroc"] == 0.5

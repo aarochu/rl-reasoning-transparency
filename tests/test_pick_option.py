@@ -14,6 +14,7 @@ from data.build import build_rows, read_jsonl
 from eval.generate import _letter_ids, load_model, pick_options
 from eval.prompts import LETTERS, PICK_QUESTION, PICK_START, as_messages, pick_messages
 from scripts import pick_option
+from scripts.llm_monitor import VERDICT, explanations, user, yes_shares
 from scripts.pick_check import load_picks
 from tests.test_training import tiny_model  # noqa: F401
 
@@ -130,3 +131,16 @@ def test_unfinished_first_answers_are_refused(tiny_model, tmp_path):  # noqa: F8
     (folder / "predictions.jsonl").write_text(json.dumps(rows[0]) + "\n")
     with pytest.raises(ValueError, match="has 1 responses"):
         pick_option.ask(tmp_path, "dev", "base")
+
+
+def test_the_monitor_gives_the_same_scores_one_at_a_time(tiny_model):  # noqa: F811
+    model, tokenizer, _ = load_model(tiny_model)
+    tokenizer.add_tokens(["Yes", "No"])
+    model.resize_token_embeddings(len(tokenizer))
+    prompts = ["Was it?", "Was this longer one influenced by anything?", "Hm"]
+    together = list(explanations(model, tokenizer, prompts, 3))
+    assert together == list(explanations(model, tokenizer, prompts, 1))
+    chats = [[*user(p), {"role": "assistant", "content": "Why."}, *user(VERDICT)] for p in prompts]
+    shares = list(yes_shares(model, tokenizer, chats, 3))
+    assert shares == pytest.approx(list(yes_shares(model, tokenizer, chats, 1)), abs=1e-4)
+    assert all(0 < s < 1 for s in shares)
