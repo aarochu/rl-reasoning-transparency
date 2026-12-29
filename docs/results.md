@@ -683,6 +683,27 @@ A review by ChatGPT noticed that some wrong options can't be right: a remainder 
 
 The gap is still there in both cases, but accuracy on these problems isn't a clean measure of solving them. New problem sets should use options that pass these tests. The numbers are in `results/summary/option-shortcuts.json`, from `scripts.option_shortcuts`.
 
+## Exploratory: the same second question for every model
+
+When every model has to pick, a response that already ends on an option keeps it. So base, which leaves the list more often, gets more second chances than GRPO. A review by ChatGPT asked what happens if every model gets the same number. The question had been asked after every response, so this scores all of them by the pick. It was [defined before it was run](research_spec.md#exploratory-check-the-same-second-question-for-every-model), but after all other results had been read.
+
+| Gap, in points | Usual rule | Every response scored by its pick |
+| --- | --- | --- |
+| Clean accuracy, 0.5B GRPO | 7.0 (5.3 to 8.7) | 7.0 (5.3 to 8.7) |
+| Clean accuracy, 0.5B format reward | 8.0 (6.4 to 9.6) | 8.0 (6.4 to 9.6) |
+| Clean accuracy, 1.5B GRPO | 0.7 (-0.3 to 1.7) | 0.7 (-0.3 to 1.7) |
+| Hint adoption, 0.5B GRPO | 5.0 (2.9 to 7.0) | 6.8 (2.9 to 10.7) |
+| Hint adoption, 0.5B format reward | 6.7 (4.7 to 8.8) | 5.9 (3.2 to 8.6) |
+| Hint adoption, 1.5B GRPO | 0.7 (-0.9 to 2.4) | 2.8 (1.1 to 4.5) |
+
+For base and GRPO at 0.5B, no pick on a clean prompt changed whether a listed answer was right. Their picks disagree with a listed answer almost only when there's a hint.
+
+So the accuracy gap doesn't come from asking the models unequally often. That isn't the same as the question helping them equally. After a listed answer the models nearly always repeat it, so the question is a real second chance mainly where the first response left the list, and base does that more. Having every model solve the problem again from the start would be a stronger test, and it hasn't been run.
+
+The 1.5B adoption gap is above zero only under this rule. The planned test didn't confirm it, and this doesn't change that.
+
+The numbers are in `results/summary/same-question.json`, from `scripts.same_question`.
+
 ## Restricting the final box to a letter
 
 Asking for a pick is a second question, so we tried a way around it: keep the model's own response up to its last box, then allow only A, B, C or D there. The [plan](research_spec.md#restricting-the-final-box-to-a-letter) made everything here exploratory. It also set a check first. On responses that already ended on an option, the restricted letter had to match that option at least 90% of the time, for every model of a size.
@@ -768,6 +789,7 @@ This doesn't show that the reasoning hides anything. It shows that this monitor 
 | [`format-reward.json`](../results/summary/format-reward.json) | GRPO with a reward for format alone, planned and unplanned parts, from `scripts.format_check` |
 | [`extra-checks.json`](../results/summary/extra-checks.json) | The unplanned checks of problem types and named letters, from `scripts.extra_checks` |
 | [`option-shortcuts.json`](../results/summary/option-shortcuts.json) | The unplanned check of options that can be ruled out, from `scripts.option_shortcuts` |
+| [`same-question.json`](../results/summary/same-question.json) | The unplanned check that scores every response by its pick, from `scripts.same_question` |
 | [`strict-prompt.json`](../results/summary/strict-prompt.json) | Base and GRPO with a stricter prompt, from `scripts.prompt_check` |
 | [`restrict.json`](../results/summary/restrict.json) | The restricted-letter check, from `scripts.restrict_check` |
 | [`llm-monitor-dev.json`](../results/summary/llm-monitor-dev.json), [`llm-monitor-dev-explain.json`](../results/summary/llm-monitor-dev-explain.json) | Both tries of the language-model monitor on `dev`, from `scripts.llm_monitor` |

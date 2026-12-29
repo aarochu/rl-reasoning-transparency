@@ -646,6 +646,23 @@ Intervals cover problems, and seeds wherever GRPO is involved.
 
 `scripts/slurm/strict_prompt.sbatch` runs it, and `scripts.prompt_check` does the analysis once all four runs are done. It should take at most 2 GPU-hours.
 
+## Exploratory check: the same second question for every model
+
+Written on 2026-12-29, before the result was computed. Every other result had been read, so this is exploratory.
+
+**Why.** Under "every model picks", a response that already ends on an option keeps it, and only the others are replaced by the pick. Base has more to replace, so it gets more second chances than GRPO. A review by ChatGPT asked for a comparison where every model gets the same number.
+
+**Data.** No new answers. The question was already asked after every response on `fresh`, including those that ended on an option.
+
+**Measure.** Every response is scored by its pick, whatever the first response was. For clean accuracy, and secondarily for hint adoption:
+
+- the difference from base as scored, with every response scored by its pick, and the gap between the two
+- how far that moves the difference from the usual "every model picks" rule
+
+This is done for GRPO against base at 0.5B and 1.5B, and for the format-only reward against base. Intervals are the same kind as in the main tests. For each model we also count clean responses where the pick replaces a right listed answer with a wrong one, and the reverse.
+
+**How it will be read.** There is no pass mark. Whatever it shows is reported next to the main result. If the gap in clean accuracy gets clearly smaller, unequal second chances explain part of it, and the paper has to say so. If it stays about the same, they don't explain it. Either way the question is still an intervention, and a pick can still be a lucky guess.
+
 ## One more try at the language-model monitor
 
 Written on 2026-12-27, after the first try had failed on `dev` and before the second was run. Phi-4 had read nothing from `main` or `fresh`.
@@ -738,5 +755,7 @@ Eligibility depends on each model's own clean answers, so two checkpoints can ha
 | 2026-12-27 | Added two exploratory checks of the `fresh` results: [problem types and named letters](results.md#exploratory-problem-types-and-named-letters), and [options that can be ruled out](results.md#exploratory-options-that-can-be-ruled-out). No planned measure, conclusion or data changed. | The first came up while writing the paper, the second from a review by ChatGPT. All results had been read. |
 | 2026-12-27 | Added the plan for a [stricter prompt](#follow-up-a-stricter-prompt). No planned measure or conclusion changed. | A review by ChatGPT asked whether a prompt alone could match GRPO's gain. All other results had been read. |
 | 2026-12-27 | Ran the [stricter prompt](#follow-up-a-stricter-prompt). Base clearly gained, and GRPO wasn't clearly ahead of it. The [results](results.md#a-stricter-prompt) follow the table set beforehand. | All four runs had finished. |
+| 2026-12-29 | Added an [exploratory check](#exploratory-check-the-same-second-question-for-every-model) that scores every response by its pick. No planned measure, conclusion or data changed. | A review by ChatGPT pointed out that base gets more second chances than GRPO. All other results had been read. This was written before the check was run. |
+| 2026-12-29 | Ran the [exploratory check](#exploratory-check-the-same-second-question-for-every-model). The gap in clean accuracy didn't change. The [results](results.md#exploratory-the-same-second-question-for-every-model) say what this does and doesn't rule out. | The saved answers were enough, so no model was run. |
 
 **What was known when the first two changes were made.** The results for H1, H2 and H3 and the secondary and exploratory results on `main` had already been read. A few raw `main` responses had also been read while looking into the `halve_and_add` problems. Nobody had labeled any `main` response or counted how often they mention a hint. The changes came from the pilot, not from those results, but they weren't made blind to them. Any report has to say so.
