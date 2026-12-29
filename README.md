@@ -12,19 +12,21 @@ On Qwen2.5-0.5B-Instruct and synthetic math problems, a lot of it. The untrained
 | Gain from a reward for ending on any option, right or wrong | +3.9 (0.7 to 7.1) |
 | Gain from a stricter prompt, with no training | +4.3 (1.1 to 7.5) |
 
+The gap also appeared on questions we didn't write. On 1,002 questions from a multiple-choice version of GSM8K, GRPO gained 5.2 points as usually scored and 0.3 when every model had to pick. The gap was 4.8 points (3.4 to 6.2), again predicted in advance.
+
 **What limits this**
 
 - On Qwen2.5-1.5B-Instruct, which rarely leaves the list, the gap was 0.7 points (-0.3 to 1.7) and wasn't confirmed.
 - About half of the gap comes from option letters that the model names outside the answer box, where the scorer doesn't look.
 - One of the eight problem types drives much of the as-scored gains. The gap is still there without it.
 - About half of the problems have a wrong option that can be ruled out without solving them. The gap is smaller on the rest (3.8 points) but still clear.
-- This is two small models from one family, with three training seeds each. It doesn't show that GRPO taught the model nothing.
+- This is two small models from one family, with three training seeds each, and everything tested is math. It doesn't show that GRPO taught the model nothing.
 
 Others had already shown that gains from this kind of training can be gains in answer format. The [reading notes](docs/literature.md#closer-work-found-on-2026-12-27) credit them. All numbers and limits are on the [results page](docs/results.md).
 
 ## Data
 
-Every response, pick and label is archived on Zenodo at [10.5281/zenodo.25684396](https://doi.org/10.5281/zenodo.25684396), with the code and the commands that recompute the results without a GPU. Model weights and job logs aren't included.
+Every response, pick and label is archived on Zenodo at [10.5281/zenodo.25684396](https://doi.org/10.5281/zenodo.25684396), with the code and the commands that recompute the results without a GPU. Model weights and job logs aren't included. The answers to the public benchmarks came later and aren't in it yet.
 
 ## The original question
 

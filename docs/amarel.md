@@ -56,6 +56,8 @@ The `gpu` partition also has a few older Volta machines that our PyTorch version
 sinfo -p gpu -N -o "%N %f"
 ```
 
+If every job fails within seconds with an `uncorrectable ECC error`, a GPU on that machine is broken. `sacct` shows which machine it was. Submit again with `--exclude=<machine>`.
+
 Don't change the PyTorch version to fit an older GPU. That could make new runs differ slightly from earlier ones.
 
 A crashed job disappears from `squeue` just like a finished one. To see how it ended:
@@ -224,7 +226,7 @@ This scores 11 models that already exist on two public sets. The [plan is in the
 uv run --frozen --extra gpu python -m scripts.build_benchmark configs/benchmarks/*.yaml
 ```
 
-Then start all 11 jobs, for about 3 GPU-hours, which is a guess:
+Then start all 11 jobs. They took 2.6 GPU-hours:
 
 ```bash
 sbatch scripts/slurm/benchmarks.sbatch

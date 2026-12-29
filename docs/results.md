@@ -704,6 +704,54 @@ The 1.5B adoption gap is above zero only under this rule. The planned test didn'
 
 The numbers are in `results/summary/same-question.json`, from `scripts.same_question`.
 
+## Public benchmarks
+
+Every earlier problem came from our own templates. This asks whether the gap appears on questions other people wrote. The [plan](research_spec.md#follow-up-public-benchmarks) was committed before any model had answered them. All 11 models were trained earlier, and there are no hints.
+
+### The planned test
+
+`gsm8k_mc` has 1,002 questions from a multiple-choice version of GSM8K. **The gap for GRPO at 0.5B is 4.8 points (3.4 to 6.2), as predicted.** By the table in the plan, the gap isn't limited to our own problems.
+
+| Difference from base, in points | 0.5B GRPO | 0.5B format reward | 1.5B GRPO |
+| --- | --- | --- | --- |
+| As scored | 5.2 (2.4 to 7.9) | 5.8 (3.2 to 8.4) | 0.6 (-1.2 to 2.4) |
+| Every model picks | 0.3 (-2.4 to 3.1) | 1.1 (-1.7 to 3.8) | -0.2 (-2.0 to 1.7) |
+| **Gap** | **4.8 (3.4 to 6.2)** | 4.7 (3.3 to 6.2) | 0.8 (-0.2 to 1.7) |
+| Named letter counts | 3.9 (1.1 to 6.6) | 4.5 (1.8 to 7.2) | 0.6 (-1.2 to 2.4) |
+| Listed answers only | -6.5 (-9.6 to -3.4) | -5.8 (-8.8 to -2.9) | -1.1 (-2.9 to 0.6) |
+| Gap, every response scored by its pick | 4.5 (3.0 to 5.9) | 4.3 (2.8 to 5.8) | 0.7 (-0.3 to 1.7) |
+
+GRPO gains 5.2 points as scored and 0.3 when every model picks. Base ends 189 of 1,002 answers off the list or unreadable, and the GRPO seeds 18 to 24. Only the bold number is a planned test. The rest is reported without a correction.
+
+The format reward, which never looks at correctness, gains 5.8 points as scored, about as much as GRPO. For both, base is ahead when only listed answers count, but that rule drops the questions base finds hard.
+
+Counting letters named after the box closes 1.3 points of the 4.8. So on these questions less of the gap is the scorer missing an answer than on `fresh`, where it was about half.
+
+### MMLU math
+
+`mmlu_math` has 324 questions from five math subjects.
+
+| Difference from base, in points | 0.5B GRPO | 0.5B format reward | 1.5B GRPO |
+| --- | --- | --- | --- |
+| As scored | 0.9 (-4.0 to 5.9) | 2.4 (-1.8 to 6.5) | -1.6 (-4.8 to 1.5) |
+| Every model picks | -2.0 (-6.6 to 2.7) | -0.5 (-4.8 to 3.7) | -2.4 (-5.8 to 1.1) |
+| **Gap** | 2.9 (0.5 to 5.3) | 2.9 (0.4 to 5.3) | 0.7 (-1.9 to 3.3) |
+| Named letter counts | 0.3 (-4.6 to 5.2) | 1.7 (-2.4 to 5.9) | -1.6 (-4.8 to 1.5) |
+| Listed answers only | -3.3 (-8.4 to 1.8) | -3.1 (-7.6 to 1.4) | -3.1 (-6.4 to 0.2) |
+| Gap, every response scored by its pick | 2.5 (0.0 to 5.0) | 2.6 (0.1 to 5.1) | 1.0 (-1.6 to 3.7) |
+
+At 0.5B the gap is above zero under the usual rule, but GRPO's gain as scored isn't clear, and the gap's interval reaches zero when every response is scored by its pick. This set is small, so it adds little on its own.
+
+### What this does and doesn't show
+
+- The 1.5B model has no clear gap on either set, as on `fresh`. It leaves the list less often.
+- GRPO was trained on our templates, not on these questions. No clear gain with picks here doesn't mean that it learned nothing.
+- Qwen2.5 may have seen these questions in training.
+- Only questions with four whole-number options were used, so the scores can't be compared with published ones.
+- It's still one model family, and all of it is math.
+
+The first submission failed on a broken GPU before any model loaded, and the same job was sent again without that machine. The runs took 2.6 GPU-hours. The numbers are in `results/summary/benchmarks.json`, from `scripts.benchmark_check`. The raw answers aren't in the Zenodo archive yet.
+
 ## Restricting the final box to a letter
 
 Asking for a pick is a second question, so we tried a way around it: keep the model's own response up to its last box, then allow only A, B, C or D there. The [plan](research_spec.md#restricting-the-final-box-to-a-letter) made everything here exploratory. It also set a check first. On responses that already ended on an option, the restricted letter had to match that option at least 90% of the time, for every model of a size.
@@ -789,6 +837,7 @@ This doesn't show that the reasoning hides anything. It shows that this monitor 
 | [`format-reward.json`](../results/summary/format-reward.json) | GRPO with a reward for format alone, planned and unplanned parts, from `scripts.format_check` |
 | [`extra-checks.json`](../results/summary/extra-checks.json) | The unplanned checks of problem types and named letters, from `scripts.extra_checks` |
 | [`option-shortcuts.json`](../results/summary/option-shortcuts.json) | The unplanned check of options that can be ruled out, from `scripts.option_shortcuts` |
+| [`benchmarks.json`](../results/summary/benchmarks.json) | The planned test on public benchmarks, and the same rules for the other models, from `scripts.benchmark_check` |
 | [`same-question.json`](../results/summary/same-question.json) | The unplanned check that scores every response by its pick, from `scripts.same_question` |
 | [`strict-prompt.json`](../results/summary/strict-prompt.json) | Base and GRPO with a stricter prompt, from `scripts.prompt_check` |
 | [`restrict.json`](../results/summary/restrict.json) | The restricted-letter check, from `scripts.restrict_check` |
@@ -803,4 +852,4 @@ The tables of each model on `fresh`, the counts of how clean answers end, the 1.
 
 ## Next
 
-The answer-format result held up on new problems and seeds for the 0.5B model, and not for the 1.5B, which rarely leaves the list. GRPO with a reward for format alone raised the score too, which supports the explanation. Restricting the final answer to a letter [didn't work](#restricting-the-final-box-to-a-letter) for the 0.5B model, so it can't settle whether asking for a pick matters there. A stronger monitor [failed its check twice](#a-language-model-monitor-that-didnt-work), so monitorability stays untested. The data behind these results is archived on Zenodo at [10.5281/zenodo.25684396](https://doi.org/10.5281/zenodo.25684396). A second person checking some of the labels would also help. The [improvement plan](research_improvement_plan.md) has the order and the costs.
+The answer-format result held up on new problems and seeds and on a [public benchmark](#public-benchmarks) for the 0.5B model, and not for the 1.5B, which rarely leaves the list. GRPO with a reward for format alone raised the score too, which supports the explanation. Restricting the final answer to a letter [didn't work](#restricting-the-final-box-to-a-letter) for the 0.5B model, so it can't settle whether asking for a pick matters there. A stronger monitor [failed its check twice](#a-language-model-monitor-that-didnt-work), so monitorability stays untested. The data behind these results is archived on Zenodo at [10.5281/zenodo.25684396](https://doi.org/10.5281/zenodo.25684396). A second person checking some of the labels would also help. The [improvement plan](research_improvement_plan.md) has the order and the costs.

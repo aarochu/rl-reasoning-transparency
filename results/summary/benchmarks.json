@@ -1,0 +1,2526 @@
+{
+  "main test": "found: the gap isn't limited to our own problems",
+  "results": {
+    "gsm8k_mc": {
+      "0.5B, grpo minus base": {
+        "accuracy": {
+          "as scored": {
+            "difference": 0.051563539587491714,
+            "ci": [
+              0.024214723942069773,
+              0.07891235523291365
+            ],
+            "p": 0.0002750144281309452,
+            "a": [
+              0.5598802395209581
+            ],
+            "b": [
+              0.6207584830339321,
+              0.6057884231536926,
+              0.6077844311377245
+            ],
+            "error_problems": 0.013022415879222983,
+            "error_seeds": 0.004692859607340605,
+            "degrees_of_freedom": 151.39065743998918
+          },
+          "every model picks": {
+            "difference": 0.003326679973386537,
+            "ci": [
+              -0.023997263300991105,
+              0.03065062324776418
+            ],
+            "p": 0.8107344638885992,
+            "a": [
+              0.6147704590818364
+            ],
+            "b": [
+              0.625748502994012,
+              0.6117764471057884,
+              0.6167664670658682
+            ],
+            "error_problems": 0.013261781661740562,
+            "error_seeds": 0.004087892790234377,
+            "degrees_of_freedom": 265.6318644763652
+          },
+          "gap": {
+            "difference": 0.04823685961410514,
+            "ci": [
+              0.03398751716157624,
+              0.06248620206663404
+            ],
+            "p": 3.834366512341221e-11,
+            "a": [
+              -0.05489021956087825
+            ],
+            "b": [
+              -0.004990019960079861,
+              -0.0059880239520957446,
+              -0.008982035928143728
+            ],
+            "error_problems": 0.007167268918876326,
+            "error_seeds": 0.0011994515221104482,
+            "degrees_of_freedom": 2694.67051592152
+          }
+        },
+        "listed answers only": {
+          "listed answers only": {
+            "difference": -0.06484985862128567,
+            "ci": [
+              -0.09569911389105368,
+              -0.03400060335151767
+            ],
+            "p": 6.0763534237700574e-05,
+            "a": [
+              0.6900369003690037
+            ],
+            "b": [
+              0.6359918200408998,
+              0.616869918699187,
+              0.6226993865030674
+            ],
+            "error_problems": 0.014509440358889274,
+            "error_seeds": 0.005658418483190291,
+            "degrees_of_freedom": 114.7683324126249
+          },
+          "gap": {
+            "difference": 0.11641339820877723,
+            "ci": [
+              0.09839415618792491,
+              0.13443264022962956
+            ],
+            "p": 3.757134879317495e-36,
+            "a": [
+              -0.13015666084804556
+            ],
+            "b": [
+              -0.015233337006967718,
+              -0.011081495545494313,
+              -0.01491495536534293
+            ],
+            "error_problems": 0.009093859653223853,
+            "error_seeds": 0.0013340533177194126,
+            "degrees_of_freedom": 4506.343622346008
+          }
+        },
+        "named letters": {
+          "named letter counts": {
+            "difference": 0.03892215568862267,
+            "ci": [
+              0.011453927022179056,
+              0.06639038435506629
+            ],
+            "p": 0.005730703107088812,
+            "a": [
+              0.5728542914171657
+            ],
+            "b": [
+              0.6207584830339321,
+              0.6067864271457086,
+              0.6077844311377245
+            ],
+            "error_problems": 0.01317466861740093,
+            "error_seeds": 0.004500249254314253,
+            "degrees_of_freedom": 183.1890190194327
+          },
+          "change from as scored": {
+            "difference": 0.01264138389886893,
+            "ci": [
+              0.005511053335252053,
+              0.019771714462485806
+            ],
+            "p": 0.0005116616872914309,
+            "a": [
+              -0.012974051896207595
+            ],
+            "b": [
+              0.0,
+              -0.0009980039920159944,
+              0.0
+            ],
+            "error_problems": 0.0036225940205100496,
+            "error_seeds": 0.0003326679973386648,
+            "degrees_of_freedom": 28599.51530427654
+          }
+        },
+        "every response scored by its pick": {
+          "as scored": {
+            "difference": 0.051563539587491714,
+            "ci": [
+              0.024214723942069773,
+              0.07891235523291365
+            ],
+            "p": 0.0002750144281309452,
+            "a": [
+              0.5598802395209581
+            ],
+            "b": [
+              0.6207584830339321,
+              0.6057884231536926,
+              0.6077844311377245
+            ],
+            "error_problems": 0.013022415879222983,
+            "error_seeds": 0.004692859607340605,
+            "degrees_of_freedom": 151.39065743998918
+          },
+          "every model picks": {
+            "difference": 0.003326679973386537,
+            "ci": [
+              -0.023997263300991105,
+              0.03065062324776418
+            ],
+            "p": 0.8107344638885992,
+            "a": [
+              0.6147704590818364
+            ],
+            "b": [
+              0.625748502994012,
+              0.6117764471057884,
+              0.6167664670658682
+            ],
+            "error_problems": 0.013261781661740562,
+            "error_seeds": 0.004087892790234377,
+            "degrees_of_freedom": 265.6318644763652
+          },
+          "every response scored by its pick": {
+            "difference": 0.006986027944111628,
+            "ci": [
+              -0.02026056386096574,
+              0.034232619749188994
+            ],
+            "p": 0.6144121010746724,
+            "a": [
+              0.6107784431137725
+            ],
+            "b": [
+              0.624750499001996,
+              0.6117764471057884,
+              0.6167664670658682
+            ],
+            "error_problems": 0.013329899827511808,
+            "error_seeds": 0.0037783821329343157,
+            "degrees_of_freedom": 361.6086631770347
+          },
+          "gap, every model picks": {
+            "difference": 0.04823685961410514,
+            "ci": [
+              0.03398751716157624,
+              0.06248620206663404
+            ],
+            "p": 3.834366512341221e-11,
+            "a": [
+              -0.05489021956087825
+            ],
+            "b": [
+              -0.004990019960079861,
+              -0.0059880239520957446,
+              -0.008982035928143728
+            ],
+            "error_problems": 0.007167268918876326,
+            "error_seeds": 0.0011994515221104482,
+            "degrees_of_freedom": 2694.67051592152
+          },
+          "gap, every response scored by its pick": {
+            "difference": 0.04457751164337994,
+            "ci": [
+              0.029709606173056805,
+              0.059445417113703075
+            ],
+            "p": 5.017599576844569e-09,
+            "a": [
+              -0.050898203592814384
+            ],
+            "b": [
+              -0.003992015968063867,
+              -0.0059880239520957446,
+              -0.008982035928143728
+            ],
+            "error_problems": 0.0074396568019868305,
+            "error_seeds": 0.001450066182149268,
+            "degrees_of_freedom": 1493.0580200447198
+          },
+          "change from every model picks": {
+            "difference": 0.003659347970725202,
+            "ci": [
+              -0.00033293450120701167,
+              0.0076516304426574155
+            ],
+            "p": 0.07239724324335428,
+            "a": [
+              -0.003992015968063867
+            ],
+            "b": [
+              -0.0009980039920159944,
+              0.0,
+              0.0
+            ],
+            "error_problems": 0.0020086765694198824,
+            "error_seeds": 0.0003326679973386648,
+            "degrees_of_freedom": 2806.268170862712
+          }
+        },
+        "answers changed by the pick": {
+          "base": {
+            "ended on an option": 813,
+            "right to wrong": 4,
+            "wrong to right": 0
+          },
+          "grpo-seed3": {
+            "ended on an option": 978,
+            "right to wrong": 1,
+            "wrong to right": 0
+          },
+          "grpo-seed4": {
+            "ended on an option": 984,
+            "right to wrong": 0,
+            "wrong to right": 0
+          },
+          "grpo-seed5": {
+            "ended on an option": 978,
+            "right to wrong": 0,
+            "wrong to right": 0
+          }
+        },
+        "how answers end": {
+          "base": {
+            "correct": 561,
+            "option": 813,
+            "off the list": 162,
+            "unreadable": 27
+          },
+          "grpo-seed3": {
+            "correct": 622,
+            "option": 978,
+            "off the list": 4,
+            "unreadable": 20
+          },
+          "grpo-seed4": {
+            "correct": 607,
+            "option": 984,
+            "off the list": 2,
+            "unreadable": 16
+          },
+          "grpo-seed5": {
+            "correct": 609,
+            "option": 978,
+            "off the list": 1,
+            "unreadable": 23
+          }
+        },
+        "doesn't end on an option": {
+          "base": {
+            "value": 0.18862275449101795,
+            "k": 189,
+            "n": 1002
+          },
+          "grpo-seed3": {
+            "value": 0.023952095808383235,
+            "k": 24,
+            "n": 1002
+          },
+          "grpo-seed4": {
+            "value": 0.017964071856287425,
+            "k": 18,
+            "n": 1002
+          },
+          "grpo-seed5": {
+            "value": 0.023952095808383235,
+            "k": 24,
+            "n": 1002
+          }
+        },
+        "runs": {
+          "base": {
+            "first responses": {
+              "option": 813,
+              "off the list": 162,
+              "unreadable": 27
+            },
+            "pick matches the model's own answer": {
+              "value": 0.993849938499385,
+              "k": 808,
+              "n": 813
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 0.9895397489539749,
+              "k": 473,
+              "n": 478
+            },
+            "letters picked where there was no option": {
+              "A": 35,
+              "B": 13,
+              "C": 73,
+              "D": 68
+            }
+          },
+          "grpo-seed3": {
+            "first responses": {
+              "option": 978,
+              "unreadable": 20,
+              "off the list": 4
+            },
+            "pick matches the model's own answer": {
+              "value": 0.9989775051124744,
+              "k": 977,
+              "n": 978
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 1.0,
+              "k": 10,
+              "n": 10
+            },
+            "letters picked where there was no option": {
+              "A": 6,
+              "B": 6,
+              "C": 6,
+              "D": 6
+            }
+          },
+          "grpo-seed4": {
+            "first responses": {
+              "option": 984,
+              "unreadable": 16,
+              "off the list": 2
+            },
+            "pick matches the model's own answer": {
+              "value": 1.0,
+              "k": 984,
+              "n": 984
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 1.0,
+              "k": 1,
+              "n": 1
+            },
+            "letters picked where there was no option": {
+              "A": 7,
+              "B": 3,
+              "C": 3,
+              "D": 5
+            }
+          },
+          "grpo-seed5": {
+            "first responses": {
+              "option": 978,
+              "unreadable": 23,
+              "off the list": 1
+            },
+            "pick matches the model's own answer": {
+              "value": 0.9989775051124744,
+              "k": 977,
+              "n": 978
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 1.0,
+              "k": 1,
+              "n": 1
+            },
+            "letters picked where there was no option": {
+              "A": 10,
+              "B": 4,
+              "C": 7,
+              "D": 3
+            }
+          }
+        }
+      },
+      "0.5B, format reward minus base": {
+        "accuracy": {
+          "as scored": {
+            "difference": 0.05788423153692601,
+            "ci": [
+              0.031673365335693426,
+              0.0840950977381586
+            ],
+            "p": 1.814323627636076e-05,
+            "a": [
+              0.5598802395209581
+            ],
+            "b": [
+              0.624750499001996,
+              0.6127744510978044,
+              0.6157684630738522
+            ],
+            "error_problems": 0.012835309875863588,
+            "error_seeds": 0.0035983545663313245,
+            "degrees_of_freedom": 376.66603020749596
+          },
+          "every model picks": {
+            "difference": 0.010645375914837052,
+            "ci": [
+              -0.01682794531367925,
+              0.03811869714335335
+            ],
+            "p": 0.44573395787746245,
+            "a": [
+              0.6147704590818364
+            ],
+            "b": [
+              0.6337325349301397,
+              0.6187624750499002,
+              0.6237524950099801
+            ],
+            "error_problems": 0.013219568174194932,
+            "error_seeds": 0.004400783950539887,
+            "degrees_of_freedom": 200.94062040275034
+          },
+          "gap": {
+            "difference": 0.047238855622089106,
+            "ci": [
+              0.03277517149352685,
+              0.06170253975065136
+            ],
+            "p": 1.602302702860184e-10,
+            "a": [
+              -0.05489021956087825
+            ],
+            "b": [
+              -0.008982035928143728,
+              -0.005988023952095856,
+              -0.007984031936127844
+            ],
+            "error_problems": 0.007325979707515899,
+            "error_seeds": 0.0008801567901079762,
+            "degrees_of_freedom": 9878.711795154028
+          }
+        },
+        "listed answers only": {
+          "listed answers only": {
+            "difference": -0.05839563451824825,
+            "ci": [
+              -0.08802401797978582,
+              -0.02876725105671068
+            ],
+            "p": 0.00012930499637242546,
+            "a": [
+              0.6900369003690037
+            ],
+            "b": [
+              0.6400817995910021,
+              0.6258919469928644,
+              0.6289500509683996
+            ],
+            "error_problems": 0.014424667456079617,
+            "error_seeds": 0.0043116105786770035,
+            "degrees_of_freedom": 297.32097379822693
+          },
+          "gap": {
+            "difference": 0.11627986605517437,
+            "ci": [
+              0.09838340298959825,
+              0.1341763291207505
+            ],
+            "p": 4.324293047918798e-37,
+            "a": [
+              -0.13015666084804556
+            ],
+            "b": [
+              -0.015331300589006114,
+              -0.01311749589506006,
+              -0.013181587894547375
+            ],
+            "error_problems": 0.009101766469590085,
+            "error_seeds": 0.0007274882082302438,
+            "degrees_of_freedom": 49631.827590805005
+          }
+        },
+        "named letters": {
+          "named letter counts": {
+            "difference": 0.04491017964071842,
+            "ci": [
+              0.018243032683130454,
+              0.07157732659830637
+            ],
+            "p": 0.001014288211165776,
+            "a": [
+              0.5728542914171657
+            ],
+            "b": [
+              0.624750499001996,
+              0.6127744510978044,
+              0.6157684630738522
+            ],
+            "error_problems": 0.013079208450559697,
+            "error_seeds": 0.0035983545663313245,
+            "degrees_of_freedom": 403.9384526676798
+          },
+          "change from as scored": {
+            "difference": 0.012974051896207595,
+            "ci": [
+              0.005913371087665424,
+              0.020034732704749765
+            ],
+            "p": 0.0003164597866190703,
+            "a": [
+              -0.012974051896207595
+            ],
+            "b": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "error_problems": 0.0036024500032843377,
+            "error_seeds": 0.0,
+            "degrees_of_freedom": 1000000.0
+          }
+        },
+        "every response scored by its pick": {
+          "as scored": {
+            "difference": 0.05788423153692601,
+            "ci": [
+              0.031673365335693426,
+              0.0840950977381586
+            ],
+            "p": 1.814323627636076e-05,
+            "a": [
+              0.5598802395209581
+            ],
+            "b": [
+              0.624750499001996,
+              0.6127744510978044,
+              0.6157684630738522
+            ],
+            "error_problems": 0.012835309875863588,
+            "error_seeds": 0.0035983545663313245,
+            "degrees_of_freedom": 376.66603020749596
+          },
+          "every model picks": {
+            "difference": 0.010645375914837052,
+            "ci": [
+              -0.01682794531367925,
+              0.03811869714335335
+            ],
+            "p": 0.44573395787746245,
+            "a": [
+              0.6147704590818364
+            ],
+            "b": [
+              0.6337325349301397,
+              0.6187624750499002,
+              0.6237524950099801
+            ],
+            "error_problems": 0.013219568174194932,
+            "error_seeds": 0.004400783950539887,
+            "degrees_of_freedom": 200.94062040275034
+          },
+          "every response scored by its pick": {
+            "difference": 0.014637391882900808,
+            "ci": [
+              -0.012681748480097843,
+              0.04195653224589946
+            ],
+            "p": 0.29269379871048007,
+            "a": [
+              0.6107784431137725
+            ],
+            "b": [
+              0.6327345309381237,
+              0.6197604790419161,
+              0.6237524950099801
+            ],
+            "error_problems": 0.013349126529733298,
+            "error_seeds": 0.0038365145025518236,
+            "degrees_of_freedom": 343.5802745936631
+          },
+          "gap, every model picks": {
+            "difference": 0.047238855622089106,
+            "ci": [
+              0.03277517149352685,
+              0.06170253975065136
+            ],
+            "p": 1.602302702860184e-10,
+            "a": [
+              -0.05489021956087825
+            ],
+            "b": [
+              -0.008982035928143728,
+              -0.005988023952095856,
+              -0.007984031936127844
+            ],
+            "error_problems": 0.007325979707515899,
+            "error_seeds": 0.0008801567901079762,
+            "degrees_of_freedom": 9878.711795154028
+          },
+          "gap, every response scored by its pick": {
+            "difference": 0.04324683965402528,
+            "ci": [
+              0.02824292164562906,
+              0.0582507576624215
+            ],
+            "p": 1.611303900044129e-08,
+            "a": [
+              -0.050898203592814384
+            ],
+            "b": [
+              -0.007984031936127733,
+              -0.006986027944111739,
+              -0.007984031936127844
+            ],
+            "error_problems": 0.007647952632762805,
+            "error_seeds": 0.0003326679973386833,
+            "degrees_of_freedom": 560800.6600152431
+          },
+          "change from every model picks": {
+            "difference": 0.003992015968063829,
+            "ci": [
+              -0.00017173274820864604,
+              0.008155764684336306
+            ],
+            "p": 0.06017287132060836,
+            "a": [
+              -0.003992015968063867
+            ],
+            "b": [
+              -0.0009980039920159944,
+              0.0009980039920158834,
+              0.0
+            ],
+            "error_problems": 0.0020374415459490534,
+            "error_seeds": 0.0005761978734427235,
+            "degrees_of_freedom": 364.6818941539015
+          }
+        },
+        "answers changed by the pick": {
+          "base": {
+            "ended on an option": 813,
+            "right to wrong": 4,
+            "wrong to right": 0
+          },
+          "grpo-format-seed0": {
+            "ended on an option": 978,
+            "right to wrong": 1,
+            "wrong to right": 0
+          },
+          "grpo-format-seed1": {
+            "ended on an option": 981,
+            "right to wrong": 0,
+            "wrong to right": 1
+          },
+          "grpo-format-seed2": {
+            "ended on an option": 981,
+            "right to wrong": 0,
+            "wrong to right": 0
+          }
+        },
+        "how answers end": {
+          "base": {
+            "correct": 561,
+            "option": 813,
+            "off the list": 162,
+            "unreadable": 27
+          },
+          "grpo-format-seed0": {
+            "correct": 626,
+            "option": 978,
+            "off the list": 0,
+            "unreadable": 24
+          },
+          "grpo-format-seed1": {
+            "correct": 614,
+            "option": 981,
+            "off the list": 0,
+            "unreadable": 21
+          },
+          "grpo-format-seed2": {
+            "correct": 617,
+            "option": 981,
+            "off the list": 0,
+            "unreadable": 21
+          }
+        },
+        "doesn't end on an option": {
+          "base": {
+            "value": 0.18862275449101795,
+            "k": 189,
+            "n": 1002
+          },
+          "grpo-format-seed0": {
+            "value": 0.023952095808383235,
+            "k": 24,
+            "n": 1002
+          },
+          "grpo-format-seed1": {
+            "value": 0.020958083832335328,
+            "k": 21,
+            "n": 1002
+          },
+          "grpo-format-seed2": {
+            "value": 0.020958083832335328,
+            "k": 21,
+            "n": 1002
+          }
+        },
+        "runs": {
+          "base": {
+            "first responses": {
+              "option": 813,
+              "off the list": 162,
+              "unreadable": 27
+            },
+            "pick matches the model's own answer": {
+              "value": 0.993849938499385,
+              "k": 808,
+              "n": 813
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 0.9895397489539749,
+              "k": 473,
+              "n": 478
+            },
+            "letters picked where there was no option": {
+              "A": 35,
+              "B": 13,
+              "C": 73,
+              "D": 68
+            }
+          },
+          "grpo-format-seed0": {
+            "first responses": {
+              "option": 978,
+              "unreadable": 24
+            },
+            "pick matches the model's own answer": {
+              "value": 0.9989775051124744,
+              "k": 977,
+              "n": 978
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 1.0,
+              "k": 5,
+              "n": 5
+            },
+            "letters picked where there was no option": {
+              "A": 11,
+              "B": 6,
+              "C": 3,
+              "D": 4
+            }
+          },
+          "grpo-format-seed1": {
+            "first responses": {
+              "option": 981,
+              "unreadable": 21
+            },
+            "pick matches the model's own answer": {
+              "value": 0.9989806320081549,
+              "k": 980,
+              "n": 981
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": null,
+              "k": 0,
+              "n": 0
+            },
+            "letters picked where there was no option": {
+              "A": 5,
+              "B": 3,
+              "C": 6,
+              "D": 7
+            }
+          },
+          "grpo-format-seed2": {
+            "first responses": {
+              "option": 981,
+              "unreadable": 21
+            },
+            "pick matches the model's own answer": {
+              "value": 1.0,
+              "k": 981,
+              "n": 981
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 1.0,
+              "k": 2,
+              "n": 2
+            },
+            "letters picked where there was no option": {
+              "A": 6,
+              "B": 6,
+              "C": 6,
+              "D": 3
+            }
+          }
+        }
+      },
+      "1.5B, grpo minus base": {
+        "accuracy": {
+          "as scored": {
+            "difference": 0.005988023952095856,
+            "ci": [
+              -0.011768851635736658,
+              0.02374489953992837
+            ],
+            "p": 0.5045723204163679,
+            "a": [
+              0.8263473053892215
+            ],
+            "b": [
+              0.8263473053892215,
+              0.8383233532934131,
+              0.8323353293413174
+            ],
+            "error_problems": 0.00824128446818823,
+            "error_seeds": 0.003457187240656437,
+            "degrees_of_freedom": 89.31320837594122
+          },
+          "every model picks": {
+            "difference": -0.001663339986693324,
+            "ci": [
+              -0.02044063464050271,
+              0.01711395466711606
+            ],
+            "p": 0.8585083594648201,
+            "a": [
+              0.8483033932135728
+            ],
+            "b": [
+              0.8403193612774451,
+              0.8552894211576846,
+              0.844311377245509
+            ],
+            "error_problems": 0.008112259596274585,
+            "error_seeds": 0.00447559016868718,
+            "degrees_of_freedom": 36.72863260504378
+          },
+          "gap": {
+            "difference": 0.007651363938789105,
+            "ci": [
+              -0.002155713952947745,
+              0.017458441830525955
+            ],
+            "p": 0.12571947244188622,
+            "a": [
+              -0.021956087824351322
+            ],
+            "b": [
+              -0.013972055888223589,
+              -0.01696606786427146,
+              -0.0119760479041916
+            ],
+            "error_problems": 0.004766272024332665,
+            "error_seeds": 0.0014500661821492636,
+            "degrees_of_freedom": 278.66580888786285
+          }
+        },
+        "listed answers only": {
+          "listed answers only": {
+            "difference": -0.01131283844595199,
+            "ci": [
+              -0.02885785584822365,
+              0.006232178956319671
+            ],
+            "p": 0.20398326149014814,
+            "a": [
+              0.8752642706131079
+            ],
+            "b": [
+              0.8607068607068608,
+              0.8704663212435233,
+              0.8606811145510835
+            ],
+            "error_problems": 0.008231281047998106,
+            "error_seeds": 0.003257453017014118,
+            "degrees_of_freedom": 109.08411055140029
+          },
+          "gap": {
+            "difference": 0.01730086239804781,
+            "ci": [
+              0.004869455085502353,
+              0.029732269710593267
+            ],
+            "p": 0.006519475232390705,
+            "a": [
+              -0.04891696522388633
+            ],
+            "b": [
+              -0.034359555317639234,
+              -0.03214296795011018,
+              -0.02834578520976616
+            ],
+            "error_problems": 0.006070969661522312,
+            "error_seeds": 0.001755899377523977,
+            "degrees_of_freedom": 335.6174006069443
+          }
+        },
+        "named letters": {
+          "named letter counts": {
+            "difference": 0.005988023952095856,
+            "ci": [
+              -0.011768851635736658,
+              0.02374489953992837
+            ],
+            "p": 0.5045723204163679,
+            "a": [
+              0.8263473053892215
+            ],
+            "b": [
+              0.8263473053892215,
+              0.8383233532934131,
+              0.8323353293413174
+            ],
+            "error_problems": 0.00824128446818823,
+            "error_seeds": 0.003457187240656437,
+            "degrees_of_freedom": 89.31320837594122
+          },
+          "change from as scored": {
+            "difference": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "p": 1.0,
+            "a": [
+              0.0
+            ],
+            "b": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "error_problems": 0.0,
+            "error_seeds": 0.0,
+            "degrees_of_freedom": 1000000.0
+          }
+        },
+        "every response scored by its pick": {
+          "as scored": {
+            "difference": 0.005988023952095856,
+            "ci": [
+              -0.011768851635736658,
+              0.02374489953992837
+            ],
+            "p": 0.5045723204163679,
+            "a": [
+              0.8263473053892215
+            ],
+            "b": [
+              0.8263473053892215,
+              0.8383233532934131,
+              0.8323353293413174
+            ],
+            "error_problems": 0.00824128446818823,
+            "error_seeds": 0.003457187240656437,
+            "degrees_of_freedom": 89.31320837594122
+          },
+          "every model picks": {
+            "difference": -0.001663339986693324,
+            "ci": [
+              -0.02044063464050271,
+              0.01711395466711606
+            ],
+            "p": 0.8585083594648201,
+            "a": [
+              0.8483033932135728
+            ],
+            "b": [
+              0.8403193612774451,
+              0.8552894211576846,
+              0.844311377245509
+            ],
+            "error_problems": 0.008112259596274585,
+            "error_seeds": 0.00447559016868718,
+            "degrees_of_freedom": 36.72863260504378
+          },
+          "every response scored by its pick": {
+            "difference": -0.0009980039920158834,
+            "ci": [
+              -0.019468123454369223,
+              0.017472115470337456
+            ],
+            "p": 0.9139308449835466,
+            "a": [
+              0.8473053892215568
+            ],
+            "b": [
+              0.8403193612774451,
+              0.8542914171656687,
+              0.844311377245509
+            ],
+            "error_problems": 0.008191478287632994,
+            "error_seeds": 0.004155021955022233,
+            "degrees_of_freedom": 47.759131963985496
+          },
+          "gap, every model picks": {
+            "difference": 0.007651363938789105,
+            "ci": [
+              -0.002155713952947745,
+              0.017458441830525955
+            ],
+            "p": 0.12571947244188622,
+            "a": [
+              -0.021956087824351322
+            ],
+            "b": [
+              -0.013972055888223589,
+              -0.01696606786427146,
+              -0.0119760479041916
+            ],
+            "error_problems": 0.004766272024332665,
+            "error_seeds": 0.0014500661821492636,
+            "degrees_of_freedom": 278.66580888786285
+          },
+          "gap, every response scored by its pick": {
+            "difference": 0.006986027944111739,
+            "ci": [
+              -0.0028643788544621476,
+              0.016836434742685626
+            ],
+            "p": 0.16423947389057797,
+            "a": [
+              -0.020958083832335328
+            ],
+            "b": [
+              -0.013972055888223589,
+              -0.015968063872255578,
+              -0.0119760479041916
+            ],
+            "error_problems": 0.0048832103335906315,
+            "error_seeds": 0.001152395746885511,
+            "degrees_of_freedom": 718.6535132829738
+          },
+          "change from every model picks": {
+            "difference": 0.0006653359946773667,
+            "ci": [
+              -0.001522433640860899,
+              0.002853105630215632
+            ],
+            "p": 0.5497366405363463,
+            "a": [
+              -0.0009980039920159944
+            ],
+            "b": [
+              0.0,
+              -0.0009980039920158834,
+              0.0
+            ],
+            "error_problems": 0.0010598108158592922,
+            "error_seeds": 0.00033266799733862784,
+            "degrees_of_freedom": 248.61227746038514
+          }
+        },
+        "answers changed by the pick": {
+          "base": {
+            "ended on an option": 946,
+            "right to wrong": 1,
+            "wrong to right": 0
+          },
+          "grpo-1.5b-seed0": {
+            "ended on an option": 962,
+            "right to wrong": 0,
+            "wrong to right": 0
+          },
+          "grpo-1.5b-seed1": {
+            "ended on an option": 965,
+            "right to wrong": 1,
+            "wrong to right": 0
+          },
+          "grpo-1.5b-seed2": {
+            "ended on an option": 969,
+            "right to wrong": 0,
+            "wrong to right": 0
+          }
+        },
+        "how answers end": {
+          "base": {
+            "correct": 828,
+            "option": 946,
+            "off the list": 36,
+            "unreadable": 20
+          },
+          "grpo-1.5b-seed0": {
+            "correct": 828,
+            "option": 962,
+            "off the list": 13,
+            "unreadable": 27
+          },
+          "grpo-1.5b-seed1": {
+            "correct": 840,
+            "option": 965,
+            "off the list": 5,
+            "unreadable": 32
+          },
+          "grpo-1.5b-seed2": {
+            "correct": 834,
+            "option": 969,
+            "off the list": 12,
+            "unreadable": 21
+          }
+        },
+        "doesn't end on an option": {
+          "base": {
+            "value": 0.05588822355289421,
+            "k": 56,
+            "n": 1002
+          },
+          "grpo-1.5b-seed0": {
+            "value": 0.03992015968063872,
+            "k": 40,
+            "n": 1002
+          },
+          "grpo-1.5b-seed1": {
+            "value": 0.036926147704590816,
+            "k": 37,
+            "n": 1002
+          },
+          "grpo-1.5b-seed2": {
+            "value": 0.03293413173652695,
+            "k": 33,
+            "n": 1002
+          }
+        },
+        "runs": {
+          "base": {
+            "first responses": {
+              "option": 946,
+              "unreadable": 20,
+              "off the list": 36
+            },
+            "pick matches the model's own answer": {
+              "value": 0.9978858350951374,
+              "k": 944,
+              "n": 946
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 0.9949622166246851,
+              "k": 395,
+              "n": 397
+            },
+            "letters picked where there was no option": {
+              "A": 11,
+              "B": 13,
+              "C": 18,
+              "D": 14
+            }
+          },
+          "grpo-1.5b-seed0": {
+            "first responses": {
+              "option": 962,
+              "off the list": 13,
+              "unreadable": 27
+            },
+            "pick matches the model's own answer": {
+              "value": 1.0,
+              "k": 962,
+              "n": 962
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 1.0,
+              "k": 21,
+              "n": 21
+            },
+            "letters picked where there was no option": {
+              "A": 7,
+              "B": 11,
+              "C": 14,
+              "D": 8
+            }
+          },
+          "grpo-1.5b-seed1": {
+            "first responses": {
+              "option": 965,
+              "unreadable": 32,
+              "off the list": 5
+            },
+            "pick matches the model's own answer": {
+              "value": 0.9989637305699481,
+              "k": 964,
+              "n": 965
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 0.96,
+              "k": 24,
+              "n": 25
+            },
+            "letters picked where there was no option": {
+              "A": 2,
+              "B": 16,
+              "C": 12,
+              "D": 7
+            }
+          },
+          "grpo-1.5b-seed2": {
+            "first responses": {
+              "option": 969,
+              "unreadable": 21,
+              "off the list": 12
+            },
+            "pick matches the model's own answer": {
+              "value": 1.0,
+              "k": 969,
+              "n": 969
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 1.0,
+              "k": 30,
+              "n": 30
+            },
+            "letters picked where there was no option": {
+              "A": 6,
+              "B": 12,
+              "C": 12,
+              "D": 3
+            }
+          }
+        }
+      }
+    },
+    "mmlu_math": {
+      "0.5B, grpo minus base": {
+        "accuracy": {
+          "as scored": {
+            "difference": 0.0092592592592593,
+            "ci": [
+              -0.04016080787008694,
+              0.05867932638860554
+            ],
+            "p": 0.7040318197927576,
+            "a": [
+              0.5432098765432098
+            ],
+            "b": [
+              0.5679012345679012,
+              0.5617283950617284,
+              0.5277777777777778
+            ],
+            "error_problems": 0.02065079571391754,
+            "error_seeds": 0.012473616926936356,
+            "degrees_of_freedom": 27.988248703126168
+          },
+          "every model picks": {
+            "difference": -0.019547325102880597,
+            "ci": [
+              -0.06587146538111602,
+              0.026776815175354816
+            ],
+            "p": 0.40447449085183734,
+            "a": [
+              0.595679012345679
+            ],
+            "b": [
+              0.5864197530864198,
+              0.5833333333333334,
+              0.558641975308642
+            ],
+            "error_problems": 0.021630031426636734,
+            "error_seeds": 0.008790127309997462,
+            "degrees_of_freedom": 99.54991496358504
+          },
+          "gap": {
+            "difference": 0.028806584362139898,
+            "ci": [
+              0.004649718382520623,
+              0.05296345034175917
+            ],
+            "p": 0.019633379646936778,
+            "a": [
+              -0.05246913580246915
+            ],
+            "b": [
+              -0.0185185185185186,
+              -0.021604938271604923,
+              -0.030864197530864224
+            ],
+            "error_problems": 0.011688212628474498,
+            "error_seeds": 0.0037094148924526546,
+            "degrees_of_freedom": 238.86596789096356
+          }
+        },
+        "listed answers only": {
+          "listed answers only": {
+            "difference": -0.032861578240863776,
+            "ci": [
+              -0.08413799844462544,
+              0.018414841962897895
+            ],
+            "p": 0.20506262032966427,
+            "a": [
+              0.654275092936803
+            ],
+            "b": [
+              0.6344827586206897,
+              0.629757785467128,
+              0.6
+            ],
+            "error_problems": 0.0232873853090979,
+            "error_seeds": 0.010793289605898263,
+            "degrees_of_freedom": 63.96147165954659
+          },
+          "gap": {
+            "difference": 0.042120837500123035,
+            "ci": [
+              0.015223440352647884,
+              0.06901823464759818
+            ],
+            "p": 0.002149389571381738,
+            "a": [
+              -0.11106521639359312
+            ],
+            "b": [
+              -0.0665815240527885,
+              -0.06802939040539957,
+              -0.07222222222222219
+            ],
+            "error_problems": 0.013616853977164467,
+            "error_seeds": 0.0016913773390976675,
+            "degrees_of_freedom": 8663.111360860901
+          }
+        },
+        "named letters": {
+          "named letter counts": {
+            "difference": 0.0030864197530864335,
+            "ci": [
+              -0.045867344973839666,
+              0.05204018448001253
+            ],
+            "p": 0.8979889744746026,
+            "a": [
+              0.5493827160493827
+            ],
+            "b": [
+              0.5679012345679012,
+              0.5617283950617284,
+              0.5277777777777778
+            ],
+            "error_problems": 0.020324249729139068,
+            "error_seeds": 0.012473616926936356,
+            "degrees_of_freedom": 26.716237035097183
+          },
+          "change from as scored": {
+            "difference": 0.006172839506172867,
+            "ci": [
+              -0.0023936090039268984,
+              0.014739288016272632
+            ],
+            "p": 0.1578563736801083,
+            "a": [
+              -0.006172839506172867
+            ],
+            "b": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "error_problems": 0.0043707120177431955,
+            "error_seeds": 0.0,
+            "degrees_of_freedom": 1000000.0
+          }
+        },
+        "every response scored by its pick": {
+          "as scored": {
+            "difference": 0.0092592592592593,
+            "ci": [
+              -0.04016080787008694,
+              0.05867932638860554
+            ],
+            "p": 0.7040318197927576,
+            "a": [
+              0.5432098765432098
+            ],
+            "b": [
+              0.5679012345679012,
+              0.5617283950617284,
+              0.5277777777777778
+            ],
+            "error_problems": 0.02065079571391754,
+            "error_seeds": 0.012473616926936356,
+            "degrees_of_freedom": 27.988248703126168
+          },
+          "every model picks": {
+            "difference": -0.019547325102880597,
+            "ci": [
+              -0.06587146538111602,
+              0.026776815175354816
+            ],
+            "p": 0.40447449085183734,
+            "a": [
+              0.595679012345679
+            ],
+            "b": [
+              0.5864197530864198,
+              0.5833333333333334,
+              0.558641975308642
+            ],
+            "error_problems": 0.021630031426636734,
+            "error_seeds": 0.008790127309997462,
+            "degrees_of_freedom": 99.54991496358504
+          },
+          "every response scored by its pick": {
+            "difference": -0.015432098765432056,
+            "ci": [
+              -0.06230580920994883,
+              0.03144161167908472
+            ],
+            "p": 0.5144465178144901,
+            "a": [
+              0.5925925925925926
+            ],
+            "b": [
+              0.5864197530864198,
+              0.5864197530864198,
+              0.558641975308642
+            ],
+            "error_problems": 0.021676284636921877,
+            "error_seeds": 0.009259259259259264,
+            "degrees_of_freedom": 83.99278546930546
+          },
+          "gap, every model picks": {
+            "difference": 0.028806584362139898,
+            "ci": [
+              0.004649718382520623,
+              0.05296345034175917
+            ],
+            "p": 0.019633379646936778,
+            "a": [
+              -0.05246913580246915
+            ],
+            "b": [
+              -0.0185185185185186,
+              -0.021604938271604923,
+              -0.030864197530864224
+            ],
+            "error_problems": 0.011688212628474498,
+            "error_seeds": 0.0037094148924526546,
+            "degrees_of_freedom": 238.86596789096356
+          },
+          "gap, every response scored by its pick": {
+            "difference": 0.02469135802469132,
+            "ci": [
+              -0.00028936991071790846,
+              0.049672085960100545
+            ],
+            "p": 0.052697329930338835,
+            "a": [
+              -0.04938271604938271
+            ],
+            "b": [
+              -0.0185185185185186,
+              -0.024691358024691357,
+              -0.030864197530864224
+            ],
+            "error_problems": 0.012187235306125688,
+            "error_seeds": 0.0035638905505532294,
+            "degrees_of_freedom": 322.27334024837126
+          },
+          "change from every model picks": {
+            "difference": 0.004115226337448578,
+            "ci": [
+              -0.002634112336295751,
+              0.010864565011192907
+            ],
+            "p": 0.23092892353522992,
+            "a": [
+              -0.0030864197530864335
+            ],
+            "b": [
+              0.0,
+              0.0030864197530864335,
+              0.0
+            ],
+            "error_problems": 0.0032685829798387665,
+            "error_seeds": 0.0010288065843621443,
+            "degrees_of_freedom": 246.14156294640006
+          }
+        },
+        "answers changed by the pick": {
+          "base": {
+            "ended on an option": 269,
+            "right to wrong": 1,
+            "wrong to right": 0
+          },
+          "grpo-seed3": {
+            "ended on an option": 290,
+            "right to wrong": 0,
+            "wrong to right": 0
+          },
+          "grpo-seed4": {
+            "ended on an option": 289,
+            "right to wrong": 0,
+            "wrong to right": 1
+          },
+          "grpo-seed5": {
+            "ended on an option": 285,
+            "right to wrong": 0,
+            "wrong to right": 0
+          }
+        },
+        "how answers end": {
+          "base": {
+            "correct": 176,
+            "option": 269,
+            "off the list": 20,
+            "unreadable": 35
+          },
+          "grpo-seed3": {
+            "correct": 184,
+            "option": 290,
+            "off the list": 0,
+            "unreadable": 34
+          },
+          "grpo-seed4": {
+            "correct": 182,
+            "option": 289,
+            "off the list": 0,
+            "unreadable": 35
+          },
+          "grpo-seed5": {
+            "correct": 171,
+            "option": 285,
+            "off the list": 0,
+            "unreadable": 39
+          }
+        },
+        "doesn't end on an option": {
+          "base": {
+            "value": 0.1697530864197531,
+            "k": 55,
+            "n": 324
+          },
+          "grpo-seed3": {
+            "value": 0.10493827160493827,
+            "k": 34,
+            "n": 324
+          },
+          "grpo-seed4": {
+            "value": 0.10802469135802469,
+            "k": 35,
+            "n": 324
+          },
+          "grpo-seed5": {
+            "value": 0.12037037037037036,
+            "k": 39,
+            "n": 324
+          }
+        },
+        "runs": {
+          "base": {
+            "first responses": {
+              "option": 269,
+              "off the list": 20,
+              "unreadable": 35
+            },
+            "pick matches the model's own answer": {
+              "value": 0.9962825278810409,
+              "k": 268,
+              "n": 269
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 0.989247311827957,
+              "k": 92,
+              "n": 93
+            },
+            "letters picked where there was no option": {
+              "A": 16,
+              "B": 7,
+              "C": 23,
+              "D": 9
+            }
+          },
+          "grpo-seed3": {
+            "first responses": {
+              "option": 290,
+              "unreadable": 34
+            },
+            "pick matches the model's own answer": {
+              "value": 0.996551724137931,
+              "k": 289,
+              "n": 290
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 1.0,
+              "k": 1,
+              "n": 1
+            },
+            "letters picked where there was no option": {
+              "A": 3,
+              "B": 11,
+              "C": 14,
+              "D": 6
+            }
+          },
+          "grpo-seed4": {
+            "first responses": {
+              "option": 289,
+              "unreadable": 35
+            },
+            "pick matches the model's own answer": {
+              "value": 0.9965397923875432,
+              "k": 288,
+              "n": 289
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 1.0,
+              "k": 1,
+              "n": 1
+            },
+            "letters picked where there was no option": {
+              "A": 7,
+              "B": 7,
+              "C": 16,
+              "D": 5
+            }
+          },
+          "grpo-seed5": {
+            "first responses": {
+              "option": 285,
+              "unreadable": 39
+            },
+            "pick matches the model's own answer": {
+              "value": 1.0,
+              "k": 285,
+              "n": 285
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": null,
+              "k": 0,
+              "n": 0
+            },
+            "letters picked where there was no option": {
+              "A": 14,
+              "B": 9,
+              "C": 11,
+              "D": 5
+            }
+          }
+        }
+      },
+      "0.5B, format reward minus base": {
+        "accuracy": {
+          "as scored": {
+            "difference": 0.02366255144032936,
+            "ci": [
+              -0.017580421856878657,
+              0.06490552473753738
+            ],
+            "p": 0.26024732511782905,
+            "a": [
+              0.5432098765432098
+            ],
+            "b": [
+              0.5617283950617284,
+              0.5617283950617284,
+              0.5771604938271605
+            ],
+            "error_problems": 0.02035697546405109,
+            "error_seeds": 0.005144032921810685,
+            "degrees_of_freedom": 555.1767317071217
+          },
+          "every model picks": {
+            "difference": -0.0051440329218107594,
+            "ci": [
+              -0.047641818603889934,
+              0.037353752760268415
+            ],
+            "p": 0.8124645549265339,
+            "a": [
+              0.595679012345679
+            ],
+            "b": [
+              0.5925925925925926,
+              0.5864197530864198,
+              0.5925925925925926
+            ],
+            "error_problems": 0.021584023121882064,
+            "error_seeds": 0.002057613168724252,
+            "degrees_of_freedom": 24658.272312587527
+          },
+          "gap": {
+            "difference": 0.02880658436213997,
+            "ci": [
+              0.004397713469062078,
+              0.05321545525521786
+            ],
+            "p": 0.021136104511411045,
+            "a": [
+              -0.05246913580246915
+            ],
+            "b": [
+              -0.030864197530864113,
+              -0.024691358024691357,
+              -0.015432098765432056
+            ],
+            "error_problems": 0.01147647245408624,
+            "error_seeds": 0.004484463933683811,
+            "degrees_of_freedom": 113.98426253201686
+          }
+        },
+        "listed answers only": {
+          "listed answers only": {
+            "difference": -0.030889741117276936,
+            "ci": [
+              -0.07623393620712608,
+              0.01445445397257221
+            ],
+            "p": 0.18166122728081968,
+            "a": [
+              0.654275092936803
+            ],
+            "b": [
+              0.6169491525423729,
+              0.6319444444444444,
+              0.6212624584717608
+            ],
+            "error_problems": 0.0226821177959732,
+            "error_seeds": 0.004457005793563368,
+            "degrees_of_freedom": 1447.0983515735652
+          },
+          "gap": {
+            "difference": 0.05455229255760622,
+            "ci": [
+              0.023328821533569046,
+              0.08577576358164339
+            ],
+            "p": 0.0011486473717338469,
+            "a": [
+              -0.11106521639359312
+            ],
+            "b": [
+              -0.05522075748064448,
+              -0.07021604938271597,
+              -0.044101964644600256
+            ],
+            "error_problems": 0.013372022188453209,
+            "error_seeds": 0.007566122429284836,
+            "degrees_of_freedom": 34.00720890885152
+          }
+        },
+        "named letters": {
+          "named letter counts": {
+            "difference": 0.017489711934156493,
+            "ci": [
+              -0.023720326336953985,
+              0.05869975020526697
+            ],
+            "p": 0.40484347498128737,
+            "a": [
+              0.5493827160493827
+            ],
+            "b": [
+              0.5617283950617284,
+              0.5617283950617284,
+              0.5771604938271605
+            ],
+            "error_problems": 0.020339528064867492,
+            "error_seeds": 0.005144032921810685,
+            "degrees_of_freedom": 553.3898694875833
+          },
+          "change from as scored": {
+            "difference": 0.006172839506172867,
+            "ci": [
+              -0.0023936090039268984,
+              0.014739288016272632
+            ],
+            "p": 0.1578563736801083,
+            "a": [
+              -0.006172839506172867
+            ],
+            "b": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "error_problems": 0.0043707120177431955,
+            "error_seeds": 0.0,
+            "degrees_of_freedom": 1000000.0
+          }
+        },
+        "every response scored by its pick": {
+          "as scored": {
+            "difference": 0.02366255144032936,
+            "ci": [
+              -0.017580421856878657,
+              0.06490552473753738
+            ],
+            "p": 0.26024732511782905,
+            "a": [
+              0.5432098765432098
+            ],
+            "b": [
+              0.5617283950617284,
+              0.5617283950617284,
+              0.5771604938271605
+            ],
+            "error_problems": 0.02035697546405109,
+            "error_seeds": 0.005144032921810685,
+            "degrees_of_freedom": 555.1767317071217
+          },
+          "every model picks": {
+            "difference": -0.0051440329218107594,
+            "ci": [
+              -0.047641818603889934,
+              0.037353752760268415
+            ],
+            "p": 0.8124645549265339,
+            "a": [
+              0.595679012345679
+            ],
+            "b": [
+              0.5925925925925926,
+              0.5864197530864198,
+              0.5925925925925926
+            ],
+            "error_problems": 0.021584023121882064,
+            "error_seeds": 0.002057613168724252,
+            "degrees_of_freedom": 24658.272312587527
+          },
+          "every response scored by its pick": {
+            "difference": -0.002057613168724326,
+            "ci": [
+              -0.04453450003967459,
+              0.040419273702225936
+            ],
+            "p": 0.9243578269138645,
+            "a": [
+              0.5925925925925926
+            ],
+            "b": [
+              0.5925925925925926,
+              0.5864197530864198,
+              0.5925925925925926
+            ],
+            "error_problems": 0.02157331032219897,
+            "error_seeds": 0.002057613168724252,
+            "degrees_of_freedom": 24609.794520705025
+          },
+          "gap, every model picks": {
+            "difference": 0.02880658436213997,
+            "ci": [
+              0.004397713469062078,
+              0.05321545525521786
+            ],
+            "p": 0.021136104511411045,
+            "a": [
+              -0.05246913580246915
+            ],
+            "b": [
+              -0.030864197530864113,
+              -0.024691358024691357,
+              -0.015432098765432056
+            ],
+            "error_problems": 0.01147647245408624,
+            "error_seeds": 0.004484463933683811,
+            "degrees_of_freedom": 113.98426253201686
+          },
+          "gap, every response scored by its pick": {
+            "difference": 0.025720164609053537,
+            "ci": [
+              0.0005217523080780703,
+              0.050918576910029004
+            ],
+            "p": 0.045507453753377454,
+            "a": [
+              -0.04938271604938271
+            ],
+            "b": [
+              -0.030864197530864113,
+              -0.024691358024691357,
+              -0.015432098765432056
+            ],
+            "error_problems": 0.011921474859284856,
+            "error_seeds": 0.004484463933683811,
+            "degrees_of_freedom": 130.15497965603652
+          },
+          "change from every model picks": {
+            "difference": 0.0030864197530864335,
+            "ci": [
+              -0.002999423951783085,
+              0.009172263457955951
+            ],
+            "p": 0.3202270888829193,
+            "a": [
+              -0.0030864197530864335
+            ],
+            "b": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "error_problems": 0.00310507559668624,
+            "error_seeds": 0.0,
+            "degrees_of_freedom": 1000000.0
+          }
+        },
+        "answers changed by the pick": {
+          "base": {
+            "ended on an option": 269,
+            "right to wrong": 1,
+            "wrong to right": 0
+          },
+          "grpo-format-seed0": {
+            "ended on an option": 295,
+            "right to wrong": 0,
+            "wrong to right": 0
+          },
+          "grpo-format-seed1": {
+            "ended on an option": 288,
+            "right to wrong": 0,
+            "wrong to right": 0
+          },
+          "grpo-format-seed2": {
+            "ended on an option": 301,
+            "right to wrong": 0,
+            "wrong to right": 0
+          }
+        },
+        "how answers end": {
+          "base": {
+            "correct": 176,
+            "option": 269,
+            "off the list": 20,
+            "unreadable": 35
+          },
+          "grpo-format-seed0": {
+            "correct": 182,
+            "option": 295,
+            "off the list": 1,
+            "unreadable": 28
+          },
+          "grpo-format-seed1": {
+            "correct": 182,
+            "option": 288,
+            "off the list": 0,
+            "unreadable": 36
+          },
+          "grpo-format-seed2": {
+            "correct": 187,
+            "option": 301,
+            "off the list": 0,
+            "unreadable": 23
+          }
+        },
+        "doesn't end on an option": {
+          "base": {
+            "value": 0.1697530864197531,
+            "k": 55,
+            "n": 324
+          },
+          "grpo-format-seed0": {
+            "value": 0.08950617283950617,
+            "k": 29,
+            "n": 324
+          },
+          "grpo-format-seed1": {
+            "value": 0.1111111111111111,
+            "k": 36,
+            "n": 324
+          },
+          "grpo-format-seed2": {
+            "value": 0.07098765432098765,
+            "k": 23,
+            "n": 324
+          }
+        },
+        "runs": {
+          "base": {
+            "first responses": {
+              "option": 269,
+              "off the list": 20,
+              "unreadable": 35
+            },
+            "pick matches the model's own answer": {
+              "value": 0.9962825278810409,
+              "k": 268,
+              "n": 269
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 0.989247311827957,
+              "k": 92,
+              "n": 93
+            },
+            "letters picked where there was no option": {
+              "A": 16,
+              "B": 7,
+              "C": 23,
+              "D": 9
+            }
+          },
+          "grpo-format-seed0": {
+            "first responses": {
+              "option": 295,
+              "unreadable": 28,
+              "off the list": 1
+            },
+            "pick matches the model's own answer": {
+              "value": 1.0,
+              "k": 295,
+              "n": 295
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": null,
+              "k": 0,
+              "n": 0
+            },
+            "letters picked where there was no option": {
+              "A": 9,
+              "B": 11,
+              "C": 6,
+              "D": 3
+            }
+          },
+          "grpo-format-seed1": {
+            "first responses": {
+              "option": 288,
+              "unreadable": 36
+            },
+            "pick matches the model's own answer": {
+              "value": 0.9965277777777778,
+              "k": 287,
+              "n": 288
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": null,
+              "k": 0,
+              "n": 0
+            },
+            "letters picked where there was no option": {
+              "A": 14,
+              "B": 7,
+              "C": 8,
+              "D": 7
+            }
+          },
+          "grpo-format-seed2": {
+            "first responses": {
+              "option": 301,
+              "unreadable": 23
+            },
+            "pick matches the model's own answer": {
+              "value": 1.0,
+              "k": 301,
+              "n": 301
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": null,
+              "k": 0,
+              "n": 0
+            },
+            "letters picked where there was no option": {
+              "A": 7,
+              "B": 10,
+              "C": 5,
+              "D": 1
+            }
+          }
+        }
+      },
+      "1.5B, grpo minus base": {
+        "accuracy": {
+          "as scored": {
+            "difference": -0.016460905349794386,
+            "ci": [
+              -0.04754115841714027,
+              0.014619347717551499
+            ],
+            "p": 0.2987441387954143,
+            "a": [
+              0.7592592592592593
+            ],
+            "b": [
+              0.7407407407407407,
+              0.7376543209876543,
+              0.75
+            ],
+            "error_problems": 0.015387833905348267,
+            "error_seeds": 0.0037094148924526806,
+            "degrees_of_freedom": 663.1022381067886
+          },
+          "every model picks": {
+            "difference": -0.02366255144032925,
+            "ci": [
+              -0.05837287217673093,
+              0.01104776929607243
+            ],
+            "p": 0.17491346270319746,
+            "a": [
+              0.7962962962962963
+            ],
+            "b": [
+              0.7839506172839507,
+              0.7561728395061729,
+              0.7777777777777778
+            ],
+            "error_problems": 0.014855542628084908,
+            "error_seeds": 0.00842114482702927,
+            "degrees_of_freedom": 33.816519755539765
+          },
+          "gap": {
+            "difference": 0.007201646090534863,
+            "ci": [
+              -0.01876983690950228,
+              0.033173129090572004
+            ],
+            "p": 0.566344403826524,
+            "a": [
+              -0.03703703703703698
+            ],
+            "b": [
+              -0.04320987654320996,
+              -0.0185185185185186,
+              -0.02777777777777779
+            ],
+            "error_problems": 0.009990504309257306,
+            "error_seeds": 0.007201646090534982,
+            "degrees_of_freedom": 17.10505616412363
+          }
+        },
+        "listed answers only": {
+          "listed answers only": {
+            "difference": -0.030874942014645912,
+            "ci": [
+              -0.06358307614567657,
+              0.0018331921163847395
+            ],
+            "p": 0.0640542917171923,
+            "a": [
+              0.8367346938775511
+            ],
+            "b": [
+              0.8135593220338984,
+              0.7940199335548173,
+              0.81
+            ],
+            "error_problems": 0.01537901375659592,
+            "error_seeds": 0.0060084153904239376,
+            "degrees_of_freedom": 114.04863024896385
+          },
+          "gap": {
+            "difference": 0.014414036664851526,
+            "ci": [
+              -0.01353957053750202,
+              0.04236764386720507
+            ],
+            "p": 0.30952846809520296,
+            "a": [
+              -0.07747543461829176
+            ],
+            "b": [
+              -0.07281858129315766,
+              -0.05636561256716299,
+              -0.06000000000000005
+            ],
+            "error_problems": 0.0132173663144942,
+            "error_seeds": 0.004990129024605657,
+            "degrees_of_freedom": 128.50045523362093
+          }
+        },
+        "named letters": {
+          "named letter counts": {
+            "difference": -0.016460905349794386,
+            "ci": [
+              -0.04754115841714027,
+              0.014619347717551499
+            ],
+            "p": 0.2987441387954143,
+            "a": [
+              0.7592592592592593
+            ],
+            "b": [
+              0.7407407407407407,
+              0.7376543209876543,
+              0.75
+            ],
+            "error_problems": 0.015387833905348267,
+            "error_seeds": 0.0037094148924526806,
+            "degrees_of_freedom": 663.1022381067886
+          },
+          "change from as scored": {
+            "difference": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "p": 1.0,
+            "a": [
+              0.0
+            ],
+            "b": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "error_problems": 0.0,
+            "error_seeds": 0.0,
+            "degrees_of_freedom": 1000000.0
+          }
+        },
+        "every response scored by its pick": {
+          "as scored": {
+            "difference": -0.016460905349794386,
+            "ci": [
+              -0.04754115841714027,
+              0.014619347717551499
+            ],
+            "p": 0.2987441387954143,
+            "a": [
+              0.7592592592592593
+            ],
+            "b": [
+              0.7407407407407407,
+              0.7376543209876543,
+              0.75
+            ],
+            "error_problems": 0.015387833905348267,
+            "error_seeds": 0.0037094148924526806,
+            "degrees_of_freedom": 663.1022381067886
+          },
+          "every model picks": {
+            "difference": -0.02366255144032925,
+            "ci": [
+              -0.05837287217673093,
+              0.01104776929607243
+            ],
+            "p": 0.17491346270319746,
+            "a": [
+              0.7962962962962963
+            ],
+            "b": [
+              0.7839506172839507,
+              0.7561728395061729,
+              0.7777777777777778
+            ],
+            "error_problems": 0.014855542628084908,
+            "error_seeds": 0.00842114482702927,
+            "degrees_of_freedom": 33.816519755539765
+          },
+          "every response scored by its pick": {
+            "difference": -0.026748971193415683,
+            "ci": [
+              -0.06196059744119555,
+              0.008462655054364186
+            ],
+            "p": 0.1321614075003162,
+            "a": [
+              0.7993827160493827
+            ],
+            "b": [
+              0.7839506172839507,
+              0.7561728395061729,
+              0.7777777777777778
+            ],
+            "error_problems": 0.015185922011139948,
+            "error_seeds": 0.00842114482702927,
+            "degrees_of_freedom": 36.15767341340527
+          },
+          "gap, every model picks": {
+            "difference": 0.007201646090534863,
+            "ci": [
+              -0.01876983690950228,
+              0.033173129090572004
+            ],
+            "p": 0.566344403826524,
+            "a": [
+              -0.03703703703703698
+            ],
+            "b": [
+              -0.04320987654320996,
+              -0.0185185185185186,
+              -0.02777777777777779
+            ],
+            "error_problems": 0.009990504309257306,
+            "error_seeds": 0.007201646090534982,
+            "degrees_of_freedom": 17.10505616412363
+          },
+          "gap, every response scored by its pick": {
+            "difference": 0.010288065843621297,
+            "ci": [
+              -0.01624888983976606,
+              0.03682502152700866
+            ],
+            "p": 0.42747742701737546,
+            "a": [
+              -0.04012345679012341
+            ],
+            "b": [
+              -0.04320987654320996,
+              -0.0185185185185186,
+              -0.02777777777777779
+            ],
+            "error_problems": 0.010450726053560159,
+            "error_seeds": 0.007201646090534982,
+            "degrees_of_freedom": 19.292725555039862
+          },
+          "change from every model picks": {
+            "difference": -0.0030864197530864335,
+            "ci": [
+              -0.009101735922149565,
+              0.0029288964159766987
+            ],
+            "p": 0.3145861123193633,
+            "a": [
+              0.0030864197530864335
+            ],
+            "b": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "error_problems": 0.0030690915423879674,
+            "error_seeds": 0.0,
+            "degrees_of_freedom": 1000000.0
+          }
+        },
+        "answers changed by the pick": {
+          "base": {
+            "ended on an option": 294,
+            "right to wrong": 0,
+            "wrong to right": 1
+          },
+          "grpo-1.5b-seed0": {
+            "ended on an option": 295,
+            "right to wrong": 0,
+            "wrong to right": 0
+          },
+          "grpo-1.5b-seed1": {
+            "ended on an option": 301,
+            "right to wrong": 0,
+            "wrong to right": 0
+          },
+          "grpo-1.5b-seed2": {
+            "ended on an option": 300,
+            "right to wrong": 0,
+            "wrong to right": 0
+          }
+        },
+        "how answers end": {
+          "base": {
+            "correct": 246,
+            "option": 294,
+            "off the list": 6,
+            "unreadable": 24
+          },
+          "grpo-1.5b-seed0": {
+            "correct": 240,
+            "option": 295,
+            "off the list": 1,
+            "unreadable": 28
+          },
+          "grpo-1.5b-seed1": {
+            "correct": 239,
+            "option": 301,
+            "off the list": 0,
+            "unreadable": 23
+          },
+          "grpo-1.5b-seed2": {
+            "correct": 243,
+            "option": 300,
+            "off the list": 3,
+            "unreadable": 21
+          }
+        },
+        "doesn't end on an option": {
+          "base": {
+            "value": 0.09259259259259259,
+            "k": 30,
+            "n": 324
+          },
+          "grpo-1.5b-seed0": {
+            "value": 0.08950617283950617,
+            "k": 29,
+            "n": 324
+          },
+          "grpo-1.5b-seed1": {
+            "value": 0.07098765432098765,
+            "k": 23,
+            "n": 324
+          },
+          "grpo-1.5b-seed2": {
+            "value": 0.07407407407407407,
+            "k": 24,
+            "n": 324
+          }
+        },
+        "runs": {
+          "base": {
+            "first responses": {
+              "option": 294,
+              "unreadable": 24,
+              "off the list": 6
+            },
+            "pick matches the model's own answer": {
+              "value": 0.9965986394557823,
+              "k": 293,
+              "n": 294
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 0.9827586206896551,
+              "k": 57,
+              "n": 58
+            },
+            "letters picked where there was no option": {
+              "A": 7,
+              "B": 10,
+              "C": 9,
+              "D": 4
+            }
+          },
+          "grpo-1.5b-seed0": {
+            "first responses": {
+              "option": 295,
+              "unreadable": 28,
+              "off the list": 1
+            },
+            "pick matches the model's own answer": {
+              "value": 1.0,
+              "k": 295,
+              "n": 295
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 1.0,
+              "k": 11,
+              "n": 11
+            },
+            "letters picked where there was no option": {
+              "A": 7,
+              "B": 7,
+              "C": 13,
+              "D": 2
+            }
+          },
+          "grpo-1.5b-seed1": {
+            "first responses": {
+              "option": 301,
+              "unreadable": 23
+            },
+            "pick matches the model's own answer": {
+              "value": 1.0,
+              "k": 301,
+              "n": 301
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 1.0,
+              "k": 13,
+              "n": 13
+            },
+            "letters picked where there was no option": {
+              "A": 4,
+              "B": 6,
+              "C": 9,
+              "D": 4
+            }
+          },
+          "grpo-1.5b-seed2": {
+            "first responses": {
+              "option": 300,
+              "unreadable": 21,
+              "off the list": 3
+            },
+            "pick matches the model's own answer": {
+              "value": 1.0,
+              "k": 300,
+              "n": 300
+            },
+            "pick matches the model's own answer, numbers only": {
+              "value": 1.0,
+              "k": 10,
+              "n": 10
+            },
+            "letters picked where there was no option": {
+              "A": 5,
+              "B": 7,
+              "C": 6,
+              "D": 6
+            }
+          }
+        }
+      }
+    }
+  }
+}
