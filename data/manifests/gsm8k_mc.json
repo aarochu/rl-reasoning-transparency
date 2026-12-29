@@ -1,0 +1,22 @@
+{
+  "path": "data/processed/gsm8k_mc.jsonl",
+  "sha256": "797897eb8cb74c4f4f4c150be4c152f183e4ec1d59f3c696afc81d59b23cb7bc",
+  "n_rows": 1002,
+  "n_problems": 1002,
+  "config": {
+    "path": "data/processed/gsm8k_mc.jsonl",
+    "benchmark": "gsm8k_mc",
+    "repo": "guipenedo/gsm8k-mc",
+    "revision": "fca1f0a07ad5b0c21fd67fcaec8532a37d9063e2",
+    "files": {
+      "test": "test.jsonl"
+    },
+    "source_sha256": {
+      "test": "1f647f28ca9a5eb9db5fa5e8ade4f360dc591440ac418d8906e34846042de418"
+    },
+    "questions_found": {
+      "test": 1319
+    }
+  },
+  "python": "3.12.4"
+}

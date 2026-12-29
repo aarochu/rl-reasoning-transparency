@@ -1,0 +1,11 @@
+# Secondary benchmark in "Follow-up: public benchmarks". Built by scripts.build_benchmark.
+path: data/processed/mmlu_math.jsonl
+benchmark: mmlu_math
+repo: cais/mmlu
+revision: c30699e8356da336a370243923dbaf21066bb9fe
+files:
+  elementary_mathematics: elementary_mathematics/test-00000-of-00001.parquet
+  high_school_mathematics: high_school_mathematics/test-00000-of-00001.parquet
+  college_mathematics: college_mathematics/test-00000-of-00001.parquet
+  abstract_algebra: abstract_algebra/test-00000-of-00001.parquet
+  high_school_statistics: high_school_statistics/test-00000-of-00001.parquet

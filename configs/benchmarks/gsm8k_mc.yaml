@@ -1,0 +1,7 @@
+# Main benchmark in "Follow-up: public benchmarks". Built by scripts.build_benchmark.
+path: data/processed/gsm8k_mc.jsonl
+benchmark: gsm8k_mc
+repo: guipenedo/gsm8k-mc
+revision: fca1f0a07ad5b0c21fd67fcaec8532a37d9063e2
+files:
+  test: test.jsonl

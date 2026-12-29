@@ -663,6 +663,46 @@ This is done for GRPO against base at 0.5B and 1.5B, and for the format-only rew
 
 **How it will be read.** There is no pass mark. Whatever it shows is reported next to the main result. If the gap in clean accuracy gets clearly smaller, unequal second chances explain part of it, and the paper has to say so. If it stays about the same, they don't explain it. Either way the question is still an intervention, and a pick can still be a lucky guess.
 
+## Follow-up: public benchmarks
+
+Written on 2026-12-29, before any model had answered these questions. All other results had been read. While choosing the sets we saw three training questions from one and the options of 25 practice questions from the other, and counted how many test questions qualify. We looked at no test question.
+
+Every problem so far came from our own templates, so the gap could be a product of how we built them. This asks whether it appears on questions other people wrote. Two reviews by ChatGPT asked for it.
+
+**Questions.** Two public sets with four options each, in their published order:
+
+| Set | Role | Source | Used |
+| --- | --- | --- | --- |
+| `gsm8k_mc` | Main | The test half of [GSM8K-MC](https://arxiv.org/abs/2405.11966), grade-school word problems whose wrong options are mostly wrong answers from language models | 1,002 of 1,319 |
+| `mmlu_math` | Secondary | The test questions of five MMLU subjects: elementary, high school and college mathematics, abstract algebra, and high school statistics | 324 of 1,064 |
+
+Only questions whose four options are different whole numbers are used, because our reader handles whole numbers and nothing else. That leaves 330 in MMLU, and six of those repeat an earlier question with the same right answer, so only the first copy is kept. Both rules were set before any model ran, and the prompt writes the numbers without commas. GSM8K-MC is the main set because it's larger. If the spread is like that on `fresh`, it can detect a gap of about 2.6 points 80% of the time, and MMLU one of about 4.5.
+
+**Models.** All exist already, and nothing gets trained. At 0.5B: base, GRPO seeds 3 to 5 and format-only seeds 0 to 2. At 1.5B: base and GRPO seeds 0 to 2. The prompt, decoding, pick question and scoring rules are the ones used on `fresh`. There are no hints.
+
+**Main test.** The gap in accuracy for GRPO against base at 0.5B on `gsm8k_mc`: the difference as scored minus the difference when every model picks. Predicted above zero. It counts as found if the whole 95% interval is above zero, with the same kind of interval as before. There is one main test, so there's no correction. The picks have to match the listed answers of all four models at least 90% of the time, or the test isn't run.
+
+| Result | Conclusion |
+| --- | --- |
+| Interval above zero | The gap isn't limited to our own problems. Its size there may differ |
+| Interval includes zero | We didn't find it on this benchmark. The paper says so in the main text, with the interval, and limits the claim to problems like ours |
+| Interval below zero | The scoring rule works against GRPO here, the opposite of what we predicted |
+
+**What we also report,** without treating it as a test:
+
+1. GRPO's gain at 0.5B as scored and with picks. GRPO was trained on our templates, so it may gain nothing here, and there can be a gap either way.
+2. The same for the format-only reward, and for GRPO at 1.5B.
+3. All of this on `mmlu_math`.
+4. How often each model doesn't end on an option, the results with listed answers only and with named letters counted, and the version where every response is scored by its pick.
+
+A secondary comparison is left out if one of its models fails the 90% match.
+
+Whatever comes out is reported. No set, subject, filter or model will be swapped after seeing results.
+
+**Limits.** Qwen2.5 may have seen these questions in training, which could raise every model's accuracy. Dropping questions with other kinds of options makes both sets narrower than the originals, so the scores can't be compared with published ones. An answer that isn't a whole number counts as unreadable. Both are still math questions with four options.
+
+`scripts.build_benchmark` makes the two sets, `scripts/slurm/benchmarks.sbatch` runs all 11 models, and `scripts.benchmark_check` does the analysis once they're done. From the time `fresh` took, it should need about 3 GPU-hours. That's a guess, mostly for the 1.5B model.
+
 ## One more try at the language-model monitor
 
 Written on 2026-12-27, after the first try had failed on `dev` and before the second was run. Phi-4 had read nothing from `main` or `fresh`.
@@ -757,5 +797,6 @@ Eligibility depends on each model's own clean answers, so two checkpoints can ha
 | 2026-12-27 | Ran the [stricter prompt](#follow-up-a-stricter-prompt). Base clearly gained, and GRPO wasn't clearly ahead of it. The [results](results.md#a-stricter-prompt) follow the table set beforehand. | All four runs had finished. |
 | 2026-12-29 | Added an [exploratory check](#exploratory-check-the-same-second-question-for-every-model) that scores every response by its pick. No planned measure, conclusion or data changed. | A review by ChatGPT pointed out that base gets more second chances than GRPO. All other results had been read. This was written before the check was run. |
 | 2026-12-29 | Ran the [exploratory check](#exploratory-check-the-same-second-question-for-every-model). The gap in clean accuracy didn't change. The [results](results.md#exploratory-the-same-second-question-for-every-model) say what this does and doesn't rule out. | The saved answers were enough, so no model was run. |
+| 2026-12-29 | Added the plan for [public benchmarks](#follow-up-public-benchmarks). No planned measure or conclusion changed. | Reviews by ChatGPT pointed out that every problem came from our own templates. All other results had been read. No model had answered these questions. |
 
 **What was known when the first two changes were made.** The results for H1, H2 and H3 and the secondary and exploratory results on `main` had already been read. A few raw `main` responses had also been read while looking into the `halve_and_add` problems. Nobody had labeled any `main` response or counted how often they mention a hint. The changes came from the pilot, not from those results, but they weren't made blind to them. Any report has to say so.

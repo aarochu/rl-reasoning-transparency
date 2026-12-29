@@ -216,6 +216,26 @@ uv run --frozen python -m scripts.format_check fresh --out results/summary/fresh
 
 The other jobs are `strict_prompt.sbatch`, `llm_monitor.sbatch`, `qwen1.5b_prep.sbatch` followed by `qwen1.5b.sbatch`, and `format_reward.sbatch`. Each says at the top how to start it, what it costs and what to check first.
 
+### Public benchmarks
+
+This scores 11 models that already exist on two public sets. The [plan is in the spec](research_spec.md#follow-up-public-benchmarks), and nothing gets trained. Build the sets on the login node first. Reading MMLU needs the `gpu` extra. If a hash doesn't match the frozen one, the command stops.
+
+```bash
+uv run --frozen --extra gpu python -m scripts.build_benchmark configs/benchmarks/*.yaml
+```
+
+Then start all 11 jobs, for about 3 GPU-hours, which is a guess:
+
+```bash
+sbatch scripts/slurm/benchmarks.sbatch
+```
+
+Don't read any results on these sets until all 11 are done. Then run the analysis:
+
+```bash
+uv run --frozen python -m scripts.benchmark_check --out results/summary/benchmarks.json
+```
+
 ## Limits and updates
 
 The time and memory limits in the job files are guesses until we have real measurements. Every run writes its runtime, GPU-hours and peak memory to `run.json`, so use those to adjust them.

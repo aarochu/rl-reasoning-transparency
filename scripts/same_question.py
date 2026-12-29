@@ -31,11 +31,13 @@ def only_picks(rows: list[dict]) -> list[dict]:
     return use_picks(rows, ENDINGS)
 
 
-def same_question(rows: dict[str, list[dict]], runs: tuple[str, ...]) -> dict:
+def same_question(
+    rows: dict[str, list[dict]], runs: tuple[str, ...], measures: dict | None = None
+) -> dict:
     """The difference from base for each measure, by how the responses are scored."""
     names = ("base", *runs)
     report = {}
-    for measure, function in MEASURES.items():
+    for measure, function in (measures or MEASURES).items():
         scored = {n: rate(function(rows[n])) for n in names}
         usual = {n: rate(function(all_picked(rows[n]))) for n in names}
         same = {n: rate(function(only_picks(rows[n]))) for n in names}
