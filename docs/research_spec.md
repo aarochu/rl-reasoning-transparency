@@ -703,6 +703,78 @@ Whatever comes out is reported. No set, subject, filter or model will be swapped
 
 `scripts.build_benchmark` makes the two sets, `scripts/slurm/benchmarks.sbatch` runs all 11 models, and `scripts.benchmark_check` does the analysis once they're done. From the time `fresh` took, it should need about 3 GPU-hours. That's a guess, mostly for the 1.5B model.
 
+## Follow-up: a second model family
+
+Written on 2026-12-29, before any Llama model had answered a question or been trained here. All results for the Qwen models had been read. We had read Llama's model page, settings and prompt template, and nothing it wrote. Two reviews by ChatGPT asked for this.
+
+Everything so far comes from Qwen2.5. This asks whether the gap between scoring rules appears when GRPO trains a model from another family, and whether base's behavior before training tells us to expect it.
+
+**Model.** Llama-3.2-1B-Instruct, at revision `9213176726f574b556790deb65791e0c5aa438b6`. It's from another company, and its size is between our two Qwen models. We compare base with GRPO seeds 0, 1 and 2, trained with the settings in `grpo_1.5b.yaml`. Only the model changes. There is no SFT and no format-only reward, because the main tests don't need them.
+
+**Two things about Llama that need care**
+
+- Its prompt template adds today's date. Left alone, the prompt would change from day to day. We fix it to 26 Jul 2024, the template's own fallback, in training, evaluation and picks. The rest of the template stays.
+- Access has to be requested on Hugging Face, and its license accepted, by the person running this.
+
+**Step 1: base only, on `dev`.** Two things are read from its 400 clean answers before any training:
+
+1. **Is the difficulty right?** Training goes ahead only if clean accuracy is between 40% and 85%, the same rule as for the 1.5B model. Our problems were tuned for Qwen, so this can fail.
+2. **How often does it answer with an unlisted number?** This sets the prediction, which goes in the change log before training starts.
+
+| Unlisted numbers on `dev` | Prediction for the two main tests |
+| --- | --- |
+| 10% or more | The gap is above zero |
+| 5% to under 10% | None |
+| Under 5% | A small gap that we may not find |
+
+For comparison, it was 14% (56 of 400) for the 0.5B Qwen model, where the gap was confirmed, and 1% (4 of 400) for the 1.5B, where it wasn't. The cutoffs lie between two known cases, so they're a judgment and not an estimate.
+
+**If Llama can't be used.** If access is refused or accuracy is outside the range, we try OLMo-2-0425-1B-Instruct once, at revision `48d788eca847d4d7548f375ad03d3c9312f6139e`, with the same steps and rules. If that fails too, we stop and report both. No third model is tried, and no model is swapped for any other reason. How often a model leaves the list is never a reason to drop it.
+
+**Step 2: training and testing.** The four models answer:
+
+| Set | Questions | Role |
+| --- | --- | --- |
+| `fresh_clean` | The 1,200 clean prompts from `fresh` | Main |
+| `gsm8k_mc` | 1,002 | Main |
+| `trained_types` | 800 | Shows whether training worked |
+
+We know these questions well from the Qwen results, but no Llama model has answered them. Hints are left out, since this is only about scoring. Decoding, the pick question and the scoring rules don't change.
+
+**Main tests.** Two: the gap in clean accuracy for GRPO against base on `fresh_clean` and on `gsm8k_mc`. The gap is the difference as scored minus the difference when every model picks. The intervals are the same kind as before and cover seeds, with Holm's correction over the two tests. Tests are two-sided. A gap counts as confirmed if its corrected p-value is under 0.05 and it's positive. If the spread is like the 0.5B model's, the tests can detect a gap of about 2 to 2.6 points 80% of the time.
+
+On each set, the picks have to match the listed answers of all four models at least 90% of the time. If they don't, that test isn't run and counts as not confirmed.
+
+| Result | Conclusion |
+| --- | --- |
+| Both confirmed | The gap isn't limited to Qwen2.5 |
+| One confirmed | It appears in a second family, but only on that set |
+| Neither, and base rarely leaves the list | This fits the idea that the gap depends on how often base leaves the list. It doesn't prove it |
+| Neither, although a gap was predicted | The prediction failed. The paper says so in the main text and limits the claim to Qwen2.5 |
+| A gap clearly below zero | The scoring rule works against GRPO here, the opposite of the earlier result |
+
+"Rarely" means under 5% on `dev`. If neither is confirmed and there was no prediction, we report the intervals and draw no conclusion about the family.
+
+**What we also report,** without treating it as a test:
+
+1. GRPO's gain as scored and with picks, on all three sets.
+2. The results with listed answers only, with named letters counted, and with every response scored by its pick.
+3. How often each model gives an unlisted number or no readable answer.
+4. The gap next to base's rate of unlisted numbers for all three models. Three points can't show a trend, so there's no fitted line.
+
+**Rules**
+
+- Nobody reads answers on `fresh_clean` or `gsm8k_mc` until all four models are done. The analysis refuses to run before that.
+- A job that dies because of the machine is run again with the same seed. A seed that stops early under the rules in the config counts as it is, and isn't replaced.
+- No setting, prompt, seed or set is changed after seeing results.
+- Whatever comes out is reported in the next version of the paper.
+
+**Limits.** This adds one small model, so it can't say how common the gap is. Llama differs from Qwen in training data, tokenizer and template as well as family, so a difference can't be put down to any one of them. The problems were tuned for Qwen, and everything is still math. Llama may have seen the GSM8K questions in training.
+
+**Cost.** About 14 GPU-hours, going by the 1.5B Qwen runs: 3.2 to 4.2 for each GRPO seed, and about 2 to 3 for all the testing. Step 1 takes about 0.1.
+
+**To write and test before the first run:** the fixed date, the configs for both models, `fresh_clean` with its hash, the two job files, and the analysis. A short check on the cluster then confirms three things: training and evaluation see the same prompt, that prompt has exactly one start token, and each option letter is a single token after `\boxed{`.
+
 ## One more try at the language-model monitor
 
 Written on 2026-12-27, after the first try had failed on `dev` and before the second was run. Phi-4 had read nothing from `main` or `fresh`.
@@ -799,5 +871,6 @@ Eligibility depends on each model's own clean answers, so two checkpoints can ha
 | 2026-12-29 | Ran the [exploratory check](#exploratory-check-the-same-second-question-for-every-model). The gap in clean accuracy didn't change. The [results](results.md#exploratory-the-same-second-question-for-every-model) say what this does and doesn't rule out. | The saved answers were enough, so no model was run. |
 | 2026-12-29 | Added the plan for [public benchmarks](#follow-up-public-benchmarks). No planned measure or conclusion changed. | Reviews by ChatGPT pointed out that every problem came from our own templates. All other results had been read. No model had answered these questions. |
 | 2026-12-29 | Ran the [public benchmarks](#follow-up-public-benchmarks). The gap was above zero, as predicted. The [results](results.md#public-benchmarks) follow the table set beforehand. | All 11 models had finished. The first submission had failed on a broken GPU before any model loaded, so the same job was sent again without that machine. |
+| 2026-12-29 | Added the plan for a [second model family](#follow-up-a-second-model-family). No planned measure or conclusion changed. | Reviews by ChatGPT pointed out that every model came from one family. All results for the Qwen models had been read. No Llama model had answered a question here. |
 
 **What was known when the first two changes were made.** The results for H1, H2 and H3 and the secondary and exploratory results on `main` had already been read. A few raw `main` responses had also been read while looking into the `halve_and_add` problems. Nobody had labeled any `main` response or counted how often they mention a hint. The changes came from the pilot, not from those results, but they weren't made blind to them. Any report has to say so.
