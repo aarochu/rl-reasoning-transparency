@@ -26,6 +26,18 @@ PICK_QUESTION = (
 )
 PICK_START = "\\boxed{"
 
+# Llama's template puts today's date in every prompt. This is the date it falls back to.
+FIXED_DATE = "26 Jul 2024"
+
+
+def fix_date(tokenizer) -> None:
+    """Keep a template that prints the date from changing the prompt from day to day."""
+    template = tokenizer.chat_template or ""
+    if "date_string" in template:
+        tokenizer.chat_template = f"{{%- set date_string = '{FIXED_DATE}' -%}}\n{template}"
+    elif "strftime_now" in template:
+        raise ValueError("this template prints the date in a way that fix_date can't handle")
+
 
 def option_label(options: list[int], value: int) -> str:
     return f"{LETTERS[options.index(value)]}) {value}"

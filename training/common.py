@@ -9,7 +9,7 @@ from peft import LoraConfig
 from transformers import AutoTokenizer, TrainerCallback
 
 from data.build import MANIFEST_DIR, load_dataset, manifest_path
-from eval.prompts import as_messages, final_line
+from eval.prompts import as_messages, final_line, fix_date
 from eval.provenance import collect, model_commit
 
 
@@ -61,6 +61,7 @@ def load_tokenizer(config: dict):
     tokenizer = AutoTokenizer.from_pretrained(config["model"], revision=config.get("revision"))
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
+    fix_date(tokenizer)
     return tokenizer
 
 

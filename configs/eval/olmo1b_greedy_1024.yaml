@@ -1,0 +1,8 @@
+# Same decoding as greedy_1024.yaml, with OLMo-2-0425-1B-Instruct.
+model: allenai/OLMo-2-0425-1B-Instruct
+revision: 48d788eca847d4d7548f375ad03d3c9312f6139e
+batch_size: 64
+decoding:
+  temperature: 0
+  max_new_tokens: 1024
+  sample_seeds: [0]

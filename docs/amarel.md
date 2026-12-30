@@ -238,6 +238,52 @@ Don't read any results on these sets until all 11 are done. Then run the analysi
 uv run --frozen python -m scripts.benchmark_check --out results/summary/benchmarks.json
 ```
 
+### A second model family
+
+This repeats the scoring test on Llama-3.2-1B-Instruct. The [plan is in the spec](research_spec.md#follow-up-a-second-model-family). First ask for access on the [model's page](https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct) and accept its license. Once access is granted, log in on the login node with a read token:
+
+```bash
+uv run --frozen --extra gpu hf auth login
+```
+
+Then download the version we use:
+
+```bash
+uv run --frozen --extra gpu hf download meta-llama/Llama-3.2-1B-Instruct --revision 9213176726f574b556790deb65791e0c5aa438b6 --exclude "original/*"
+```
+
+Build the clean version of `fresh`:
+
+```bash
+uv run --frozen python -m scripts.build_dataset configs/data/fresh_clean.yaml
+```
+
+The first job checks the prompts and runs base on `dev`, for about 0.1 GPU-hours. It fails on purpose if the model finds the problems too easy or too hard:
+
+```bash
+sbatch scripts/slurm/family_prep.sbatch llama1b
+```
+
+Commit `results/summary/llama1b-dev.json`, which holds the prediction, before training anything. Then start base and one seed:
+
+```bash
+sbatch --array=0,1 scripts/slurm/family.sbatch llama1b
+```
+
+If both work, start the other two seeds. All four together should take about 14 GPU-hours, going by the 1.5B Qwen runs:
+
+```bash
+sbatch --array=2,3 scripts/slurm/family.sbatch llama1b
+```
+
+Don't read any results until all four are done. Then run the analysis:
+
+```bash
+uv run --frozen python -m scripts.family_check test llama1b --out results/summary/llama1b.json
+```
+
+If access is refused or the first job says stop, the plan allows one try with `olmo1b` instead.
+
 ## Limits and updates
 
 The time and memory limits in the job files are guesses until we have real measurements. Every run writes its runtime, GPU-hours and peak memory to `run.json`, so use those to adjust them.

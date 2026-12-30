@@ -6,15 +6,21 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, set_seed
 
 from eval.parsing import before_last_box
-from eval.prompts import LETTERS, PICK_START, as_messages, pick_messages
+from eval.prompts import LETTERS, PICK_START, as_messages, fix_date, pick_messages
 from eval.provenance import model_commit
+
+
+def load_tokenizer(name: str, revision: str | None = None):
+    tokenizer = AutoTokenizer.from_pretrained(name, revision=revision, padding_side="left")
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    fix_date(tokenizer)
+    return tokenizer
 
 
 def load_model(name: str, revision: str | None = None, adapter: str | None = None):
     """Load a base model, and a LoRA adapter on top of it if one is given."""
-    tokenizer = AutoTokenizer.from_pretrained(name, revision=revision, padding_side="left")
-    if tokenizer.pad_token is None:
-        tokenizer.pad_token = tokenizer.eos_token
+    tokenizer = load_tokenizer(name, revision)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model = AutoModelForCausalLM.from_pretrained(
         name, revision=revision, dtype=torch.bfloat16 if device == "cuda" else torch.float32

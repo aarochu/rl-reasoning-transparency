@@ -266,6 +266,8 @@ def test_grpo_can_train_on_the_format_reward(config, tmp_path):
         ("grpo_format", "grpo", {"name", "reward"}),
         ("grpo_1.5b", "grpo", {"name", "model", "revision"}),
         ("sft_own_1.5b", "sft_own", {"name", "model", "revision", "dataset"}),
+        ("grpo_llama1b", "grpo_1.5b", {"name", "model", "revision"}),
+        ("grpo_olmo1b", "grpo_1.5b", {"name", "model", "revision"}),
     ],
 )
 def test_follow_up_configs_only_change_what_they_say(new, old, allowed):

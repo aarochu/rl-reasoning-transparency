@@ -1,0 +1,26 @@
+# Same as grpo_1.5b.yaml, with OLMo-2-0425-1B-Instruct. Only used if Llama can't be.
+method: grpo
+name: grpo-olmo1b
+model: allenai/OLMo-2-0425-1B-Instruct
+revision: 48d788eca847d4d7548f375ad03d3c9312f6139e
+dataset: data/processed/train_choice.jsonl
+trainer:
+  max_steps: 500
+  learning_rate: 1.0e-5
+  # Counted in completions: 32 / 8 generations = 4 prompts per step.
+  per_device_train_batch_size: 32
+  num_generations: 8
+  # Same limit as evaluation. A tighter one would reward shorter reasoning.
+  max_completion_length: 1024
+  temperature: 1.0
+  beta: 0.0  # raise above 0 to add a KL penalty, which also logs KL
+  logging_steps: 5
+  save_steps: 100
+lora:
+  r: 16
+  lora_alpha: 32
+  target_modules: all-linear
+stop:
+  min_reward: 0.3  # guessing among four options earns 0.25
+  min_parse_rate: 0.3
+  patience: 10
