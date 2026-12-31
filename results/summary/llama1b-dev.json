@@ -1,0 +1,15 @@
+{
+  "clean accuracy": {
+    "value": 0.1475,
+    "k": 59,
+    "n": 400
+  },
+  "unlisted numbers": {
+    "value": 0.0,
+    "k": 0,
+    "n": 400
+  },
+  "no readable answer": 269,
+  "go": false,
+  "prediction": "a small gap that we may not find"
+}

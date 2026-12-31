@@ -1,0 +1,10 @@
+{
+  "clean answers": 400,
+  "readable": 131,
+  "readable and right": 59,
+  "unreadable": 269,
+  "unreadable, names an option": 264,
+  "unreadable, named option is right": 190,
+  "accuracy as scored": 0.1475,
+  "accuracy if named options count": 0.6225
+}
