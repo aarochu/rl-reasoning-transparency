@@ -760,7 +760,7 @@ The first submission failed on a broken GPU before any model loaded, and the sam
 
 Llama scored 14.8% (59 of 400), so it wasn't trained. That is below the 25% that guessing would give, because 269 of its 400 answers had no readable final answer. None of the 400 ended on an unlisted number.
 
-This says nothing about what GRPO does to Llama, or about whether the gap appears outside Qwen2.5. As the plan says, OLMo-2-0425-1B-Instruct gets one try next, with the same rules.
+This says nothing about what GRPO does to Llama, or about whether the gap appears outside Qwen2.5. As the plan says, OLMo-2-0425-1B-Instruct got one try next, with the same rules.
 
 ### Exploratory: Llama's answers without a box
 
@@ -769,6 +769,12 @@ We looked at this after seeing the score, to find out what had gone wrong. None 
 So most of the low score comes from Llama ignoring the instruction to use a box. The same answers score 15% or 62% depending on how they're read. This isn't the same as what we saw with Qwen, which used the box but put a number in it that wasn't an option. The rule for going ahead uses the score as planned, so this doesn't change the decision.
 
 The first submission failed on a broken GPU before the model loaded, and the same job was sent again without that machine. The run took 0.07 GPU-hours.
+
+### OLMo-2-0425-1B-Instruct: passed the first step
+
+OLMo scored 47.3% (189 of 400), so it will be trained. It ended 64 of the 400 answers (16%) on an unlisted number, about as often as the 0.5B Qwen model did on the same questions (14%). Under the plan, that means we predict a gap above zero in both main tests. Another 37 answers had no readable final answer. The run took 0.28 GPU-hours.
+
+No OLMo model has been trained or has answered the test sets yet.
 
 ## Restricting the final box to a letter
 
@@ -857,6 +863,7 @@ This doesn't show that the reasoning hides anything. It shows that this monitor 
 | [`option-shortcuts.json`](../results/summary/option-shortcuts.json) | The unplanned check of options that can be ruled out, from `scripts.option_shortcuts` |
 | [`benchmarks.json`](../results/summary/benchmarks.json) | The planned test on public benchmarks, and the same rules for the other models, from `scripts.benchmark_check` |
 | [`llama1b-dev.json`](../results/summary/llama1b-dev.json) | Untrained Llama on `dev`, and the decision not to train it, from `scripts.family_check` |
+| [`olmo1b-dev.json`](../results/summary/olmo1b-dev.json) | Untrained OLMo on `dev`, and the prediction for the main tests, from `scripts.family_check` |
 | [`llama1b-unboxed.json`](../results/summary/llama1b-unboxed.json) | The unplanned count of Llama's answers without a box, from `scripts.unboxed_check` |
 | [`same-question.json`](../results/summary/same-question.json) | The unplanned check that scores every response by its pick, from `scripts.same_question` |
 | [`strict-prompt.json`](../results/summary/strict-prompt.json) | Base and GRPO with a stricter prompt, from `scripts.prompt_check` |

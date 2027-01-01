@@ -1,0 +1,15 @@
+{
+  "clean accuracy": {
+    "value": 0.4725,
+    "k": 189,
+    "n": 400
+  },
+  "unlisted numbers": {
+    "value": 0.16,
+    "k": 64,
+    "n": 400
+  },
+  "no readable answer": 37,
+  "go": true,
+  "prediction": "above zero"
+}

@@ -282,7 +282,11 @@ Don't read any results until all four are done. Then run the analysis:
 uv run --frozen python -m scripts.family_check test llama1b --out results/summary/llama1b.json
 ```
 
-If access is refused or the first job says stop, the plan allows one try with `olmo1b` instead.
+If access is refused or the first job says stop, the plan allows one try with `olmo1b` instead. Llama did stop, and OLMo passed. OLMo is slower, so give its training jobs more time, because a job that runs out of time has to train again from the start:
+
+```bash
+sbatch --time=24:00:00 --array=0,1 scripts/slurm/family.sbatch olmo1b
+```
 
 ## Limits and updates
 
